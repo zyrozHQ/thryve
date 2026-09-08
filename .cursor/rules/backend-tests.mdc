@@ -1,0 +1,71 @@
+---
+description: Jest and Supertest patterns for backend tests
+globs: apps/backend/**/*.ts
+alwaysApply: false
+---
+
+# Backend Test Patterns
+
+## E2E test structure
+
+```typescript
+describe('Items (e2e)', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('POST /v1/items', () => {
+    return request(app.getHttpServer())
+      .post('/v1/items')
+      .send({ name: 'Shirt' })
+      .expect(201)
+      .expect((res) => {
+        expect(res.body.data).toBeDefined();
+        expect(res.body.data.name).toBe('Shirt');
+      });
+  });
+});
+```
+
+## Unit test structure
+
+```typescript
+describe('ItemsService', () => {
+  let service: ItemsService;
+  let repo: jest.Mocked<ItemsRepository>;
+
+  beforeEach(async () => {
+    const module = await Test.createTestingModule({
+      providers: [
+        ItemsService,
+        { provide: ItemsRepository, useValue: { findById: jest.fn() } },
+      ],
+    }).compile();
+    service = module.get(ItemsService);
+    repo = module.get(ItemsRepository);
+  });
+
+  it('throws NotFoundException when item missing', async () => {
+    repo.findById.mockResolvedValue(null);
+    await expect(service.getById('x')).rejects.toThrow(NotFoundException);
+  });
+});
+```
+
+## Rules
+
+- Write tests before implementation (TDD)
+- E2E for HTTP contracts; unit tests for business logic with mocked repos
+- Assert response wrapper shape: `{ data: ... }` for success responses
+- Use separate test database via `MONGODB_URI` in `.env.test`

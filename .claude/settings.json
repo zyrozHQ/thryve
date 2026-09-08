@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nx *)",
+      "Bash(pnpm *)",
+      "Bash(cd apps/backend && pnpm *)",
+      "Bash(cd apps/mobile && pnpm *)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git add*)",
+      "Bash(find *)",
+      "Bash(grep *)",
+      "Bash(ls *)"
+    ]
+  }
+}

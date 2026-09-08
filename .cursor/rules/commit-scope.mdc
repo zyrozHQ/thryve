@@ -1,0 +1,16 @@
+---
+description: Commit only files changed for the current story/task; never stage unrelated or pre-existing work.
+alwaysApply: true
+---
+
+# Commit scope — current task only
+
+When committing (including `/commit`):
+
+- Stage **only files you created or modified for this story/task** (implementation, tests, that story’s workflow log, and the matching `todo.md` / story checkbox updates).
+- **Do not** `git add -A` or stage unrelated dirty files, docs, design mocks, env examples, or other stories that were already in the tree.
+- **Do not** rewrite or amend past commits to “fix” earlier broad adds unless the user explicitly asks.
+- Leave `.env`, `.env.test`, secrets, and `settings.local.json` unstaged.
+- If extra files are dirty, leave them; mention them in the commit summary if useful.
+
+Command pattern: `git add <explicit paths>` then commit. Never add the whole repo “to be safe.”

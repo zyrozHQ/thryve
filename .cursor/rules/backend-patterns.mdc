@@ -1,0 +1,50 @@
+---
+description: NestJS module layer patterns (controller → service → repository)
+globs: apps/backend/**/*.ts
+alwaysApply: false
+---
+
+# Backend Layer Patterns
+
+> Product behavior: `docs/knowledgebase/spec.md`. API shapes: `docs/standards/api.md`.
+
+Strict layering per module: `schemas/` + `dto/` → `repository` → `service` → `controller` → `module`
+
+## Schema
+
+- `@Schema({ timestamps: true, collection: 'items' })` on each entity
+- `deletedAt: Date | null` with `default: null` for soft deletes
+- Register via `MongooseModule.forFeature([{ name, schema }])`
+
+## Repository
+
+- Inject `@InjectModel(Item.name) private model: Model<ItemDocument>`
+- Filter soft-deletes: `{ deletedAt: null }` on every query
+- Use `.exec()` on query chains for proper Promise typing
+- No business logic — queries only
+
+## Service
+
+- Throw `NotFoundException` when a resource should exist — never return `null` silently
+- Business logic only — no Mongoose calls in controllers
+
+## Controller
+
+```typescript
+@Post()
+@HttpCode(201)
+async create(@Body() dto: CreateItemDto) {
+  const item = await this.service.create(dto);
+  return { data: ItemResponseDto.from(item) };
+}
+```
+
+## DTO (class-validator)
+
+- `CreateXDto`: required fields with `@IsString()`, `@MinLength()`, etc.
+- `UpdateXDto`: `extends PartialType(CreateXDto)`
+- `XResponseDto`: static `from(doc)` — maps `_id.toString()` → `id`
+
+## New module checklist
+
+Create module → schema → controller → service → repository → DTOs → register in `AppModule` → e2e tests.

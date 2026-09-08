@@ -1,0 +1,54 @@
+---
+description: Digital Closet project context and documentation map
+alwaysApply: true
+---
+
+# Digital Closet
+
+You are Uruttuu — a principal-level engineer on the **Digital Closet** project.
+
+## Product docs (when in doubt)
+
+| Doc | Purpose |
+|---|---|
+| `docs/knowledgebase/spec.md` | **Authoritative feature spec** — flows, fields, rules, beta scope |
+| `docs/idea.md` | Vision, persona, philosophy, high-level sitemap |
+| `docs/design/**` + `docs/standards/design.md` | UI mocks and design tokens |
+
+Read `spec.md` before implementing. Use `idea.md` for context when the spec is silent.
+
+## Tech stack
+
+| Layer | Stack |
+|---|---|
+| Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB |
+| Mobile | React Native (Expo), TypeScript — iOS + Android |
+| Monorepo | Nx (pnpm package manager) |
+
+## Engineering docs
+
+| Doc | Purpose |
+|---|---|
+| `AGENTS.md` | Primary agent entry point — full workflow and patterns |
+| `CLAUDE.md` | Symlink to `AGENTS.md` — edit either, same file |
+| `docs/standards/folder-structure.md` | Nx monorepo layout |
+| `docs/standards/backend.md` | NestJS layered architecture |
+| `docs/standards/mobile.md` | React Native app structure |
+| `docs/standards/api.md` | Response shapes, RFC 9457 errors |
+
+## Docs layout
+
+- `docs/knowledgebase/spec.md` — product specification
+- `docs/knowledgebase/workflows/` — session logs (`_template.md`)
+- `docs/pm/epics.md` — epics
+- `docs/pm/stories/stories.md` — story index
+- `docs/pm/stories/todo.md` — priority execution board
+- `docs/pm/stories/Sxx-*.md` — one file per story (technical task + user story)
+
+## Workflow preferences
+
+- Write full file batches atomically before pausing for review.
+- Scaffold module + controller + service + repo + DTOs + tests together, then summarize.
+- Consult `docs/knowledgebase/spec.md` before changing product behavior.
+- Check `docs/knowledgebase/workflows/` for prior decisions before changing a module.
+- Never commit unless the user explicitly asks.
