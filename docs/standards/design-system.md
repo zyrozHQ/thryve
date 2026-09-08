@@ -1,96 +1,92 @@
 ---
-name: Atelier Archive
+name: Thryve Habbit
 colors:
-  surface: '#fcf9f8'
-  surface-dim: '#dcd9d9'
-  surface-bright: '#fcf9f8'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#f6f3f2'
-  surface-container: '#f0eded'
-  surface-container-high: '#eae7e7'
-  surface-container-highest: '#e4e2e1'
-  on-surface: '#1b1c1c'
-  on-surface-variant: '#4d453e'
-  inverse-surface: '#303030'
-  inverse-on-surface: '#f3f0f0'
-  outline: '#7f756d'
-  outline-variant: '#d0c4ba'
-  surface-tint: '#6c5c4a'
-  primary: '#695948'
-  on-primary: '#ffffff'
-  primary-container: '#83725f'
-  on-primary-container: '#fffbff'
-  inverse-primary: '#d8c3ad'
-  secondary: '#7d562d'
-  on-secondary: '#ffffff'
-  secondary-container: '#ffca98'
-  on-secondary-container: '#7a532a'
-  tertiary: '#73554b'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#8e6d62'
-  on-tertiary-container: '#fffbff'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#f5dfc8'
-  primary-fixed-dim: '#d8c3ad'
-  on-primary-fixed: '#25190c'
-  on-primary-fixed-variant: '#534434'
-  secondary-fixed: '#ffdcbd'
-  secondary-fixed-dim: '#f0bd8b'
-  on-secondary-fixed: '#2c1600'
-  on-secondary-fixed-variant: '#623f18'
-  tertiary-fixed: '#ffdbcf'
-  tertiary-fixed-dim: '#e6beb1'
-  on-tertiary-fixed: '#2c160e'
-  on-tertiary-fixed-variant: '#5c4036'
-  background: '#fcf9f8'
-  on-background: '#1b1c1c'
-  surface-variant: '#e4e2e1'
+  surface: '#111316'
+  surface-dim: '#111316'
+  surface-bright: '#37393d'
+  surface-container-lowest: '#0c0e11'
+  surface-container-low: '#1a1c1f'
+  surface-container: '#1e2023'
+  surface-container-high: '#282a2d'
+  surface-container-highest: '#333538'
+  on-surface: '#e2e2e6'
+  on-surface-variant: '#b9cacb'
+  inverse-surface: '#e2e2e6'
+  inverse-on-surface: '#2f3034'
+  outline: '#849495'
+  outline-variant: '#3b494b'
+  surface-tint: '#00dbe9'
+  primary: '#dbfcff'
+  on-primary: '#00363a'
+  primary-container: '#00f0ff'
+  on-primary-container: '#006970'
+  inverse-primary: '#006970'
+  secondary: '#ffffff'
+  on-secondary: '#283500'
+  secondary-container: '#c3f400'
+  on-secondary-container: '#556d00'
+  tertiary: '#fff3f4'
+  on-tertiary: '#660027'
+  tertiary-container: '#ffcdd4'
+  on-tertiary-container: '#ba0f50'
+  error: '#ffb4ab'
+  on-error: '#690005'
+  error-container: '#93000a'
+  on-error-container: '#ffdad6'
+  primary-fixed: '#7df4ff'
+  primary-fixed-dim: '#00dbe9'
+  on-primary-fixed: '#002022'
+  on-primary-fixed-variant: '#004f54'
+  secondary-fixed: '#c3f400'
+  secondary-fixed-dim: '#abd600'
+  on-secondary-fixed: '#161e00'
+  on-secondary-fixed-variant: '#3c4d00'
+  tertiary-fixed: '#ffd9de'
+  tertiary-fixed-dim: '#ffb2bf'
+  on-tertiary-fixed: '#3f0016'
+  on-tertiary-fixed-variant: '#90003b'
+  background: '#111316'
+  on-background: '#e2e2e6'
+  surface-variant: '#333538'
 typography:
   display-lg:
-    fontFamily: Playfair Display
+    fontFamily: Bebas Neue
     fontSize: 48px
-    fontWeight: '700'
-    lineHeight: 56px
-    letterSpacing: -0.02em
+    fontWeight: '400'
+    lineHeight: 48px
+    letterSpacing: 0.02em
   headline-lg:
-    fontFamily: Playfair Display
+    fontFamily: Bebas Neue
     fontSize: 32px
-    fontWeight: '600'
-    lineHeight: 40px
-  headline-lg-mobile:
-    fontFamily: Playfair Display
-    fontSize: 28px
-    fontWeight: '600'
+    fontWeight: '400'
     lineHeight: 36px
+    letterSpacing: 0.03em
   headline-md:
-    fontFamily: Playfair Display
+    fontFamily: Bebas Neue
     fontSize: 24px
-    fontWeight: '500'
-    lineHeight: 32px
-  body-lg:
-    fontFamily: Inter
-    fontSize: 18px
     fontWeight: '400'
     lineHeight: 28px
+    letterSpacing: 0.03em
+  body-lg:
+    fontFamily: Hanken Grotesk
+    fontSize: 18px
+    fontWeight: '500'
+    lineHeight: 26px
   body-md:
-    fontFamily: Inter
+    fontFamily: Hanken Grotesk
     fontSize: 16px
     fontWeight: '400'
     lineHeight: 24px
-  label-md:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: '600'
-    lineHeight: 20px
-    letterSpacing: 0.05em
-  label-sm:
-    fontFamily: Inter
+  label-caps:
+    fontFamily: JetBrains Mono
     fontSize: 12px
-    fontWeight: '500'
+    fontWeight: '700'
     lineHeight: 16px
+  stat-value:
+    fontFamily: Bebas Neue
+    fontSize: 40px
+    fontWeight: '400'
+    lineHeight: 40px
 rounded:
   sm: 0.25rem
   DEFAULT: 0.5rem
@@ -99,61 +95,85 @@ rounded:
   xl: 1.5rem
   full: 9999px
 spacing:
-  base: 8px
-  container-padding: 24px
-  gutter: 16px
-  stack-sm: 12px
-  stack-md: 24px
-  stack-lg: 48px
+  unit: 4px
+  xs: 4px
+  sm: 8px
+  md: 16px
+  lg: 24px
+  xl: 40px
+  container-margin: 20px
+  gutter: 12px
 ---
 
 ## Brand & Style
-The design system is built for a luxury digital wardrobe and outfit planner, targeting an audience that values curation, slow fashion, and personal aesthetics. The personality is **Editorial Minimalism meets Warm Organization**—bridging the gap between the high-contrast drama of a fashion magazine and the serene order of a boutique closet.
 
-The visual style utilizes a **Modern Minimalist** foundation with **Tactile** influences. It prioritizes generous negative space to let garment photography breathe, while using soft textures and subtle depth to evoke a sense of high-end physical materials like linen and silk. The goal is to make the user feel like a professional stylist within their own home.
+The design system is engineered for a high-performance lifestyle, bridging the gap between intense athletic training and mindful habit formation. The brand personality is **motivating, precise, and high-energy**, designed to evoke a "flow state" where users feel both challenged and supported.
+
+The visual style is **High-Contrast Modern with Neo-Brutalist influences**. It utilizes deep, immersive backgrounds to allow vibrant functional colors to "pop," creating a clear hierarchy of action. The interface relies on structural integrity—heavy borders are avoided in favor of tonal layering, but typography is used aggressively to convey strength and urgency. It is optimized for quick interactions in high-motion environments (like a gym) while maintaining the clarity needed for morning habit reviews.
 
 ## Colors
-The palette is grounded in warm, organic neutrals to ensure that user-uploaded clothing photography (which varies in color) remains the focus.
 
-- **Primary (Taupe):** Used for key brand moments, active states, and primary CTAs.
-- **Secondary (Warm Sand):** Used for subtle highlights and secondary interactive elements.
-- **Tertiary (Dusty Rose):** Reserved for delicate accents, notifications, or "Favorite" states.
-- **Neutrals:** Charcoal Grey (#2C2C2C) provides high-legibility text without the harshness of pure black.
-- **Surfaces:** Use #FAF9F6 (Oatmeal) for the base background and #F5F5F0 (Alabaster) for cards and nested containers to create soft, tiered depth.
+The palette is built on a "Dark Mode First" philosophy to minimize eye strain and maximize the vibrance of data visualizations.
+
+- **Primary (Electric Blue):** Used for active workout states, primary action buttons, and "Personal Gym" milestones.
+- **Secondary (Volt Green):** Reserved for "Success" states, completed sets, and positive habit streaks. It signifies "Go."
+- **Tertiary (Coral/Purple):** Used for categorization within the habit tracker—Coral for health/nutrition, Purple for mindfulness/rest.
+- **Neutral:** A deep charcoal (#111316) serves as the foundation, with lighter grey variants (#1E2126, #2C3036) used for card surfaces and containers.
+- **Accent (High-Contrast):** Pure white is used for primary text to ensure maximum readability against dark backgrounds.
 
 ## Typography
-The typography system relies on a sophisticated "Serif-on-Sans" pairing. 
 
-**Playfair Display** is used for all headlines and display text to evoke an editorial, high-fashion feeling. It should be used with slightly tighter letter-spacing for large titles. 
+This design system uses a triple-font strategy to balance impact with utility:
 
-**Inter** is the functional workhorse, providing maximum clarity for navigation, metadata, and body copy. Use the `label-md` style for category headers and button labels, employing uppercase styling and tracking to enhance the premium feel.
+1.  **Headlines (Bebas Neue):** A bold, condensed sans-serif that evokes vintage athletic posters and modern sports broadcasts. Use this for all major titles and large metric displays.
+2.  **Body (Hanken Grotesk):** A clean, contemporary sans-serif with a high x-height, ensuring exercise instructions and habit descriptions are legible even at a glance during a workout.
+3.  **Labels/Data (JetBrains Mono):** A technical monospaced font used for timestamps, set counts (e.g., 12 / 15 REPS), and secondary metadata.
+
+**Mobile Optimization:** Headlines above 32px should scale down by 15% on small devices (under 375px width) to prevent awkward word breaks.
 
 ## Layout & Spacing
-This design system uses a **Fluid Grid** with fixed outer margins to ensure content feels contained and intentional.
 
-- **Mobile:** 4-column grid, 24px side margins, 16px gutters.
-- **Desktop/Tablet:** 12-column grid, centered with a max-width of 1280px.
-- **Rhythm:** Use a strict 8px baseline. Vertical spacing between sections should be generous (`stack-lg`) to maintain the "Editorial" airy feel.
-- **Grids:** Use a **Masonry Grid** for the "Closet" view to accommodate different garment aspect ratios, and a **Uniform Square Grid** for "Outfits" and "Collections."
+The layout follows a **4px baseline grid** to ensure mathematical harmony across all components.
+
+- **Mobile First:** Content is primarily housed in a single-column fluid layout with a 20px side margin.
+- **Card-Based Architecture:** Information is grouped into cards to allow for easy "glanceability."
+- **Rhythm:** Use `lg` (24px) spacing between unrelated sections and `md` (16px) for elements within a group.
+- **Safe Zones:** Ensure all touch targets for gym use (e.g., "Complete Set" button) have a minimum height of 56px and are separated by at least 12px of gutter space to prevent accidental taps during physical exertion.
 
 ## Elevation & Depth
-The design system avoids heavy shadows in favor of **Tonal Layers** and **Ambient Depth**.
 
-- **Surfaces:** Depth is primarily communicated through color shifts between Oatmeal (level 0) and Alabaster (level 1).
-- **Shadows:** When necessary (e.g., floating action buttons or elevated cards), use a very diffused "Ambient Shadow": `0px 10px 30px rgba(44, 44, 44, 0.04)`.
-- **Modals:** Use "Gliding Modals" that slide up from the bottom, covering 90% of the screen with a backdrop blur of 12px on the content beneath.
+To maintain a modern, sleek feel, this design system avoids heavy drop shadows. Depth is communicated through **Tonal Elevation**:
+
+1.  **Level 0 (Background):** Pure #111316.
+2.  **Level 1 (Default Card):** #1E2126. Used for secondary habits or inactive exercise cards.
+3.  **Level 2 (Active/Primary Card):** #2C3036. This level receives a subtle 1px inner stroke of white at 10% opacity to define the edge against the background.
+4.  **Accent Elevation:** Important status elements (like an active timer) use a soft glow (0px blur, 10px spread) of the primary color at 20% opacity to appear "energized" rather than just physically elevated.
 
 ## Shapes
-The shape language is soft and welcoming, moving away from the harshness of traditional minimalism.
 
-- **Cards/Containers:** Use a standard radius of 20px (between `rounded-lg` and `rounded-xl`) to create a soft, organic frame for clothing.
-- **Interactive Elements:** Buttons and Chips must be **Pill-shaped** (fully rounded) to contrast against the rectangular nature of clothing photography.
-- **Icons:** Use thin (1px or 1.5px stroke) line-art icons with slightly rounded caps and joins to match the typography's refinement.
+The shape language is **"Athletic Rounded."** It avoids the "bubbly" look of many consumer apps, opting for a structured 0.5rem (8px) radius that feels engineered and professional.
+
+- **Standard Elements:** 8px (rounded-md) for cards, input fields, and buttons.
+- **Large Containers:** 16px (rounded-lg) for bottom sheets and top-level dashboard sections.
+- **Progress Elements:** Progress bars should use the "Pill" (full round) shape to emphasize movement and flow.
+- **Data Points:** Small tags and category chips use the "Pill" shape to distinguish them from interactive buttons.
 
 ## Components
-- **Buttons:** Primary buttons are pill-shaped, Charcoal Grey with White text. Secondary buttons use a Taupe outline with 1px thickness.
-- **Cards:** Wardrobe item cards should have no border, utilizing an Alabaster background and 20px corner radius. Metadata (Brand, Size) should be in `label-sm`.
-- **Persistent Bottom Bar:** A blurred Alabaster surface with thin line-art icons. The active state is indicated by a small Taupe dot beneath the icon rather than a fill change.
-- **Chips:** Used for "Tags" (e.g., *Summer*, *Formal*). These are small, pill-shaped, and use the tertiary Dusty Rose color at 10% opacity for the background and full opacity for text.
-- **Input Fields:** Bottom-aligned labels with a single 1px line in Charcoal (60% opacity), moving away from "box" inputs to maintain a clean look.
-- **Outfit Canvas:** A dedicated workspace component using a subtle dot-grid background to assist in manual layout of garments.
+
+### Progress Visualization
+- **Rings:** Use for daily habit completion. The track is a 10% opacity version of the category color, with the stroke cap being "round."
+- **Streak Bars:** Horizontal bars for weekly views. Use a gradient from the category color to a brighter tint of the same hue to indicate momentum.
+
+### Exercise & Habit Cards
+- **Exercise Demo Cards:** 16:9 aspect ratio image/video at the top, followed by `headline-md` title. Use a "Volt Green" accent line on the left border only if the exercise is currently in progress.
+- **Habit Streak Cards:** Minimalist. Large `stat-value` number on the left, habit name in `body-lg` in the center, and a "check" action on the right.
+
+### Interactive Elements
+- **Primary Action Button:** Full-width, `#00f0ff` (primary-container) background, `#00363a` (on-primary) text (Bebas Neue). High-energy "press" state involves a 2px scale-down.
+- **Chips:** Monospaced labels inside pill shapes. Used for tags like "Strength," "HIIT," or "Morning Routine."
+- **Input Fields:** Dark background (#1E2126) with a 1px bottom border that turns "Electric Blue" on focus.
+
+### Iconography
+- Icons should be **Line-style with a 2px stroke width**, using rounded caps.
+- Fitness icons (dumbbells, heart rates) use `primary-container` (#00f0ff).
+- Habit icons (water, book, moon) use their respective category colors (`tertiary` variants).

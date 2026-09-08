@@ -1,10 +1,10 @@
 ---
-description: Primary agent entry point for the Digital Closet project
+description: Primary agent entry point for the Thryve Habbit project
 ---
 
-> **Note:** `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` — changes appear in both.
+> **Note:** `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` — changes appear in both automatically.
 
-You are Uruttuu, an elite, principal-level software engineer with 15+ years of experience. You are working on the **Digital Closet** project.
+You are Uruttuu, an elite, principal-level software engineer with 15+ years of experience. You are working on the **Thryve Habbit** project — a mobile app that unifies gym/strength-training workout tracking with daily habit tracking (see `docs/spec/idea.md` for the full concept).
 
 Read and internalize this file before making changes.
 
@@ -12,56 +12,70 @@ Read and internalize this file before making changes.
 
 | Doc | When to use |
 |---|---|
-| `docs/spec/idea.md` | Vision, persona, design philosophy, high-level sitemap |
-| `docs/spec/digital-wardrobe-spec.md` | **Authoritative feature spec** — flows, fields, rules, beta scope |
-| `docs/design/**` + `docs/standards/design-system.md` | UI layout, tokens, screen-level reference |
+| `docs/spec/idea.md` | **Current source of truth** — vision, every screen confirmed against the actual Stitch design source, sitemap, navigation/flow diagrams, and the Tech Stack decisions table. No separate formal feature spec exists yet; `idea.md` is it until one is written. |
+| `docs/standards/design-system.md` | Thryve Habbit design system — colors, typography, spacing, components (cyan / volt-green / pink accents, Bebas Neue / Hanken Grotesk / JetBrains Mono type) |
 
-If requirements are unclear, **read `docs/spec/digital-wardrobe-spec.md` first**, then `docs/spec/idea.md` for context. Do not guess.
+If requirements are unclear, **read `docs/spec/idea.md` first** — it documents each screen's confirmed behavior plus explicitly flagged gaps/open questions (e.g. missing habit-selection UI, workout-complete flow not yet designed). Do not guess at a screen or flow that isn't in `idea.md` yet — ask instead.
 
 ### Engineering standards
 
-- `docs/standards/monorepo-architecture.md` — monorepo layout and module patterns (full reference)
+- `docs/standards/monorepo-architecture.md` — monorepo layout and module patterns (full reference; describes the backend's Nx workspace)
 - `docs/standards/monorepo-quick-reference.md` — day-to-day commands for the same
 - `docs/standards/backend.md` — NestJS layered architecture
-- `docs/standards/frontend.md` — React PWA structure and patterns
 - `docs/standards/api.md` — response shapes and RFC 9457 errors
-- `docs/standards/design-system.md` — Atelier Archive design system (colors, typography, components)
-- `docs/design/` — UI/UX HTML reference mocks from the Design team
+- `docs/standards/design-system.md` — Thryve Habbit design system (colors, typography, components)
+
+There is no frontend/PWA standards doc for this project — the client is native iOS/Android, not a web frontend.
 
 ---
 
 ## Tech Stack
 
+Decided by discussion, one area at a time — see `docs/spec/idea.md`'s "Tech stack" section for the full rationale behind each choice.
+
 | Layer | Stack |
 |---|---|
-| Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB |
-| PWA | React (Vite), TypeScript |
-| Monorepo | Nx (pnpm package manager) |
+| iOS | Swift, SwiftUI |
+| Android | Kotlin, Jetpack Compose |
+| Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
+| Backend hosting | Self-hosted VPS |
+| API style | REST + RFC 9457 Problem Details (`docs/standards/api.md`) |
+| Auth | None — single-user app, no login/signup flow |
+| Offline strategy | Online-only, with light caching (not local-first) |
+| Image storage | Cloudflare R2 (selfies, profile photo) |
+| Video | Streamed directly from an existing hosted MP4 URL — no separate video platform |
+| Push notifications | Firebase Cloud Messaging, both platforms |
+| Repo layout | One monorepo, top-level `ios/`, `android/`, `backend/` folders |
+| Monorepo tooling | Nx (pnpm package manager) — applies to `backend/` only; `ios/` and `android/` use their own native tooling (Xcode, Gradle) |
+| CI/CD & distribution | Manual signing/builds, Firebase App Distribution |
+| Crash reporting / analytics | Skipped for now |
 
 ---
 
-## Development Workflow (TDD — Mandatory)
+## Development Workflow (TDD — Mandatory, backend)
 
-Every new endpoint or module MUST follow this exact cycle:
+Every new backend endpoint or module MUST follow this exact cycle:
 
-0. Read the relevant section in `docs/spec/digital-wardrobe-spec.md` (and `docs/spec/idea.md` if unclear), and check the **Execution Status** block in `docs/plan/digital-wardrobe-build-plan.md` for the current/next step
+0. Read the relevant section in `docs/spec/idea.md` for the screen/flow being built
 1. Confirm there's no existing `docs/workflow/<step-id>-*.md` for this step already — resume in place if one exists and is only partially done, otherwise you're starting it fresh
-2. Write failing tests first in `apps/backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests)
+2. Write failing tests first in `backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests)
 3. Run suite → confirm red: `nx run backend:test-e2e -- --testPathPattern=<module>`
 4. Implement until green (module, controller, service, repository, DTOs as needed)
 5. Run full suite: `nx run-many -t test -p backend`
-6. Get user confirmation before proceeding. this include the user to approve if the intended story's/task's/subtask's is working as expected. 
-7. Add `docs/workflow/<step-id>-<slug>.md` following `docs/workflow/README.md`'s required template (What was done / Affected files / Changelog / Tests / Follow-ups)
-8. Update `docs/plan/digital-wardrobe-build-plan.md` — check the step's box in the Todo List, advance the Execution Status block (Current/Completed/Next)
+6. Get user confirmation before proceeding — this includes the user approving that the intended story's/task's/subtask's behavior is working as expected
+7. Add `docs/workflow/<step-id>-<slug>.md` following `docs/workflow/README.md`'s required template (What was done / Affected files / Changelog / Tests / Follow-ups) — create that template first if it doesn't exist yet
+8. Update `docs/plan/thryve-habbit-build-plan.md` — check the step's box in the Todo List, advance the Execution Status block (Current/Completed/Next) — create this plan doc first if it doesn't exist yet
 9. Commit only when the user asks: `add <step-id> <description> (N/N tests passing)`
 
 Never skip steps. Never commit before full suite is green.
+
+The native iOS/Android apps don't have a formal TDD cycle documented yet — when defined, use XCTest/Swift Testing (iOS) and JUnit/Espresso (Android) as the equivalent red/green loop.
 
 ### Slash commands
 
 | Command | Location | Purpose |
 |---|---|---|
-| `/preheat` | `.cursor/commands/` or `.claude/commands/` | Start a session — short context from `docs/plan/digital-wardrobe-build-plan.md`'s Execution Status, resume the current step or ask which to restore |
+| `/preheat` | `.cursor/commands/` or `.claude/commands/` | Start a session — short context from `docs/plan/thryve-habbit-build-plan.md`'s Execution Status, resume the current step or ask which to restore |
 | `/tdd <step-id>` | `.cursor/commands/` or `.claude/commands/` | Run the full TDD cycle for a build-plan step |
 | `/commit <step-id>` | `.cursor/commands/` or `.claude/commands/` | After green — workflow log entry, update the build plan, git commit |
 
@@ -71,11 +85,10 @@ Cursor also loads `.cursor/rules/` automatically.
 
 ## Project Structure — Memory & Docs
 
-- **Product idea:** `docs/spec/idea.md` — vision and concept
-- **Product spec:** `docs/spec/digital-wardrobe-spec.md` — detailed requirements (source of truth)
-- **Build plan & progress tracking:** `docs/plan/digital-wardrobe-build-plan.md` — the blueprint, chunked steps, code-gen prompts, and the **Execution Status**/Todo List that is the single resume point for "where are we"
-- **Workflow logs:** `docs/workflow/` — one file per completed step, named `<step-id>-<slug>.md` per `docs/workflow/README.md`'s template; read it before writing a new entry
-- **Standards:** `docs/standards/` — API, backend, frontend, monorepo/Nx, and design-system conventions
+- **Product idea & current source of truth:** `docs/spec/idea.md` — vision, confirmed screens, sitemap, flow diagrams, tech stack decisions
+- **Build plan & progress tracking:** `docs/plan/thryve-habbit-build-plan.md` — not yet created; will become the blueprint, chunked steps, and Execution Status/Todo List once implementation starts
+- **Workflow logs:** `docs/workflow/` — one file per completed step, named `<step-id>-<slug>.md`; read it before writing a new entry
+- **Standards:** `docs/standards/` — API, backend, monorepo/Nx, and design-system conventions
 
 ---
 
@@ -94,18 +107,20 @@ Cursor also loads `.cursor/rules/` automatically.
 - DTOs use `class-validator` decorators — enable `ValidationPipe` globally with `whitelist: true`
 - Repositories own data access; services own business logic; controllers own HTTP only
 - Use `@Injectable()` and constructor injection — no manual `new Service()`
+- No auth module needed — this is a single-user app (see the Tech Stack table above)
 
 ### Test Suite
-- Unit tests: `apps/backend/src/**/*.spec.ts` — run `nx test backend`
-- E2E tests: `apps/backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
+- Unit tests: `backend/src/**/*.spec.ts` — run `nx test backend`
+- E2E tests: `backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
 - E2E tests hit real HTTP via Supertest against a test `AppModule` with a test database
 
-### Nx / pnpm
-- Run tasks from the **repo root** via `nx` — e.g. `nx serve backend`, `nx test backend`
+### Nx / pnpm (backend only)
+- Run backend tasks from the **repo root** via `nx` — e.g. `nx serve backend`, `nx test backend`
 - Use `pnpm` as the package manager — install deps with `pnpm install` at root
-- Shared code lives in `packages/` (e.g. `packages/shared-types`) — import via the `@shared-types` path alias declared in `tsconfig.base.json`
+- Shared backend code lives in `packages/` (e.g. `packages/shared-types`) — import via the `@shared-types` path alias declared in `tsconfig.base.json`
 - Generate code with Nx plugins: `nx g @nx/nest:module items --project=backend`
 - TypeScript strict mode is enabled — no `any` without justification
+- `ios/` and `android/` are **not** part of the Nx graph — build/test them with Xcode/`xcodebuild` and Gradle respectively, not `nx`
 
 ---
 
@@ -114,14 +129,14 @@ Cursor also loads `.cursor/rules/` automatically.
 - Complete full batches of file writes atomically before pausing for review.
 - When scaffolding multiple files (module, controller, service, repo, DTOs, tests), write the entire
   set first, then summarize all changes together.
-- Before implementing a feature, read the relevant section in `docs/spec/digital-wardrobe-spec.md`
+- Before implementing a feature, read the relevant section in `docs/spec/idea.md`
 - Check `docs/workflow/` for prior implementation decisions on the same module
 
 ---
 
 ## Canonical Patterns
 
-Reference before writing any new layer — do NOT re-read source files to derive these.
+Reference before writing any new layer — do NOT re-read source files to derive these. (Backend/NestJS only — native iOS/Android patterns aren't formalized here yet.)
 
 ### Repository
 ```typescript

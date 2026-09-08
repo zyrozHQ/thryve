@@ -1,0 +1,30 @@
+# Workflow Logs
+
+One file per completed step, named `<step-id>-<slug>.md` (e.g. `01-habit-crud.md`, `00-design-and-tech-stack.md`). This is the project's paper trail — read the relevant entry before touching a module you didn't build, and add a new one after every step, per `AGENTS.md`'s TDD workflow (step 7).
+
+## Required template
+
+```markdown
+# <step-id> — <Title>
+
+## What was done
+Short narrative of the step — what problem it addressed and the approach taken.
+
+## Affected files
+- `path/to/file` — what changed and why
+
+## Changelog
+- Chronological bullet list of concrete changes
+
+## Tests
+- `X/X passing` — which suites, or `N/A` with a reason (e.g. design-only step, no code yet)
+
+## Follow-ups
+- Open questions, known gaps, or explicitly deferred work — so the next session doesn't have to rediscover them
+```
+
+## Index
+
+| Step | Title | Summary |
+|---|---|---|
+| [00](./00-design-and-tech-stack.md) | Design & Tech Stack | Product concept reconciled against Stitch source, design system finalized, tech stack decided |
