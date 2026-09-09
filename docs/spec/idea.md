@@ -43,6 +43,7 @@ flowchart TD
     Workout --> Dashboard["Dashboard (home)"]
     Dashboard --> TodayList["Today's Exercise List"]
     TodayList --> ExDetail["Exercise Video Demo<br>shared screen"]
+    TodayList --> CompletionSummary["Workout Completion Summary"]
 
     Habits --> HabitsList["Icon-Anchored List<br>manage habits"]
     HabitsList --> EditHabit["Edit / Create Habit"]
@@ -53,6 +54,8 @@ flowchart TD
     Progress --> ProgressHome["Performance and Settings"]
     ProgressHome --> Planner["Exercise Planner"]
     ProgressHome --> Ledger["Workout Ledger / History"]
+    CompletionSummary --> Ledger
+    Ledger --> SessionDetail["Workout Session Detail"]
 ```
 
 Note the **Exercise Video Demo** node appears under two parents (Today's Exercise List and the Library) — it's genuinely one shared screen with two entry points, not a duplicate.
@@ -78,9 +81,10 @@ flowchart TD
         ProgressHome[["Progress tab<br>(Performance and Settings)"]]
     end
 
-    Dash -->|"View Workouts"| TodayList["Today's Exercise List<br>(mark each exercise Done,<br>Selfie action)"]
+    Dash -->|"View Workouts"| TodayList["Today's Exercise List<br>(mark each exercise Done,<br>Selfie action any time)"]
     TodayList -->|"tap an exercise"| ExDetail(("Exercise Video Demo<br>— shared screen"))
-    TodayList -->|"workout completed"| Diary
+    TodayList -->|"all exercises Done →<br>Complete Workout"| Summary["Workout Completion Summary<br>(Exercise Count + selfie if taken)"]
+    Summary -->|"Done"| Diary
 
     HabitsHome -->|"tap a habit, or tap +"| EditHabit["Edit / Create Habit"]
 
@@ -88,12 +92,14 @@ flowchart TD
 
     ProgressHome --> Planner["Exercise Planner<br>(pick a weekday,<br>build its exercise list)"]
     ProgressHome --> Diary["Workout Ledger<br>/ History"]
+    Diary -->|"tap a row"| SessionDetail["Workout Session Detail<br>(read-only: stats + selfie)"]
     Planner -->|"that weekday arrives"| TodayList
 ```
 
-Two things this map can't show inline, worth calling out:
+Three things this map can't show inline, worth calling out:
 - **Exercise Video Demo is one shared screen with a conditional CTA** — opened from the Library, it shows "Add to Current Workout"; opened from Today's Exercise List, that CTA is suppressed (the exercise is already in today's workout).
 - **A habit's "done for today" toggle lives only on the Dashboard's habit preview**, not on the Habits tab itself — that tab is purely a manage/configure list (create, edit, delete).
+- **Complete Workout is a one-way gate**: the CTA on Today's Exercise List stays disabled/hidden until every exercise is marked Done, and tapping it always lands on the Completion Summary screen first — there's no way to log a session directly into the Ledger without passing through it.
 
 ## Core product pillars
 
@@ -109,8 +115,12 @@ Two things this map can't show inline, worth calling out:
 - **Today's Exercise List** *(node `98f2c51a79f5429ebabd9f578fe9b287`, "Gym: Today's Exercise List" — corrected below from a newer source the user supplied directly; the first MCP fetch of this node was stale/outdated and its details above should be disregarded)* — reached by tapping **View Workouts** on the Dashboard. Header: back button, centered "TODAY'S WORKOUTS" title, and — confirming the feature flagged as missing earlier — a **Selfie** action top-right (camera icon + label), for proof-of-workout at the session level. Body:
   - Hero: workout name as a big headline ("HEAVY PUSH DAY") plus a dynamic, day-aware subtitle (e.g. "It's Wednesday and it's your chest day!!!" — casual/hype copywriting tone, not just a stat line).
   - A flat vertical list of exercise cards (no "active vs. upcoming" staging or Start-Exercise flow in this version) — each card has a square photo thumbnail, exercise name, a **Sets / Reps / Target (weight+unit)** stat row, and its own independent completion control: an outlined **DONE** pill (check icon, cyan) once completed, or a solid cyan **MARK AS DONE** button while pending — confirming the "mark it done" feature per-exercise, not just per-workout.
-  - An empty floating-button container reserved at the bottom of the screen — likely a "Complete Workout" CTA once all exercises are marked done, not yet designed.
+  - **Selfie capture** *(designed in this pass — was previously flagged as having no designed flow)*: the header Selfie button is available any time during the session, not gated on exercise completion. Tapping it opens the camera, then a preview step (retake or confirm) before the shot is attached — it's never auto-saved straight off the shutter. Entirely **optional**: a session can be completed with or without one. Only one selfie is kept per session — tapping the button again re-opens the camera and replaces the previous shot. If no selfie is ever taken, nothing downstream (the completion summary, the ledger) prompts for one or mentions its absence.
+  - **Complete Workout**: the floating-button container reserved at the bottom holds a solid-cyan **COMPLETE WORKOUT** pill, disabled/hidden until every exercise on the list is marked DONE. Tapping it opens the **Workout Completion Summary** screen below.
   - Tapping an exercise card presumably still opens its detail page, but this version's only wired interaction is a (slightly mismatched/buggy) done-toggle script on card click — so card→detail navigation isn't confirmed from this source and should be verified on the next pass.
+- **Workout Completion Summary** *(new screen, designed in this pass — not sourced from Stitch, so no node id/visual yet, just confirmed behavior)* — reached only from Today's Exercise List's **Complete Workout** CTA, once every exercise is marked DONE. A single-purpose recap, not a tab root or a screen reachable any other way:
+  - Shows the session's **Exercise Count** (see the scope-decision note under Workout Ledger below for why that's currently the only stat) and, if one was taken, the selfie shown large and prominent. If no selfie was taken, the screen makes no mention of it — no last-chance prompt to add one here.
+  - A single **Done** action logs the session and navigates to the **Workout Ledger / History** (not back to the Dashboard) — so the user lands right where their new entry appears.
 - **Immersive Exercise Library** *(confirmed from Stitch source, node `6b362977b19b47afb9ee0021da0dbbd0`, "Gym: Immersive Exercise Library")* — the Library tab's home view. Per product: a pure **reference catalog** the user can browse/search anytime (not tied to today's plan, no completion state) — a search bar ("Search Exercises") plus horizontally-scrolling filter chips (`ALL`, `CHEST`, `BACK`, `LEGS`, `ARMS`, `SHOULDERS`, `CARDIO`) up top.
   - Below that, a full-bleed edge-to-edge list — the **same row pattern as the Habits list** (confirming it's a deliberate reusable style, not one-off): each ~180px row has a large, faint (10%-opacity, grayscale, blend-screen) anatomy/muscle diagram bleeding off the right edge, the exercise name as a big headline (e.g. "BARBELL BENCH PRESS"), and muscle-group tag chips underneath. The **primary** muscle-group chip is color-coded per group — Chest = cyan, Back = volt-green, Legs = pink — while secondary chips (e.g. Triceps, Arms) are plain neutral badges. This is the first real instance of category color-coding the original pre-Stitch draft predicted, just applied to exercises rather than habits.
   - Tapping any row opens the shared **Exercise Video Demo** detail screen below — this is the Library entry point, so its "ADD TO CURRENT WORKOUT" CTA is shown here (as opposed to being suppressed when reached from Today's Exercise List).
@@ -121,9 +131,14 @@ Two things this map can't show inline, worth calling out:
   - **ADD TO CURRENT WORKOUT** is a controlled CTA — shown conditionally depending on entry context. It belongs to the Library → detail flow (adding an exercise you've browsed to today's workout); when this screen is opened from Today's Exercise List instead, the exercise is already part of the workout, so this CTA is suppressed there (confirmed by product, not a design gap).
 - **Workout Ledger / History** *(confirmed from Stitch source, node `4cab05079e144013b3a3297a3cc1fd0b`, "Gym: Workout Ledger History")* — this is what the Progress tab's "Workout Diary" row opens: a log of completed workouts up to yesterday (today's in-progress workout lives on the Dashboard/Today's List instead).
   - Header + big "WORKOUT LEDGER" title, a search bar ("Search workouts..."), and a date-range filter dropdown ("Last 30 Days").
-  - Each past workout is a row: a type icon (`fitness_center` for strength, `directions_run` for cardio), the workout name, a **category tag color-coded by type** (STRENGTH = cyan, ENDURANCE = volt-green — another confirmed instance of the category-color-coding the original draft predicted), the date/time, an overflow (⋮) menu, and a **3-stat row whose schema changes by workout type**: strength shows Duration / Total Weight Moved / Exercise Count, cardio shows Duration / Avg Heart Rate / Calories Burned. (This is a different, coarser granularity than the Exercise Planner's per-exercise Sets/Reps/Weight stats — a workout-level summary vs. an exercise-level one, not a conflict with the Sets/Reps/Weight standard.)
+  - Each past workout is a row: a `fitness_center` type icon, the workout name, a **STRENGTH** category tag (cyan), the date/time, an overflow (⋮) menu, and a single **Exercise Count** stat *(revised in this pass — see the scope-decision note below; the row previously also carried Duration and Total Weight Moved, and a separate cardio-type variant)*.
   - The most recent entry is visually emphasized (lighter card background + a cyan left accent bar) versus older entries.
   - A **"LOAD PREVIOUS LOGS"** button at the bottom — paginated loading rather than infinite scroll.
+  - Tapping a row (as opposed to its ⋮ menu, which stays reserved for other row-level actions) opens the new **Workout Session Detail** screen below.
+
+  > **Scope decision (this pass):** the Ledger's originally-documented 3-stat schema (Duration / Total Weight Moved / Exercise Count for strength; Duration / Avg Heart Rate / Calories Burned for cardio) assumed data this app doesn't actually capture. "MARK AS DONE" is confirmed as a simple toggle against the *planned* Sets/Reps/Target — it doesn't log actual reps/weight performed or elapsed time — and no cardio-type Today's-List flow exists anywhere in this doc. So: **Duration and Total Weight Moved are dropped** from the completion summary, the Ledger row, and the session detail screen; **cardio-type sessions are out of scope** until a real cardio execution flow and a data source for heart rate/calories are designed. **Exercise Count survives** as the one stat shown, since it's just the length of that day's completed plan — no extra tracking needed. Revisit all of this once actual-performance logging (real reps/weight, elapsed time) gets its own spec pass.
+
+- **Workout Session Detail** *(new screen, designed in this pass — reached by tapping a Workout Ledger row)* — a read-only recap of one logged session: the selfie, if one was taken that session, plus the same stat shown on its Ledger row (currently just Exercise Count). Nothing on this screen is editable — no deleting or replacing the selfie, no re-opening the session — it's a fixed historical record once logged.
 - **Refined Monolith Planner** *(confirmed from Stitch source, node `fce981bfff4548168f8e3c320a230ecf`, "Gym: Refined Monolith Planner (Dashboard Match)")* — this is the **weekly Exercise Planner**, reached from the Progress tab's "Exercise Planner" row. Per product: the user picks a day of the week and builds a list of exercises for it; whichever day comes up on the calendar becomes that day's Today's Exercise List.
   - Header: back button, "PLAN_MODE" badge (distinguishing this editing mode from an execution mode).
   - A horizontal **M/T/W/T/F/S/S** day-of-week selector (single-letter chips) — tapping one switches which day's plan is being edited (confirmed via script — selecting a day highlights it and shows that day's exercises).
@@ -185,8 +200,9 @@ The two pillars (workouts, habits) run on separate rhythms — one weekly-planne
 ```mermaid
 flowchart LR
     A["Exercise Planner<br>(Progress tab)<br><br>Pick a weekday,<br>add exercises<br>— Sets / Reps / Weight"] -->|"that weekday arrives"| B["Dashboard<br><br>shows today's<br>workout card"]
-    B -->|"View Workouts"| C["Today's Exercise List<br><br>mark each exercise Done,<br>take a Selfie"]
-    C -->|"workout complete"| D["Workout Ledger / History<br>(Progress tab)<br><br>logged with Duration,<br>Weight Moved, Exercise Count"]
+    B -->|"View Workouts"| C["Today's Exercise List<br><br>mark each exercise Done,<br>optional Selfie any time"]
+    C -->|"all Done →<br>Complete Workout"| D["Completion Summary<br><br>Exercise Count,<br>selfie if taken"]
+    D -->|"Done"| E["Workout Ledger / History<br>(Progress tab)<br><br>tap a row for<br>Session Detail"]
 ```
 
 The exercise's own detail (video, instructions, target muscles) is a separate lookup users can reach either while executing today's plan or while just browsing the Library — it doesn't gate the loop above.
@@ -232,7 +248,7 @@ Every screen pulled so far renders a **different literal wordmark** in its heade
 ### Bottom tab bar also drifts across screens
 The 4-tab bar's icon set and active-tab treatment aren't fully consistent either: the **Progress** tab icon alone has appeared as `insights` (Dashboard, Today's Exercise List, Library, Habits), `analytics` (Progress screen's own nav), and `leaderboard` (Workout Ledger) — three different icons for one tab. The **Library** tab icon has appeared as both `menu_book` and, once, plain `book` (Workout Ledger). Active-tab styling is also inconsistent: usually a volt-green pill highlight, but a cyan pill on the Workout Ledger. Functionally the 4 tabs and their order (Workout / Habits / Library / Progress) are consistent everywhere — just the exact icon/color per screen isn't. Worth a single consistency pass in the real designs; this doc treats `insights` + volt-green as the canonical Progress-tab treatment since it's the majority pattern.
 
-> **Progress update:** the original draft's guess of "progress rings" and "streak bars" is now confirmed true (Dashboard's triple-ring bento + per-habit streak counts), and its "icon-anchored" habit list guess is now fully confirmed too (Habits tab's oversized category icons). Coral/purple habit-category **coloring** specifically is still not confirmed — icons on the Habits list are all rendered in the same cyan (`primary-container`), not color-coded per category; only the icon shape varies. Category color-coding does turn out to be real, though — confirmed twice now: on the Exercise Library (primary muscle-group tag colored per group — Chest cyan, Back volt-green, Legs pink) and on the Workout Ledger (workout-type tag — Strength cyan, Endurance volt-green). It just hasn't shown up on habits specifically. Marking a habit "done for today" is now confirmed to live on the **Dashboard** (its habit-preview toggle), not on the Habits list — that list is a manage/configure surface only. Still to confirm: whether the missing "habit protocol selection" cards from the Habit Protocol & Health Sync onboarding screen follow this same full-bleed row style, the card style used elsewhere, or the Edit Habit form's icon-picker grid.
+> **Progress update:** the original draft's guess of "progress rings" and "streak bars" is now confirmed true (Dashboard's triple-ring bento + per-habit streak counts), and its "icon-anchored" habit list guess is now fully confirmed too (Habits tab's oversized category icons). Coral/purple habit-category **coloring** specifically is still not confirmed — icons on the Habits list are all rendered in the same cyan (`primary-container`), not color-coded per category; only the icon shape varies. Category color-coding does turn out to be real, though — confirmed twice now: on the Exercise Library (primary muscle-group tag colored per group — Chest cyan, Back volt-green, Legs pink) and on the Workout Ledger (workout-type tag, shown in the Stitch source as Strength cyan / Endurance volt-green — though per the Workout Completion & Selfie scope decision, cardio/Endurance sessions are currently out of scope, so only the Strength cyan tag is actually live for now). It just hasn't shown up on habits specifically. Marking a habit "done for today" is now confirmed to live on the **Dashboard** (its habit-preview toggle), not on the Habits list — that list is a manage/configure surface only. Still to confirm: whether the missing "habit protocol selection" cards from the Habit Protocol & Health Sync onboarding screen follow this same full-bleed row style, the card style used elsewhere, or the Edit Habit form's icon-picker grid.
 
 ## Tech stack
 
