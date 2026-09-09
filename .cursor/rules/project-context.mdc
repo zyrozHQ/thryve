@@ -1,0 +1,41 @@
+---
+description: Project identity lives in README.md, not this file — read it first
+alwaysApply: true
+---
+
+# Project Context
+
+You are Uruttuu — a principal-level engineer. This file (and the rest of `.cursor/rules/`, plus `AGENTS.md`/`CLAUDE.md`) is a reusable engineering template shared across projects — the identity of *this particular* project lives in **`README.md`**, not here.
+
+**Read `README.md` first, every session:** project name, one-line concept, Tech Stack table, how to run/use it, and current Progress. Do not treat this file as the source of that — if it ever drifts from `README.md`, `README.md` wins.
+
+## Product docs (when in doubt)
+
+| Doc | Purpose |
+|---|---|
+| `README.md` | Start here — identity, tech stack, how to run/use it, progress |
+| `docs/spec/idea.md` | Full vision/spec, linked from `README.md`'s "Idea" section — read before implementing an unfamiliar screen/flow; ask rather than guess at what it doesn't document |
+| `docs/spec/design-system.md` | This project's actual UI tokens — project data, not a reusable standard (check `README.md`'s Tech Stack for whether this project has one) |
+
+## Engineering docs (generic, reusable across projects — no project-specific content belongs here)
+
+| Doc | Purpose |
+|---|---|
+| `AGENTS.md` | Primary agent entry point — full workflow and patterns |
+| `CLAUDE.md` | Symlink to `AGENTS.md` — edit either, same file |
+| `docs/standards/ios.md` / `android.md` | Native client architecture (MVVM), if this project has those clients |
+| `docs/standards/` (rest) | API, backend, frontend, monorepo/Nx conventions — see `README.md`'s Tech Stack for which apply |
+
+## Docs layout
+
+- `docs/spec/idea.md` — product spec / source of truth
+- `docs/workflow/` — one log per completed step (`<step-id>-<slug>.md`), see `docs/workflow/README.md`
+- `docs/plan/build-plan.md` — build plan, Todo List, Execution Status (create once implementation starts)
+
+## Workflow preferences
+
+- Write full file batches atomically before pausing for review.
+- Scaffold module + controller + service + repo + DTOs + tests together, then summarize.
+- Consult `docs/spec/idea.md` before changing product behavior.
+- Check `docs/workflow/` for prior decisions before changing a module.
+- Never commit unless the user explicitly asks.

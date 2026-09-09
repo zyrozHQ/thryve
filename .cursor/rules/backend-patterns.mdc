@@ -1,12 +1,12 @@
 ---
 description: NestJS module layer patterns (controller → service → repository)
-globs: apps/backend/**/*.ts
+globs: backend/**/*.ts
 alwaysApply: false
 ---
 
 # Backend Layer Patterns
 
-> Product behavior: `docs/knowledgebase/spec.md`. API shapes: `docs/standards/api.md`.
+> Product behavior: `docs/spec/idea.md`. API shapes: `docs/standards/api.md`.
 
 Strict layering per module: `schemas/` + `dto/` → `repository` → `service` → `controller` → `module`
 

@@ -1,0 +1,121 @@
+# Thryve Habbit
+
+A single-user mobile app that unifies gym/strength-training workout tracking with daily habit tracking — one place to plan a workout, log it, and check off the habits that support it.
+
+## Idea
+
+Plan workouts on a weekly planner, walk through today's exercises with video demos, log sets/reps, and take a completion selfie — while separately configuring and checking in on daily habits (water, sleep, steps, etc.) alongside health-sync data. Four tabs: **Workout**, **Habits**, **Library**, **Progress**.
+
+This is a personal, single-user app — no accounts, no login, no multi-tenant anything.
+
+**Full vision, every confirmed screen, sitemap, and navigation/flow diagrams:** [`docs/spec/idea.md`](docs/spec/idea.md) — this is the current source of truth; no separate formal feature spec exists yet.
+
+## Tech Stack
+
+Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spec/idea.md)'s "Tech stack" section for the rationale behind each choice.
+
+| Layer | Stack |
+|---|---|
+| iOS | Swift, SwiftUI |
+| Android | Kotlin, Jetpack Compose |
+| Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
+| Backend hosting | Self-hosted VPS |
+| API style | REST + RFC 9457 Problem Details ([`docs/standards/api.md`](docs/standards/api.md)) |
+| Auth | None — single-user app, no login/signup flow |
+| Offline strategy | Online-only, with light caching (not local-first) |
+| Image storage | Cloudflare R2 (selfies, profile photo) |
+| Video | Streamed directly from an existing hosted MP4 URL — no separate video platform |
+| Push notifications | Firebase Cloud Messaging, both platforms |
+| Repo layout | One monorepo — the top-level native-client folders variant of [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention: `ios/`, `android/`, `backend/` as top-level siblings |
+| Monorepo tooling | Nx (pnpm package manager) — scoped to `backend/` only; `ios/`/`android/` use native tooling (Xcode, Gradle) |
+| CI/CD & distribution | Manual signing/builds, Firebase App Distribution |
+| Crash reporting / analytics | Skipped for now |
+
+## Project Structure
+
+Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention — see it for what each app folder is/does and the Nx/pnpm mechanics. This project uses the **top-level native-client folders** variant (`ios/`, `android/` as siblings of `backend/`, not nested under `apps/`):
+
+- `ios/`, `android/` — native clients (not in the Nx graph)
+- `backend/` — the only Nx-managed app
+- `packages/` — shared backend code (e.g. `packages/shared-types`, `@shared-types` alias)
+- `docs/`
+  - `spec/` — `idea.md` (product vision & source of truth) and `design-system.md` (this project's actual design tokens)
+  - `standards/` — generic, reusable engineering conventions (see [Documentation](#documentation) below)
+  - `workflow/` — one log per completed build step
+  - `plan/build-plan.md` — build plan, Todo List, Execution Status (not yet created)
+
+## How to Run
+
+Nothing is scaffolded yet — see **Progress** below. These are the commands the workflow already standardizes on ([`AGENTS.md`](AGENTS.md)); they'll apply once the backend module exists.
+
+### Backend (from the repo root)
+
+```bash
+pnpm install                       # install deps (Nx workspace, backend only)
+nx serve backend                   # run the API locally
+nx test backend                    # unit tests
+nx run backend:test-e2e            # e2e tests (Supertest, test MongoDB via .env.test)
+nx run-many -t test -p backend     # full backend test suite
+```
+
+Copy `backend/.env.example` → `backend/.env` (and `.env.test` for e2e, once those files exist) and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas.
+
+### iOS
+
+Open `ios/` in Xcode; build/run on a simulator or device.
+
+### Android
+
+Open `android/` in Android Studio; build/run via Gradle.
+
+## How to Use
+
+The app is single-user with no login — it opens straight to the Dashboard after first-launch onboarding. Four tabs:
+
+- **Workout** — weekly planner → today's exercise list (with video demos) → log sets/reps → workout ledger/history
+- **Habits** — configure daily habits, check in from the Dashboard
+- **Library** — browse the exercise library
+- **Progress** — performance stats and settings
+
+Every screen's confirmed behavior (and the few flagged open questions) is documented screen-by-screen in [`docs/spec/idea.md`](docs/spec/idea.md).
+
+## Documentation
+
+**Project data** (specific to Thryve Habbit):
+
+| Doc | Purpose |
+|---|---|
+| [`docs/spec/idea.md`](docs/spec/idea.md) | Product vision, confirmed screens, sitemap, navigation/flow diagrams |
+| [`docs/spec/design-system.md`](docs/spec/design-system.md) | This project's actual colors, typography, spacing, components |
+| [`docs/workflow/`](docs/workflow/) | One log per completed build step — read `README.md` there for the index |
+| `docs/plan/build-plan.md` | Build plan, Todo List, Execution Status — not created yet |
+
+**Generic engineering standards** (reusable as-is in any project — `docs/standards/` carries no project-specific content):
+
+| Doc | Purpose |
+|---|---|
+| [`docs/standards/ios.md`](docs/standards/ios.md) | iOS architecture standard — Swift/SwiftUI, MVVM |
+| [`docs/standards/android.md`](docs/standards/android.md) | Android architecture standard — Kotlin/Compose, MVVM |
+| [`docs/standards/backend.md`](docs/standards/backend.md) | NestJS layered architecture |
+| [`docs/standards/api.md`](docs/standards/api.md) | Response shapes, RFC 9457 errors |
+| [`docs/standards/monorepo.md`](docs/standards/monorepo.md) | Nx/pnpm workspace conventions |
+| [`docs/standards/frontend.md`](docs/standards/frontend.md) | React web-frontend architecture — unused here, this project has no web frontend |
+| [`AGENTS.md`](AGENTS.md) (symlinked as `CLAUDE.md`) | Agent workflow: TDD cycle, canonical code patterns, engineering gotchas |
+
+## Progress
+
+**Current status: design & tech-stack planning complete — no application code written yet.**
+
+- ✅ **Step 00 — Design & Tech Stack** ([log](docs/workflow/00-design-and-tech-stack.md)): all 10+ screens reconciled against the Stitch design source into `idea.md`, design system finalized, full tech stack decided.
+- ✅ **Step 01 — Generic Agent Config & Standards** ([log](docs/workflow/01-generic-agent-config-and-standards.md)): `.claude`/`.cursor`/`AGENTS.md` made project-agnostic (identity moved here, to `README.md`); `docs/standards/` fully genericized (iOS/Android MVVM standards added, `backend.md`/`frontend.md` rewritten, three overlapping monorepo docs consolidated into one); this project's actual design system moved to `docs/spec/design-system.md` (project data, not a standard).
+- ✅ **iOS & Android architecture standards** ([`docs/standards/ios.md`](docs/standards/ios.md), [`docs/standards/android.md`](docs/standards/android.md)): both native clients follow MVVM — `@Observable` + native networking on iOS, Hilt + Retrofit on Android. No application code written against them yet.
+- ⬜ **Next candidate:** backend scaffold — NestJS app skeleton + MongoDB Atlas connection + health-check endpoint.
+- `docs/plan/build-plan.md` doesn't exist yet — it gets created once implementation actually starts (see the step-00 log's Follow-ups).
+- `.claude/settings.json`'s `apps/backend`/`apps/mobile` permission-path fix is still pending (see step-01 log's Follow-ups).
+
+Open flags carried from step 00 (unresolved):
+- Habit-selection picker UI on the Habit Protocol onboarding screen is unconfirmed (renders empty in Stitch source)
+- Workout-complete + selfie-capture flow has no designed screen yet
+- Icon/brand-name inconsistencies in the Stitch source itself, undecided
+
+Full history: [`docs/workflow/`](docs/workflow/) (one file per completed step, oldest-first index in its `README.md`).

@@ -1,23 +1,25 @@
 ---
-description: Mandatory TDD workflow for all stories
+description: Mandatory TDD workflow for all backend steps
 alwaysApply: true
 ---
 
-# TDD Workflow (Mandatory)
+# TDD Workflow (Mandatory, backend)
 
-Every new endpoint or module follows this cycle — never skip steps:
+Every new backend endpoint or module follows this cycle — never skip steps:
 
-1. Read the relevant section in `docs/knowledgebase/spec.md` (and `docs/idea.md` if needed)
-2. Open or create workflow log as **in-progress** (`docs/knowledgebase/workflows/YYYY-MM-DD-<story-id>-<slug>.md`)
-3. Write failing tests in `apps/backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit)
-4. Confirm red: `nx run backend:test-e2e -- --testPathPattern=<module>`
-5. Implement (module, controller, service, repository, schema, DTOs)
-6. Confirm green: `nx run-many -t test -p backend` and `nx run backend:test-e2e`
-7. Get user confirmation
-8. Finish workflow log; `/commit` sets status `completed`
-9. Update `docs/pm/stories/todo.md` — mark `[x]`, increment progress
-10. Commit only when asked: `add <story-id> <description> (N/N tests passing)`
+0. Read the relevant section in `docs/spec/idea.md` for the screen/flow being built
+1. Confirm there's no existing `docs/workflow/<step-id>-*.md` for this step already — resume in place if one exists and is only partially done, otherwise start it fresh
+2. Write failing tests first in `backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests)
+3. Confirm red: `nx run backend:test-e2e -- --testPathPattern=<module>`
+4. Implement until green (module, controller, service, repository, DTOs)
+5. Confirm green: `nx run-many -t test -p backend`
+6. Get user confirmation — including the user approving the intended behavior
+7. Add `docs/workflow/<step-id>-<slug>.md` following `docs/workflow/README.md`'s required template
+8. Update `docs/plan/build-plan.md` — check the step's box, advance Execution Status
+9. Commit only when asked: `add <step-id> <description> (N/N tests passing)`
 
-Use slash commands: `/preheat`, `/tdd <story>`, `/commit <story>`.
+Use slash commands: `/preheat`, `/tdd <step-id>`, `/commit <step-id>`.
 
 Never commit before the full suite is green.
+
+Native iOS/Android don't have a formal TDD cycle documented yet — this rule applies to `backend/` only.

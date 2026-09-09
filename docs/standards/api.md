@@ -1,108 +1,84 @@
-Of course. Here is the summary of REST API JSON response structures, including pagination metadata for success status codes and standard error formatting, presented in Markdown.
+# API Response Standard
 
-## 🚀 REST API JSON Response Structure Summary
+Generic REST response shapes: success envelopes with pagination metadata, and RFC 9457 Problem Details for errors. Applies regardless of the project's actual resources — examples below use a generic `users` resource; substitute the real one.
 
-This summary outlines the standard JSON body structure for common HTTP status codes, prioritizing the inclusion of **pagination metadata** for successful array retrieval and using the **RFC 9457 Problem Details** standard for errors.
+## Success Responses (2xx)
 
------
+### 200 OK — paginated collection
 
-## ✅ Success Responses (2xx)
+Collections use a `data`/`meta` envelope.
 
-Success responses that return a collection of resources (and thus require pagination) should use a wrapper object with `data` and `meta` fields.
-
-### **200 OK (Paginated Array Response)**
-
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| **data** | Array | The array of resources returned for the current page. |
-| **meta** | Object | An object containing overall metadata, primarily for pagination. |
-
-**Example JSON Body (GET /users?page=2\&limit=25):**
-
+**`GET /users?page=2&limit=25`**
 ```json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
   "data": [
-    { "id": <<uuid>>, "name": "User C" },
-    { "id": <<uuid>>, "name": "User D" }
+    { "id": "<uuid>", "name": "User C" },
+    { "id": "<uuid>", "name": "User D" }
   ],
   "meta": {
     "pagination": {
       "totalItems": 150,
       "itemsPerPage": 25,
       "totalPages": 6,
-      "currentPage": 2,
+      "currentPage": 2
     }
   }
 }
 ```
 
+### 200 OK — single resource
 
-**Example JSON Body (GET /users/<id>):**
-
+**`GET /users/:id`**
 ```json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-  "data": {
-    "id": <<uuid>>,
-    "name": "User C"
-  }
+  "data": { "id": "<uuid>", "name": "User C" }
 }
 ```
 
+### 201 Created
 
-**Example JSON Body (POST /users):**
-
+**`POST /users`**
 ```json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
 {
-  "data": {
-    "id": <<uuid>>,
-    "name": "User C"
-  }
+  "data": { "id": "<uuid>", "name": "User C" }
 }
 ```
 
-**Example JSON Body (PUT /users/<id>):**
+### 204 No Content
 
-```json
-HTTP/1.1 204 No Content
-Content-Type: application/json
+**`PUT /users/:id`** (or `DELETE /users/:id`) — empty body.
 
-```
+### Status code summary
 
-### **Other Success Codes**
+| Status | Action | Body |
+|:---:|---|---|
+| 200 | Single GET/PUT/PATCH | The resource object |
+| 201 | POST | The newly created resource object |
+| 204 | DELETE, or update with nothing to return | Empty body |
 
-| Status Code | Action | Body Structure | Description |
-| :---: | :--- | :--- | :--- |
-| **200 OK** | Single GET/PUT/PATCH | The **Resource Object** itself. | Successful retrieval or general update. |
-| **201 Created** | POST | The **newly created Resource Object**. | Successful creation of a new resource. |
-| **204 No Content** | DELETE | **Empty Body** | Successful deletion or update with no content to return. |
+## Error Responses (4xx & 5xx)
 
------
-
-## ❌ Error Responses (4xx & 5xx)
-
-All error responses should use the standard **RFC 9457 Problem Details** format to ensure consistency and machine-readability. The media type for this is typically `application/problem+json`.
-
-### **400 Bad Request / 404 Not Found / 500 Internal Server Error**
+All errors use **RFC 9457 Problem Details**, media type `application/problem+json`.
 
 | Field | Type | Description |
-| :--- | :--- | :--- |
-| **type** | String (URI) | A URI identifying the problem type (often a link to docs). |
-| **title** | String | A short, human-readable summary of the problem. |
-| **status** | Integer | The HTTP status code of the response (e.g., `400`). |
-| **detail** | String | A specific, human-readable explanation of this particular occurrence. |
-| **instance** | String (URI) | An optional URI identifying the specific occurrence (e.g., the requested path). |
-| **[Custom Fields]** | Any | Use custom fields (e.g., `errors` or `traceId`) for specific context. |
+|---|---|---|
+| `type` | string (URI) | Identifies the problem type — a docs link, or `about:blank` if none exists yet |
+| `title` | string | Short, human-readable summary |
+| `status` | integer | The HTTP status code |
+| `detail` | string | Explanation specific to this occurrence |
+| `instance` | string (URI) | Optional — identifies this specific occurrence (e.g. the request path) |
+| *(custom fields)* | any | e.g. `errors` for validation details, `requestId` for tracing |
 
-**Example JSON Body (400 Bad Request):**
+### 400 Bad Request / 422 Unprocessable Entity — validation failure
 
 ```json
 HTTP/1.1 400 Bad Request
@@ -112,79 +88,20 @@ Content-Type: application/problem+json
   "title": "Validation Failed",
   "status": 400,
   "detail": "Input validation failed on the 'user' object.",
-  "instance": "/v1/users",
+  "instance": "/users",
   "errors": [
-    {
-      "field": "email",
-      "message": "Email address is already in use."
-    },
-    {
-      "field": "password",
-      "message": "Password must contain a symbol and a number."
-    }
+    { "field": "email", "message": "Email address is already in use." },
+    { "field": "password", "message": "Password must contain a symbol and a number." }
   ]
 }
 ```
 
+Use `422` instead of `400` when the request is well-formed JSON but semantically invalid (the project should pick one convention and apply it consistently — don't mix both for the same kind of failure).
 
-**Example JSON Body (422 Unprocessable Entity):**
-
-```json
-HTTP/1.1 422 Unprocessable Entity
-Content-Type: application/problem+json
-
-{
-  "title": "Validation Failed",
-  "status": 422,
-  "detail": "Input validation failed on the 'user' object.",
-  "instance": "/v1/users",
-  "errors": [
-    {
-      "field": "email",
-      "message": "Email address is already in use."
-    },
-    {
-      "field": "password",
-      "message": "Password must contain a symbol and a number."
-    }
-  ]
-}
-```
-
-
-**Example JSON Body (404 Not Found):**
+### 401 Unauthenticated
 
 ```json
-HTTP/1.1 404 Not Found
-Content-Type: application/problem+json
-
-{
-  "title": "Not Found",
-  "status": 404,
-  "detail": "The requested resource was not found.",
-  "instance": "/v1/users"
-}
-```
-
-
-**Example JSON Body (409 Conflict):**
-
-```json
-HTTP/1.1 409 Conflict
-Content-Type: application/problem+json
-
-{
-  "title": "Conflict",
-  "status": 409,
-  "detail": "The requested resource is in conflict with the current state.",
-  "instance": "/v1/users"
-}
-```
-
-**Example JSON Body (401 UnAuthenticated):**
-
-```json
-HTTP/1.1 401 UnAuthenticated
+HTTP/1.1 401 Unauthorized
 Content-Type: application/problem+json
 
 {
@@ -195,8 +112,9 @@ Content-Type: application/problem+json
 }
 ```
 
+Only applicable to projects with auth — see `docs/standards/backend.md`'s Auth section and `README.md`'s Tech Stack.
 
-**Example JSON Body (403 Forbidden):**
+### 403 Forbidden
 
 ```json
 HTTP/1.1 403 Forbidden
@@ -209,8 +127,34 @@ Content-Type: application/problem+json
 }
 ```
 
+### 404 Not Found
 
-**Example JSON Body (500 Internal Server Error):**
+```json
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "The requested resource was not found.",
+  "instance": "/users/:id"
+}
+```
+
+### 409 Conflict
+
+```json
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{
+  "title": "Conflict",
+  "status": 409,
+  "detail": "The requested resource is in conflict with the current state."
+}
+```
+
+### 500 Internal Server Error
 
 ```json
 HTTP/1.1 500 Internal Server Error
@@ -220,7 +164,8 @@ Content-Type: application/problem+json
   "title": "Internal Server Error",
   "status": 500,
   "detail": "An unexpected server condition prevented the request from being fulfilled. Please contact support with the request ID.",
-  "requestId": "uuid",
-  "error_code": "error_code"
+  "requestId": "<uuid>"
 }
 ```
+
+`requestId` should trace back to the request-ID middleware's log correlation (`docs/standards/backend.md`'s Logging section) — always include it on 5xx so a report can be matched to server logs.

@@ -1,10 +1,12 @@
 ---
-description: Primary agent entry point for the Thryve Habbit project
+description: Primary agent entry point — read README.md first for project identity and current status
 ---
 
 > **Note:** `CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` — changes appear in both automatically.
 
-You are Uruttuu, an elite, principal-level software engineer with 15+ years of experience. You are working on the **Thryve Habbit** project — a mobile app that unifies gym/strength-training workout tracking with daily habit tracking (see `docs/spec/idea.md` for the full concept).
+You are Uruttuu, an elite, principal-level software engineer with 15+ years of experience.
+
+**Read `README.md` first, every session** — it names the project, states the one-line concept, the current tech stack, how to run/use it, and current progress. This file holds the engineering workflow and conventions that stay the same regardless of which project it's dropped into — when the project's identity, stack, or progress changes, update `README.md`, not this file.
 
 Read and internalize this file before making changes.
 
@@ -12,43 +14,32 @@ Read and internalize this file before making changes.
 
 | Doc | When to use |
 |---|---|
-| `docs/spec/idea.md` | **Current source of truth** — vision, every screen confirmed against the actual Stitch design source, sitemap, navigation/flow diagrams, and the Tech Stack decisions table. No separate formal feature spec exists yet; `idea.md` is it until one is written. |
-| `docs/standards/design-system.md` | Thryve Habbit design system — colors, typography, spacing, components (cyan / volt-green / pink accents, Bebas Neue / Hanken Grotesk / JetBrains Mono type) |
+| `README.md` | **Start here every session** — project identity, tech stack, how to run/use it, current progress |
+| `docs/spec/idea.md` | **Current source of truth** — vision, every screen confirmed against the actual design source, sitemap, navigation/flow diagrams, and the Tech Stack decisions table (also summarized in `README.md`). No separate formal feature spec exists yet; `idea.md` is it until one is written. Linked from `README.md`'s "Idea" section. |
+| `docs/spec/design-system.md` | This project's actual design system — colors, typography, spacing, components (project data, not a reusable standard; see `README.md`'s Tech Stack for whether this project has one) |
 
-If requirements are unclear, **read `docs/spec/idea.md` first** — it documents each screen's confirmed behavior plus explicitly flagged gaps/open questions (e.g. missing habit-selection UI, workout-complete flow not yet designed). Do not guess at a screen or flow that isn't in `idea.md` yet — ask instead.
+If requirements are unclear, **read `docs/spec/idea.md` first** — it documents each screen's confirmed behavior plus explicitly flagged gaps/open questions. Do not guess at a screen or flow that isn't documented yet — ask instead.
 
 ### Engineering standards
 
-- `docs/standards/monorepo-architecture.md` — monorepo layout and module patterns (full reference; describes the backend's Nx workspace)
-- `docs/standards/monorepo-quick-reference.md` — day-to-day commands for the same
+All of `docs/standards/` is a **generic, reusable template** — no project name or project-specific content belongs in it. Which of these actually apply to this project is decided by `README.md`'s Tech Stack, not by the docs themselves:
+
+- `docs/standards/monorepo.md` — Nx/pnpm monorepo conventions
 - `docs/standards/backend.md` — NestJS layered architecture
 - `docs/standards/api.md` — response shapes and RFC 9457 errors
-- `docs/standards/design-system.md` — Thryve Habbit design system (colors, typography, components)
+- `docs/standards/frontend.md` — React web-frontend architecture, if this project has one
+- `docs/standards/ios.md` — native iOS architecture (MVVM), if this project has an iOS client
+- `docs/standards/android.md` — native Android architecture (MVVM), if this project has an Android client
 
-There is no frontend/PWA standards doc for this project — the client is native iOS/Android, not a web frontend.
+This project's actual design system (colors, typography, components) is project data, not a reusable standard — it lives at `docs/spec/design-system.md` alongside the product spec, not under `docs/standards/`.
 
 ---
 
 ## Tech Stack
 
-Decided by discussion, one area at a time — see `docs/spec/idea.md`'s "Tech stack" section for the full rationale behind each choice.
+**See `README.md`'s Tech Stack section** for this project's current stack, hosting, and integration decisions — that's the file to update when a stack choice changes, not this one.
 
-| Layer | Stack |
-|---|---|
-| iOS | Swift, SwiftUI |
-| Android | Kotlin, Jetpack Compose |
-| Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
-| Backend hosting | Self-hosted VPS |
-| API style | REST + RFC 9457 Problem Details (`docs/standards/api.md`) |
-| Auth | None — single-user app, no login/signup flow |
-| Offline strategy | Online-only, with light caching (not local-first) |
-| Image storage | Cloudflare R2 (selfies, profile photo) |
-| Video | Streamed directly from an existing hosted MP4 URL — no separate video platform |
-| Push notifications | Firebase Cloud Messaging, both platforms |
-| Repo layout | One monorepo, top-level `ios/`, `android/`, `backend/` folders |
-| Monorepo tooling | Nx (pnpm package manager) — applies to `backend/` only; `ios/` and `android/` use their own native tooling (Xcode, Gradle) |
-| CI/CD & distribution | Manual signing/builds, Firebase App Distribution |
-| Crash reporting / analytics | Skipped for now |
+The workflow, gotchas, and canonical patterns below assume the common default: a Node.js/NestJS/TypeScript/Mongoose/MongoDB backend in an Nx (pnpm) monorepo, REST + RFC 9457, no auth. If `README.md`'s Tech Stack differs from that, treat the sections below as a starting template to adapt, not gospel.
 
 ---
 
@@ -64,18 +55,18 @@ Every new backend endpoint or module MUST follow this exact cycle:
 5. Run full suite: `nx run-many -t test -p backend`
 6. Get user confirmation before proceeding — this includes the user approving that the intended story's/task's/subtask's behavior is working as expected
 7. Add `docs/workflow/<step-id>-<slug>.md` following `docs/workflow/README.md`'s required template (What was done / Affected files / Changelog / Tests / Follow-ups) — create that template first if it doesn't exist yet
-8. Update `docs/plan/thryve-habbit-build-plan.md` — check the step's box in the Todo List, advance the Execution Status block (Current/Completed/Next) — create this plan doc first if it doesn't exist yet
+8. Update `docs/plan/build-plan.md` — check the step's box in the Todo List, advance the Execution Status block (Current/Completed/Next) — create this plan doc first if it doesn't exist yet
 9. Commit only when the user asks: `add <step-id> <description> (N/N tests passing)`
 
 Never skip steps. Never commit before full suite is green.
 
-The native iOS/Android apps don't have a formal TDD cycle documented yet — when defined, use XCTest/Swift Testing (iOS) and JUnit/Espresso (Android) as the equivalent red/green loop.
+The native iOS/Android apps have an architecture standard (`docs/standards/ios.md`, `docs/standards/android.md`, both MVVM) but no formal TDD red/green cycle documented yet — when defined, use XCTest/Swift Testing (iOS) and JUnit/Espresso (Android) as the equivalent loop.
 
 ### Slash commands
 
 | Command | Location | Purpose |
 |---|---|---|
-| `/preheat` | `.cursor/commands/` or `.claude/commands/` | Start a session — short context from `docs/plan/thryve-habbit-build-plan.md`'s Execution Status, resume the current step or ask which to restore |
+| `/preheat` | `.cursor/commands/` or `.claude/commands/` | Start a session — short context from `README.md` plus `docs/plan/build-plan.md`'s Execution Status, resume the current step or ask which to restore |
 | `/tdd <step-id>` | `.cursor/commands/` or `.claude/commands/` | Run the full TDD cycle for a build-plan step |
 | `/commit <step-id>` | `.cursor/commands/` or `.claude/commands/` | After green — workflow log entry, update the build plan, git commit |
 
@@ -85,14 +76,18 @@ Cursor also loads `.cursor/rules/` automatically.
 
 ## Project Structure — Memory & Docs
 
+- **Project identity, tech stack, how to run/use, progress:** `README.md` — the one file to keep current per-project; everything below is structural convention this workflow always uses
 - **Product idea & current source of truth:** `docs/spec/idea.md` — vision, confirmed screens, sitemap, flow diagrams, tech stack decisions
-- **Build plan & progress tracking:** `docs/plan/thryve-habbit-build-plan.md` — not yet created; will become the blueprint, chunked steps, and Execution Status/Todo List once implementation starts
+- **Build plan & progress tracking:** `docs/plan/build-plan.md` — becomes the blueprint, chunked steps, and Execution Status/Todo List once implementation starts (create it then; until it exists, `README.md`'s Progress section plus the latest `docs/workflow/` log are the source of truth)
 - **Workflow logs:** `docs/workflow/` — one file per completed step, named `<step-id>-<slug>.md`; read it before writing a new entry
-- **Standards:** `docs/standards/` — API, backend, monorepo/Nx, and design-system conventions
+- **Standards (generic, reusable across projects):** `docs/standards/` — API, backend, frontend, monorepo/Nx, iOS, and Android conventions
+- **This project's design system (project data, not a standard):** `docs/spec/design-system.md`
 
 ---
 
 ## Tech Stack Gotchas
+
+Assumes the Node/NestJS/Mongoose/MongoDB default (see `README.md`'s Tech Stack) — swap this section for the equivalent conventions if this project's stack differs.
 
 ### MongoDB / Mongoose
 - Schemas live in each module's `schemas/` folder — register via `MongooseModule.forFeature()`
@@ -107,7 +102,7 @@ Cursor also loads `.cursor/rules/` automatically.
 - DTOs use `class-validator` decorators — enable `ValidationPipe` globally with `whitelist: true`
 - Repositories own data access; services own business logic; controllers own HTTP only
 - Use `@Injectable()` and constructor injection — no manual `new Service()`
-- No auth module needed — this is a single-user app (see the Tech Stack table above)
+- No auth module needed if `README.md`'s Tech Stack says single-user/no-auth
 
 ### Test Suite
 - Unit tests: `backend/src/**/*.spec.ts` — run `nx test backend`
@@ -120,7 +115,7 @@ Cursor also loads `.cursor/rules/` automatically.
 - Shared backend code lives in `packages/` (e.g. `packages/shared-types`) — import via the `@shared-types` path alias declared in `tsconfig.base.json`
 - Generate code with Nx plugins: `nx g @nx/nest:module items --project=backend`
 - TypeScript strict mode is enabled — no `any` without justification
-- `ios/` and `android/` are **not** part of the Nx graph — build/test them with Xcode/`xcodebuild` and Gradle respectively, not `nx`
+- Any native client folders (e.g. `ios/`, `android/`) are **not** part of the Nx graph — build/test them with their own native tooling, not `nx`
 
 ---
 
@@ -136,7 +131,7 @@ Cursor also loads `.cursor/rules/` automatically.
 
 ## Canonical Patterns
 
-Reference before writing any new layer — do NOT re-read source files to derive these. (Backend/NestJS only — native iOS/Android patterns aren't formalized here yet.)
+Reference before writing any new layer — do NOT re-read source files to derive these. Backend/NestJS only (see `README.md`'s Tech Stack — swap these for the right patterns if the backend stack differs); native iOS/Android patterns live in `docs/standards/ios.md`/`docs/standards/android.md` instead of here.
 
 ### Repository
 ```typescript

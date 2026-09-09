@@ -1,178 +1,93 @@
-# Frontend Codebase Documentation
+# Frontend Architecture Standard (React)
 
-> **Note**: This documentation applies to all frontend React apps in the monorepo:
-> - `apps/admin/` - SuperAdmin app (system-wide management)
-> - `apps/frontend/` - Student app (learning experience)
-> - `apps/organization/` - Org Admin app (organization management)
->
-> All three apps share the same folder structure, patterns, and tech stack.
+Generic reference for a React + TypeScript web frontend, regardless of which project it's applied to — and regardless of whether the project has one at all (a project with native-only clients has no use for this file; check `README.md`'s Tech Stack). If a workspace has more than one frontend app (e.g. a customer-facing app and an internal admin app), each follows this same structure independently.
 
 ## Folder Structure
 
-The codebase follows a feature-based architecture with atomic design principles.
+Feature-based, not layer-based — a feature's API calls, hooks, and pages live together instead of being split across parallel `api/`/`hooks/`/`pages/` trees.
 
 ```
 src/
-├── App.tsx                 # Main app component with AuthProvider
-├── main.tsx                # Entry point with BrowserRouter + Toaster
-├── index.css               # Global styles with CSS variables
-├── assets/                 # Static assets (images, SVGs, icons)
-├── components/             # Reusable UI components
-│   ├── ui/                 # Atomic UI components (shadcn/ui)
-│   └── custom/             # Custom application components
-├── hooks/                  # Custom React hooks
-├── molecules/              # Composed components (atomic design)
-├── modules/                # Feature-based modules
-│   ├── auth/               # Authentication module
-│   │   ├── authLayout.tsx  # Auth routes layout
-│   │   ├── authContext.ts  # Auth state (login, forgot password)
-│   │   └── Login.tsx       # Login page
-│   └── Dashboard.tsx       # Dashboard page
-├── routes/                 # Routing configuration
-│   ├── RootRoute.tsx       # Root router with protected/open routes
-│   └── RouteContext.ts     # Auth context (hasSession, logout)
-├── services/               # API services and utilities
-│   ├── api/                # API request/response handlers
-│   ├── context.container.tsx # Context container utility
-│   ├── localstorage.storage.ts
-│   ├── session.storage.ts
-│   └── cookie.storage.ts
-├── templates/              # Layout templates
-│   ├── ProtectedLayout.tsx # Protected routes wrapper
-│   └── index.ts            # Export barrel
-├── translations/           # Internationalization files
-├── types/                  # TypeScript type definitions
-└── utils/                  # Utility functions
+├── App.tsx                  # root component, providers
+├── main.tsx                 # entry point (router, global providers)
+├── index.css                # global styles / CSS variables
+├── core/                    # cross-cutting infra, not feature-specific
+│   ├── api/
+│   │   └── client.ts        # HTTP client — the only place raw fetch/axios calls live
+│   ├── theme/                # design tokens, if this project has a design system (docs/spec/design-system.md)
+│   └── storage/              # localStorage/sessionStorage/cookie wrappers, if needed
+├── components/               # reusable, cross-feature UI components
+├── features/
+│   └── <feature>/
+│       ├── api.ts            # this feature's API calls + query/mutation hooks
+│       ├── types.ts          # request/response types (or import from packages/shared-types)
+│       ├── components/       # feature-local components
+│       └── <Feature>Page.tsx # route-level component
+├── routes/                   # routing configuration
+└── utils/
 ```
-
----
-
-## Routing Architecture
-
-### Authentication Flow
-
-```
-App.tsx
-    └── AuthProvider (from routes/RouteContext.ts)
-            └── RootRoutes (from routes/RootRoute.tsx)
-                    ├── hasSession === true  → ProtectedRoutes
-                    │                               └── ProtectedLayout
-                    │                                       └── /dashboard/* → Dashboard
-                    │
-                    └── hasSession === false → OpenRoutes
-                                                    └── AuthLayout
-                                                            └── /login → Login
-```
-
-### Key Components
-
-| Component | Location | Purpose |
-|-----------|----------|---------|
-| `AuthProvider` | `routes/RouteContext.ts` | Manages `hasSession` state, logout action |
-| `RootRoutes` | `routes/RootRoute.tsx` | Conditional routing based on auth state |
-| `ProtectedLayout` | `templates/ProtectedLayout.tsx` | Wrapper for authenticated routes |
-| `AuthLayout` | `modules/auth/authLayout.tsx` | Auth routes with `SessionProvider` |
-| `SessionProvider` | `modules/auth/authContext.ts` | Login, forgotPassword, reset, create actions |
-
----
 
 ## Design Patterns
 
-### 1. Context Container Pattern
+### API layer
+- All HTTP calls go through `core/api/client.ts` — never a raw `fetch`/`axios` call inside a component.
+- Per-feature hooks (e.g. TanStack Query) wrap the client call: `useFeature()` for reads, `useCreateFeature()`/`useUpdateFeature()` for writes — components consume the hook, never the client directly.
+- Response shapes match the backend's envelope (`{ data: T }`, `{ data: T[], meta }`) — see `docs/standards/api.md`. Errors decode the RFC 9457 `problem+json` body into a typed error the UI can branch on (validation errors vs. not-found vs. server error).
 
-State management using `ContextContainer` utility:
+### State management
+- Server state (anything that comes from the API) lives in the query library's cache (e.g. TanStack Query) — don't duplicate it into a separate global store.
+- Local/UI-only state (a form draft, a toggled panel) is component state or a small feature-scoped context — reach for a global store only once genuine cross-feature UI state shows up, not by default.
 
-```typescript
-import { ContextContainer, LocalStorage } from '@/services'
+### Routing
+- One router config, route-level code-splitting per feature page.
+- If the project has authenticated and public routes, a single top-level split (protected layout vs. open layout) driven by one auth-state source — don't scatter auth checks through individual pages.
 
-export const { useContext: useAuth, Provider: AuthProvider } = 
-  ContextContainer(() => {
-    const [state, dispatch] = useReducer(reducer, initialState)
-    return { state, actions: { logout: () => dispatch({ type: "LOGOUT" }) } }
-  })
-```
+### Component conventions
+- Functional components, typed props interfaces (no implicit `any` props).
+- Reusable/cross-feature UI in `components/`; anything specific to one feature stays in that feature's folder.
+- Presentational components stay free of data-fetching — a page component fetches (via its feature's hook) and passes data down.
 
-### 2. Feature Module Structure
+## Tech Stack (generic default — confirm against `README.md`)
 
-Each feature module contains:
-- `[feature]Context.ts` - State management with useReducer
-- `[feature]Layout.tsx` - Route layout with nested routes
-- Page components (e.g., `Login.tsx`, `Dashboard.tsx`)
-- `components/` - Feature-specific components (optional)
-
-### 3. Protected vs Open Routes
-
-Routes are conditionally rendered based on `hasSession`:
-- **Protected Routes**: Require authentication, wrapped in `ProtectedLayout`
-- **Open Routes**: Public access (login, forgot password, etc.)
-
----
-
-## Tech Stack
-
-### Core
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| React | 18.3.1 | UI library |
-| TypeScript | 5.6.3 | Type safety |
-| Vite | 5.4.11 | Build tool |
-
-### Styling
-| Technology | Purpose |
-|------------|---------|
-| Tailwind CSS | Utility-first CSS |
-| shadcn/ui | Component library (via Radix) |
-| Framer Motion | Animations |
-| Lucide React | Icons |
-
-### State & Routing
-| Technology | Purpose |
-|------------|---------|
-| React Context + useReducer | State management |
-| React Router DOM 6.28 | Client-side routing |
-
-### Forms & Data
-| Technology | Purpose |
-|------------|---------|
-| React Hook Form | Form handling |
-| Zod | Schema validation |
-| Axios | HTTP client |
-| TanStack React Table | Table management |
-
----
+| Concern | Default choice |
+|---|---|
+| Framework | React + TypeScript |
+| Build tool | Vite |
+| Styling | Tailwind CSS (+ a headless component layer like Radix/shadcn, if the project wants pre-built primitives) |
+| Server state | TanStack Query |
+| Routing | React Router |
+| Forms | React Hook Form + a schema validator (e.g. Zod) sharing the same schema shape as the backend DTO where practical |
+| HTTP client | `fetch` or `axios`, wrapped in `core/api/client.ts` |
 
 ## Core Standards
 
-### Naming Conventions
+### Naming
 | Type | Convention | Example |
-|------|------------|---------|
+|---|---|---|
 | Components | PascalCase | `LoginPage.tsx`, `DataTable.tsx` |
-| Contexts | camelCase with suffix | `authContext.ts`, `sessionContext.ts` |
-| Hooks | camelCase with `use` prefix | `useAuth`, `useSession` |
-| Utilities | camelCase | `helpers.ts`, `cn.ts` |
+| Hooks | camelCase, `use` prefix | `useFeature`, `useAuth` |
+| API/util modules | camelCase | `client.ts`, `formatDate.ts` |
 
-### Path Aliases
+### Path aliases
 ```typescript
-@/          → src/
-@assets/    → src/assets/
-@services/  → src/services/
-@utils/     → src/utils/
-@templates/ → src/templates/
+@/           → src/
+@components/ → src/components/
+@features/   → src/features/
 ```
+Declared once in `tsconfig.json`/`vite.config.ts`; keep them shallow (2–3 aliases) rather than one per folder.
 
-### Development Commands
-```bash
-npm run dev:frontend    # Start dev server (localhost:3000)
-npm run build           # Production build
-npm run preview         # Preview production build
-```
+### Shared types
+- Types shared with a backend in the same Nx workspace live in `packages/shared-types` (see `docs/standards/monorepo.md`), imported via its path alias rather than hand-duplicated interfaces that can drift from the DTOs they mirror.
 
----
+## Adding a New Feature
 
-## Adding a New Feature Module
+1. Create `src/features/<feature>/`
+2. Add `api.ts` (calls through `core/api/client.ts`) and `types.ts` (or import shared types)
+3. Add the page component(s) and any feature-local `components/`
+4. Register the route(s)
+5. Test the feature's hooks/components
 
-1. Create folder: `src/modules/[feature]/`
-2. Create context: `[feature]Context.ts` using `ContextContainer`
-3. Create layout: `[feature]Layout.tsx` with nested routes
-4. Create pages: Individual page components
-5. Add to router: Update `RootRoute.tsx` with new routes
+## Testing
+
+- Component/hook tests: React Testing Library — assert on behavior (what the user sees/can do), not internal state.
+- E2E, if the project has it: a real-browser tool (e.g. Playwright) against a real or in-memory-backed backend.

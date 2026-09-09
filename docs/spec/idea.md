@@ -250,7 +250,7 @@ Decided by discussion, one area at a time, separately from the Stitch-derived sc
 | Database hosting | MongoDB Atlas (managed). |
 | Backend hosting | Self-hosted VPS (not Render/Railway/AWS). |
 | Push notifications | Firebase Cloud Messaging (FCM) for both iOS and Android — one pipe, no separate direct-APNs integration. Backs the Habits' Reminders feature. |
-| Repo structure | One monorepo, top-level `ios/`, `android/`, `backend/` folders — not split into separate per-platform repos. Nx/pnpm tooling (per `docs/standards/monorepo-architecture.md`) applies to `backend/`; the native folders sit alongside it with their own tooling (Xcode/Gradle). |
+| Repo structure | One monorepo — the **top-level native-client folders** variant of `docs/standards/monorepo.md`'s convention: `ios/`, `android/`, `backend/` as top-level siblings, not nested under `apps/`, not split into separate per-platform repos. Nx/pnpm tooling applies to `backend/` only; the native folders use their own tooling (Xcode/Gradle). |
 | CI/CD & distribution | Manual signing and builds (no Fastlane/GitHub Actions pipeline for now) — distributed via Firebase App Distribution rather than TestFlight/Play Console public tracks, consistent with this being a single-user app. |
 | Crash reporting / analytics | Skipped for now. Can revisit (e.g. Firebase Crashlytics, since Firebase is already in use for FCM + distribution) if it becomes actually needed. |
 

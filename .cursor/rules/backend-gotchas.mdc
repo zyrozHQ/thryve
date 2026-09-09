@@ -1,6 +1,6 @@
 ---
 description: Mongoose and MongoDB gotchas for backend work
-globs: apps/backend/**/*.ts
+globs: backend/**/*.ts
 alwaysApply: false
 ---
 
@@ -22,15 +22,15 @@ alwaysApply: false
 
 ## Test structure
 
-- Unit tests: `apps/backend/src/**/*.spec.ts` — run `nx test backend`
-- E2E tests: `apps/backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
+- Unit tests: `backend/src/**/*.spec.ts` — run `nx test backend`
+- E2E tests: `backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
 - E2E uses separate `MONGODB_URI` in `.env.test`; drop collections between test files
 
 ## Nx / pnpm
 
 - Run tasks from repo root via `nx` — e.g. `nx serve backend`, `nx test backend`
 - Install deps with `pnpm install` at root
-- Shared types in `libs/shared-types` — import `@digitalcloset/shared-types`
+- Shared types in `packages/shared-types` — import via the `@shared-types` path alias declared in `tsconfig.base.json`
 - TypeScript strict mode — no implicit `any`
 
 ## Database standards

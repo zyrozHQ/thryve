@@ -1,6 +1,6 @@
 ---
 description: Jest and Supertest patterns for backend tests
-globs: apps/backend/**/*.ts
+globs: backend/**/*.ts
 alwaysApply: false
 ---
 
@@ -25,9 +25,9 @@ describe('Items (e2e)', () => {
     await app.close();
   });
 
-  it('POST /v1/items', () => {
+  it('POST /api/items', () => {
     return request(app.getHttpServer())
-      .post('/v1/items')
+      .post('/api/items')
       .send({ name: 'Shirt' })
       .expect(201)
       .expect((res) => {
