@@ -29,3 +29,4 @@ Short narrative of the step — what problem it addressed and the approach taken
 |---|---|---|
 | [00](./00-design-and-tech-stack.md) | Design & Tech Stack | Product concept reconciled against Stitch source, design system finalized, tech stack decided |
 | [01](./01-generic-agent-config-and-standards.md) | Generic Agent Config & Standards | `.claude`/`.cursor`/`AGENTS.md` made project-agnostic (identity moved to `README.md`); `docs/standards/` fully genericized, iOS/Android MVVM standards added, monorepo docs consolidated |
+| [02](./02-testing-standard.md) | Testing Standard | Stale `docs/prompts/testing.md` (unrelated LMS project content) replaced by a generic, language/framework-agnostic `docs/standards/testing.md`; wired into `AGENTS.md` and `README.md` |

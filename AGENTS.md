@@ -24,6 +24,7 @@ If requirements are unclear, **read `docs/spec/idea.md` first** — it documents
 
 All of `docs/standards/` is a **generic, reusable template** — no project name or project-specific content belongs in it. Which of these actually apply to this project is decided by `README.md`'s Tech Stack, not by the docs themselves:
 
+- `docs/standards/testing.md` — generic TDD cycle and testing conventions, language/framework-agnostic
 - `docs/standards/monorepo.md` — Nx/pnpm monorepo conventions
 - `docs/standards/backend.md` — NestJS layered architecture
 - `docs/standards/api.md` — response shapes and RFC 9457 errors
@@ -44,6 +45,8 @@ The workflow, gotchas, and canonical patterns below assume the common default: a
 ---
 
 ## Development Workflow (TDD — Mandatory, backend)
+
+`docs/standards/testing.md` is the generic, language/framework-agnostic form of this cycle — reusable as-is for iOS/Android/any other stack. What follows is that cycle instantiated for this project's current backend stack (Node/NestJS/Mongo); swap the concrete commands if `README.md`'s Tech Stack differs.
 
 Every new backend endpoint or module MUST follow this exact cycle:
 
@@ -80,7 +83,7 @@ Cursor also loads `.cursor/rules/` automatically.
 - **Product idea & current source of truth:** `docs/spec/idea.md` — vision, confirmed screens, sitemap, flow diagrams, tech stack decisions
 - **Build plan & progress tracking:** `docs/plan/build-plan.md` — becomes the blueprint, chunked steps, and Execution Status/Todo List once implementation starts (create it then; until it exists, `README.md`'s Progress section plus the latest `docs/workflow/` log are the source of truth)
 - **Workflow logs:** `docs/workflow/` — one file per completed step, named `<step-id>-<slug>.md`; read it before writing a new entry
-- **Standards (generic, reusable across projects):** `docs/standards/` — API, backend, frontend, monorepo/Nx, iOS, and Android conventions
+- **Standards (generic, reusable across projects):** `docs/standards/` — testing/TDD, API, backend, frontend, monorepo/Nx, iOS, and Android conventions
 - **This project's design system (project data, not a standard):** `docs/spec/design-system.md`
 
 ---

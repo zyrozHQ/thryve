@@ -94,6 +94,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 
 | Doc | Purpose |
 |---|---|
+| [`docs/standards/testing.md`](docs/standards/testing.md) | Generic TDD cycle and testing conventions — language/framework-agnostic |
 | [`docs/standards/ios.md`](docs/standards/ios.md) | iOS architecture standard — Swift/SwiftUI, MVVM |
 | [`docs/standards/android.md`](docs/standards/android.md) | Android architecture standard — Kotlin/Compose, MVVM |
 | [`docs/standards/backend.md`](docs/standards/backend.md) | NestJS layered architecture |
