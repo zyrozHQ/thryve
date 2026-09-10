@@ -5,6 +5,7 @@ import { validationSchema } from './core/config/validation.schema';
 import { DatabaseModule } from './core/database/database.module';
 import { RequestIdMiddleware } from './core/middleware/request-id.middleware';
 import { HealthModule } from './modules/health/health.module';
+import { ProfileModule } from './modules/profile/profile.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { HealthModule } from './modules/health/health.module';
     }),
     DatabaseModule,
     HealthModule,
+    ProfileModule,
   ],
 })
 export class AppModule implements NestModule {

@@ -1,14 +1,20 @@
 import SwiftUI
 
 /// Ports docs/spec/design-system.md's dark-theme color tokens — only what
-/// this story's placeholder screens need; extend as real screens land.
+/// screens built so far need; extend as real screens land.
 extension Color {
     static let thryveSurface = Color(hex: 0x111316)
+    static let thryveSurfaceContainerLow = Color(hex: 0x1A1C1F)
     static let thryveSurfaceContainer = Color(hex: 0x1E2023)
+    static let thryveSurfaceContainerHigh = Color(hex: 0x282A2D)
+    static let thryveSurfaceContainerHighest = Color(hex: 0x333538)
     static let thryveOnSurface = Color(hex: 0xE2E2E6)
     static let thryveOnSurfaceVariant = Color(hex: 0xB9CACB)
+    static let thryveOutline = Color(hex: 0x849495)
     static let thryvePrimaryContainer = Color(hex: 0x00F0FF) // cyan
+    static let thryveOnPrimary = Color(hex: 0x00363A)
     static let thryveSecondaryContainer = Color(hex: 0xC3F400) // volt-green
+    static let thryveTertiaryFixedDim = Color(hex: 0xFFB2BF) // pink, e.g. body-fat %
 
     /// Canonical active-tab tint per docs/spec/idea.md (volt-green pill,
     /// the majority pattern across the Stitch source's inconsistent icons).

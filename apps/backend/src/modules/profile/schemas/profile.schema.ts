@@ -1,0 +1,36 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { HydratedDocument } from 'mongoose';
+
+/**
+ * Single implicit profile document — no auth, no per-user scoping (see
+ * Story 01-02's Technical Notes). Exactly one document is expected to ever
+ * exist; the repository upserts against `{}` rather than an id.
+ *
+ * Values are always stored in metric (kg/cm) — unit toggling (KG/CM vs
+ * LBS/IN) is a client-side display concern only, per the story's decision
+ * to keep one canonical stored unit.
+ */
+@Schema({ timestamps: true, collection: 'profiles' })
+export class Profile {
+  // Definite-assignment (`!`) since these are populated by Mongoose at
+  // document-hydration time via the `@Prop()` decorators, not a constructor
+  // — otherwise `strictPropertyInitialization` (part of this project's
+  // `strict: true`) flags every field.
+  @Prop({ required: true })
+  currentWeightKg!: number;
+
+  @Prop({ required: true })
+  goalWeightKg!: number;
+
+  @Prop({ required: true })
+  heightCm!: number;
+
+  @Prop({ required: true })
+  bodyFatPercent!: number;
+
+  @Prop({ type: Date, default: null })
+  deletedAt!: Date | null;
+}
+
+export type ProfileDocument = HydratedDocument<Profile>;
+export const ProfileSchema = SchemaFactory.createForClass(Profile);

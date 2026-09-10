@@ -16,12 +16,12 @@ Onboarding Step 01/02 per `docs/spec/idea.md`: Current Weight and Target Goal We
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** User can set Current Weight and Target Goal Weight via stepper (±0.5) and slider (45–160kg).
-- [ ] **Criterion 2:** The goal label live-updates as CUT PROTOCOL / BULK PROTOCOL / MAINTENANCE based on target vs. current.
-- [ ] **Criterion 3:** Height and Est. Body Fat are settable via ±1 steppers.
-- [ ] **Criterion 4:** The KG/CM ↔ LBS/IN toggle converts every value on screen live, without losing precision.
-- [ ] **Criterion 5:** Skip jumps straight to the Dashboard; Continue proceeds to Health Sync (Story 01-03).
-- [ ] **Criterion 6:** Entered data persists to the backend profile (not just local state).
+- [x] **Criterion 1:** User can set Current Weight and Target Goal Weight via stepper (±0.5) and slider (45–160kg).
+- [x] **Criterion 2:** The goal label live-updates as CUT PROTOCOL / BULK PROTOCOL / MAINTENANCE based on target vs. current.
+- [x] **Criterion 3:** Height and Est. Body Fat are settable via ±1 steppers.
+- [x] **Criterion 4:** The KG/CM ↔ LBS/IN toggle converts every value on screen live, without losing precision.
+- [x] **Criterion 5:** Skip jumps straight to the Dashboard; Continue proceeds to Health Sync (Story 01-03).
+- [x] **Criterion 6:** Entered data persists to the backend profile (not just local state).
 
 ---
 
@@ -35,10 +35,10 @@ Onboarding Step 01/02 per `docs/spec/idea.md`: Current Weight and Target Goal We
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Minimal Profile module (schema: weight, goalWeight, height, bodyFat, units) with a write endpoint — full profile module fleshed out in Epic 09; this story only needs the fields it captures.
-- [ ] **iOS Task:** Build the Physical Baseline screen (steppers, sliders, unit toggle, live CUT/BULK/MAINTENANCE label), wire Skip/Continue.
-- [ ] **Testing Task:** Backend e2e test for the profile write endpoint; iOS test for the CUT/BULK/MAINTENANCE label's derivation logic across boundary cases (target == current, etc.).
-- [ ] **Migration/Seed Task:** Profile schema creation (first use of this collection).
+- [x] **Backend Task:** Minimal Profile module (schema: weight, goalWeight, height, bodyFat, units) with a write endpoint — full profile module fleshed out in Epic 09; this story only needs the fields it captures.
+- [x] **iOS Task:** Build the Physical Baseline screen (steppers, sliders, unit toggle, live CUT/BULK/MAINTENANCE label), wire Skip/Continue.
+- [x] **Testing Task:** Backend e2e test for the profile write endpoint; iOS test for the CUT/BULK/MAINTENANCE label's derivation logic across boundary cases (target == current, etc.).
+- [x] **Migration/Seed Task:** Profile schema creation (first use of this collection).
 
 ---
 

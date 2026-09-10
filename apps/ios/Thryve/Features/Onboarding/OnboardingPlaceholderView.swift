@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Stand-in for onboarding's real content (Stories 01-02/01-03) — just
-/// enough to exercise this story's routing end-to-end: tapping Continue
-/// marks onboarding complete and routes to Main, the same way the real
-/// Health Sync step (the last onboarding screen) eventually will.
+/// Stand-in for onboarding's Health Sync step (Story 01-03) — Physical
+/// Baseline (Story 01-02) now has its own real `PhysicalBaselineView`; this
+/// remains step 2 of `OnboardingFlowView` until Health Sync is built.
+/// Tapping Continue here marks onboarding complete and routes to Main, the
+/// same way the real Health Sync step eventually will.
 struct OnboardingPlaceholderView: View {
     let onContinue: () -> Void
 

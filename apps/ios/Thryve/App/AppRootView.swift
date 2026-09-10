@@ -18,7 +18,10 @@ struct AppRootView: View {
             case .splash:
                 SplashView(onFinished: viewModel.splashDidFinish)
             case .onboarding:
-                OnboardingPlaceholderView(onContinue: viewModel.completeOnboarding)
+                OnboardingFlowView(
+                    profileRepository: appEnvironment.profileRepository,
+                    onFinished: viewModel.completeOnboarding
+                )
             case .main:
                 AppRootNavigation()
             }

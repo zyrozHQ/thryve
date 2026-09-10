@@ -44,11 +44,17 @@ targets:
         # endpoint to point at (see README's Tech Stack: self-hosted VPS).
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
-        # Bundled fonts for the splash screen's boot-sequence look — see
-        # docs/ui/splash.html and Core/Theme/SplashTheme.swift.
+        # Bundled fonts: BebasNeue/ShareTechMono are the splash screen's
+        # boot-sequence look (docs/ui/splash.html, Core/Theme/SplashTheme.swift);
+        # HankenGrotesk/JetBrainsMono are the core app-wide design system's
+        # body/label fonts (docs/spec/design-system.md, Core/Theme/Font+Theme.swift),
+        # first used for real by Story 01-02's Physical Baseline screen.
         UIAppFonts:
           - BebasNeue-Regular.ttf
           - ShareTechMono-Regular.ttf
+          - HankenGrotesk-Regular.ttf
+          - HankenGrotesk-Medium.ttf
+          - JetBrainsMono-Bold.ttf
   ThryveTests:
     type: bundle.unit-test
     platform: iOS

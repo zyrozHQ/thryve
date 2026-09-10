@@ -156,13 +156,16 @@ Reference before writing any new layer — do NOT re-read source files to derive
 ### Repository
 ```typescript
 // Schema (schemas/item.schema.ts)
+// `!` on every field: Mongoose populates these at document-hydration time via
+// the @Prop() decorators, not a constructor — without it, `strict: true`'s
+// strictPropertyInitialization flags every field as an error.
 @Schema({ timestamps: true, collection: 'items' })
 export class Item {
   @Prop({ required: true })
-  name: string;
+  name!: string;
 
   @Prop({ type: Date, default: null })
-  deletedAt: Date | null;
+  deletedAt!: Date | null;
 }
 export type ItemDocument = HydratedDocument<Item>;
 export const ItemSchema = SchemaFactory.createForClass(Item);
@@ -182,7 +185,7 @@ export class ItemsRepository {
 
   async update(id: string, data: Partial<Item>): Promise<ItemDocument | null> {
     return this.model
-      .findOneAndUpdate({ _id: id, deletedAt: null }, data, { new: true })
+      .findOneAndUpdate({ _id: id, deletedAt: null }, data, { returnDocument: 'after' })
       .exec();
   }
 
@@ -203,22 +206,28 @@ async getById(id: string): Promise<Item> {
 
 ### Controller
 ```typescript
-// ApiSuccess<T> comes from @shared-types (packages/shared-types) — see docs/standards/api.md
+// Return the plain resource, NOT `{ data: ... }` — the global
+// ResponseInterceptor (core/interceptors) already wraps every controller
+// return value in the ApiSuccess<T> envelope (@shared-types, see
+// docs/standards/api.md). Wrapping it again here double-wraps the response.
 @Post()
 @HttpCode(201)
-async create(@Body() dto: CreateItemDto): Promise<ApiSuccess<ItemResponseDto>> {
+async create(@Body() dto: CreateItemDto): Promise<ItemResponseDto> {
   const item = await this.service.create(dto);
-  return { data: ItemResponseDto.from(item) };
+  return ItemResponseDto.from(item);
 }
 ```
 
 ### DTO (class-validator)
 ```typescript
 export class CreateItemDto {
+  // `!` for the same reason as schemas above — required fields have no
+  // constructor to initialize them; optional fields (`quantity?`) don't need
+  // it since strictPropertyInitialization exempts optional properties.
   @IsString()
   @MinLength(1)
   @MaxLength(255)
-  name: string;
+  name!: string;
 
   @IsOptional()
   @IsNumber()

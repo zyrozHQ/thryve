@@ -6,12 +6,14 @@ import Foundation
 final class AppEnvironment {
     let apiClient: APIClient
     let healthRepository: HealthRepository
+    let profileRepository: ProfileRepository
     let onboardingStatusStore: OnboardingStatusStore
 
     init() {
         let client = APIClient.default
         apiClient = client
         healthRepository = APIHealthRepository(apiClient: client)
+        profileRepository = APIProfileRepository(apiClient: client)
         onboardingStatusStore = UserDefaultsOnboardingStatusStore()
     }
 
