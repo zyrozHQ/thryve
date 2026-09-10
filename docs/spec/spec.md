@@ -29,6 +29,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [06](#06--workout-tab-dashboard--todays-list-refinements) | Workout Tab: Dashboard & Today's List Refinements | Closed remaining Workout-tab gaps: Dashboard's sole entry point, exercise-card tap zones + reversible DONE, same-day editability through/past completion with update-in-place Ledger entries, Progress bento ring mapping (Steps/Calories/Active Minutes via HealthKit), iOS-only scope decision |
 | [07](#07--habit-scheduling--daily-tracking-model) | Habit Scheduling & Daily Tracking Model | Redesigned habit Schedule field (Daily / Specific Days multi-select, Monthly dropped) and defined the full daily-tracking model: dynamic today/future computation, completion-only DB writes, past dates read from storage, end-of-day "missed" sweep, independent per-day streaks with min-of-streaks display |
 | [08](#08--habits-tab-gap-closing) | Habits Tab Gap Closing | Closed the Habits tab's remaining flagged gaps: icon picker gains the missing "pill" option, the decorative colored underline bar is dropped, DELETE HABIT confirmed edit-mode-only with a confirmation prompt, and empty states added for both the Icon-Anchored List and the Dashboard's Daily Habits preview |
+| [09](#09--library-tab-data-reconciliation) | Library Tab Data Reconciliation | Reconciled the Library/Exercise Video Demo spec against the real 5,125-exercise dataset (`dataset/massaged_excersise.json`): filter chips match real `body_parts` exactly (no grouping), all color-coding dropped, Description/Instructions/Key Tips dropped (100% absent in data), video and Target Muscles sections drop per-exercise when missing, no filtering by `exercise_type`, `related_exercises` left unused |
 
 ---
 
@@ -432,3 +433,77 @@ Closes the four remaining Habits-tab gaps flagged after step 05: the icon picker
 
 - **Exact empty-state copy/illustration** — not specified beyond the general intent (message + pointer to creation); left as an implementation-time design/copy decision.
 - **Confirmation prompt's exact copy/style** (native alert vs. custom modal, exact wording) — not specified.
+
+---
+
+## 09 — Library Tab Data Reconciliation
+
+### Overview
+
+The Library/Exercise Video Demo spec in `idea.md` was written from the Stitch design mock alone, before the actual exercise dataset was inspected. This step reconciles that spec against the real data — `dataset/massaged_excersise.json` (5,125 exercises) plus four small lookup tables (`body_parts.json`, `equipment.json`, `muscles.json`, `synergist_muscles.json`) — and resolves every mismatch found: a taxonomy that doesn't match the mock's filter chips, three content fields with zero data across the entire dataset, two fields with substantial (14–42%) missing data, an unused field, and a scope question tied to the existing cardio-out-of-scope decision (step 03).
+
+### Entry points
+
+- N/A — this is a data-reconciliation pass across the Library tab's home screen and the shared Exercise Video Demo screen, not a new user-facing flow.
+
+### Preconditions
+
+- The dataset (`dataset/` folder) is the confirmed source of truth for what gets seeded into MongoDB; product confirmed it's ready now and reseedable later if the source data changes.
+
+### Flow
+
+**A — Data source & ownership**
+1. The exercise catalog is seeded into **our own MongoDB** from the existing dataset — not called live from any external API.
+2. The Library is **read-only in-app**: no create/edit/delete UI for exercises. Updates happen by **reseeding** (re-running an import against a refreshed dataset) when the source data changes — not a continuously live sync.
+
+**B — Filter chip taxonomy**
+1. Filter chips match the dataset's real `body_parts` field **exactly, with no grouping** — every distinct category stays its own chip rather than being folded into a broader bucket (e.g. Thighs/Quadriceps/Hamstrings/Calves/Hips stay five separate chips, not merged into one "Legs" chip).
+2. Only categories with **actual exercises** are shown: 15 of the 20 defined in `body_parts.json` (Full body, Plyometrics, Weightlifting, Yoga, Stretching currently have zero exercises and are excluded).
+3. **All** is the first chip and the **default-selected** filter on screen load.
+4. Final chip set: All, Chest, Back, Shoulders, Upper Arms, Forearms, Biceps, Triceps, Thighs, Quadriceps, Hamstrings, Calves, Hips, Waist, Cardio, Neck.
+
+**C — Color-coding dropped**
+1. Filter chips use simple **active/inactive** styling — no per-category colors.
+2. Per-exercise muscle-group tags (on Library rows and Exercise Video Demo's category chips) are **plain neutral badges** — no per-group colors. The original 3-color scheme (Chest cyan / Back volt-green / Legs pink) doesn't scale to 15 real categories, so it's dropped everywhere it appeared, not just expanded.
+
+**D — Content fields with zero data**
+1. **Description, Instructions, and Key Tips** are **completely absent** (0% populated) across all 5,125 records — not partially missing, no data exists for any of the three anywhere in the dataset.
+2. These three sections are **dropped entirely** from Exercise Video Demo — not rendered empty, not placeholder'd, simply not part of the screen.
+
+**E — Content fields with partial data**
+1. **Video** (`video_url`): present for ~58.4% of exercises (2,994/5,125), absent for ~41.6% (2,131/5,125). Missing → the video section is **omitted** for that exercise's detail screen (no placeholder image, no "unavailable" message). The exercise still shows normally everywhere else (list, search, filter, addable to plans).
+2. **Target Muscles** (`target_muscles`): present for ~86% (4,402/5,125), absent for ~14% (723/5,125). Missing → the **Target Muscles card is omitted**, same drop-if-missing pattern as video.
+
+**F — `exercise_type` and Planner addability**
+1. Three values exist: `weight_reps` (4,940), `duration` (143), `distance_duration` (42). The latter two are timed/cardio-style exercises with no natural Sets/Reps/Weight.
+2. **No filtering by `exercise_type`** — every exercise, regardless of type, remains equally browsable, searchable, and addable to the Exercise Planner. The Planner's Sets/Reps/Weight fields apply uniformly even to timed exercises; no special-casing.
+
+**G — Unused field**
+1. `related_exercises` (a list of related exercise IDs per record) exists in the dataset but has **no UI built against it** — left unused for now, available for a future "related exercises" feature if wanted.
+
+### UI states
+
+- Filter chip row — All (default-selected) + 15 category chips, active/inactive styling only.
+- Exercise Video Demo — video section present/omitted independently of Target Muscles card present/omitted; Description/Instructions/Key Tips never present at all.
+- Library list row — neutral (uncolored) muscle-group tag badges.
+
+### Edge cases
+
+- An exercise with **neither** video nor target muscles: detail screen is just back-link/category chip + exercise name — the shortest possible variant, and a valid state, not an error.
+- Searching/filtering never excludes exercises based on missing video/target-muscles/description data — those are display-only omissions, not filtering criteria.
+
+### Acceptance criteria
+
+- [ ] Library filter chips exactly match the dataset's `body_parts` values that have ≥1 exercise (15 categories), plus All, default-selected.
+- [ ] No filter chip or exercise-row tag renders with per-category color — active/inactive and neutral badges only.
+- [ ] Exercise Video Demo never renders Description, Instructions, or Key Tips sections.
+- [ ] Exercise Video Demo omits its video section when `video_url` is absent, and omits its Target Muscles card when `target_muscles` is absent — independently of each other.
+- [ ] No exercise is excluded from Library browse/search/filter or Planner-addability based on `exercise_type` or on missing video/target-muscles data.
+- [ ] `related_exercises` data is not surfaced anywhere in the UI.
+
+### Out of scope / open questions
+
+- **`related_exercises`-powered UI** — deliberately left unused; revisit if a "related exercises" feature is wanted later.
+- **Reseed mechanism** — how/when a dataset refresh actually gets imported (manual script run, admin command, etc.) is a backend implementation detail, not decided here.
+- **Equipment field** (`equipments`, with its own `equipment.json` lookup table) — present in the dataset but not discussed this pass; no UI currently planned against it. Worth a future look if equipment-based filtering/display is wanted.
+- **`sortPriority`** — present in the dataset (a numeric field, source unclear) but not discussed; default list ordering behavior wasn't addressed this pass.

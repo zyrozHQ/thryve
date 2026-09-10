@@ -1,0 +1,27 @@
+{
+  "source": "https://www.lyfta.app/_next/static/chunks/1912-1f599197bcd1e081.js (function kE, 1-based index)",
+  "field": "body_part_id",
+  "note": "Search API returns numeric IDs. Exercise list and detail pages already resolve these to names.",
+  "body_parts": {
+    "1": "Thighs",
+    "2": "Chest",
+    "3": "Hips",
+    "4": "Back",
+    "5": "Upper Arms",
+    "6": "Shoulders",
+    "7": "Forearms",
+    "8": "Calves",
+    "9": "Neck",
+    "10": "Cardio",
+    "11": "Full body",
+    "12": "Waist",
+    "13": "Plyometrics",
+    "14": "Weightlifting",
+    "15": "Yoga",
+    "16": "Stretching",
+    "17": "Biceps",
+    "18": "Triceps",
+    "19": "Quadriceps",
+    "20": "Hamstrings"
+  }
+}

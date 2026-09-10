@@ -1,0 +1,28 @@
+{
+  "source": "Exercise list/detail pages (firstData.equipment / firstData.equipment_id as names)",
+  "field": "equipment_id",
+  "note": "Search API returns numeric IDs. No public equipment lookup table in JS. Ids 5, 7, 14, 17, 18, and 26 were not seen in the Chest scrape.",
+  "equipment": {
+    "1": "Barbell",
+    "2": "Body weight",
+    "3": "Cable",
+    "4": "Dumbbell",
+    "6": "Leverage machine",
+    "8": "Smith machine",
+    "9": "Weighted",
+    "10": "Assisted",
+    "11": "Band",
+    "12": "Battling Rope",
+    "13": "Bosu ball",
+    "15": "Kettlebell",
+    "16": "Medicine Ball",
+    "19": "Resistance Band",
+    "20": "Roll",
+    "21": "Rollball",
+    "22": "Rope",
+    "23": "Stability ball",
+    "24": "Stick",
+    "25": "Suspension",
+    "27": "Vibrate Plate"
+  }
+}
