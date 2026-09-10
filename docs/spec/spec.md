@@ -25,6 +25,9 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 |---|---|---|
 | [03](#03--workout-completion--selfie-spec) | Workout Completion & Selfie Spec | *(retrofitted during step 04, no new interview)* Optional session-level selfie (any time, camera → preview/confirm, one per session), gated Complete Workout CTA, Completion Summary screen, read-only Session Detail screen |
 | [04](#04--exercise-planner-add-exercise-flow) | Exercise Planner Add-Exercise Flow | The Planner's `+` button: stacked Library screen, three-way context-sensitive "Add to Current Workout" / "Add to [Day]'s Plan" CTA, duplicate blocking, placeholder-value add + inline edit, append-at-end ordering |
+| [05](#05--onboarding-health-sync-screen) | Onboarding Health Sync Screen | Onboarding's Step 02/02 redesigned: the Stitch source's undesigned habit-picker section is dropped entirely (habits start empty, created later via the Habits tab), screen renamed "Health Sync," Apple Health toggle gets a brief sync animation, permission denial doesn't block Continue |
+| [06](#06--workout-tab-dashboard--todays-list-refinements) | Workout Tab: Dashboard & Today's List Refinements | Closed remaining Workout-tab gaps: Dashboard's sole entry point, exercise-card tap zones + reversible DONE, same-day editability through/past completion with update-in-place Ledger entries, Progress bento ring mapping (Steps/Calories/Active Minutes via HealthKit), iOS-only scope decision |
+| [07](#07--habit-scheduling--daily-tracking-model) | Habit Scheduling & Daily Tracking Model | Redesigned habit Schedule field (Daily / Specific Days multi-select, Monthly dropped) and defined the full daily-tracking model: dynamic today/future computation, completion-only DB writes, past dates read from storage, end-of-day "missed" sweep, independent per-day streaks with min-of-streaks display |
 
 ---
 
@@ -167,3 +170,204 @@ Lets the user add an exercise to a specific weekday's plan from the **Exercise P
 - **Empty-state for a day with zero exercises** — what the Planner shows before the first exercise is added to a given day isn't described anywhere in the spec yet.
 - **Placeholder-value visual distinction** — whether an exercise still carrying its default 3/10/— values looks different from one the user has already edited (e.g. a badge or highlight) wasn't decided; assume no visual distinction unless revisited.
 - **Reordering/drag-to-position** — explicitly out of scope; append-at-end is the only supported ordering.
+
+---
+
+## 05 — Onboarding Health Sync Screen
+
+### Overview
+
+Redesigns onboarding's Step 02/02 — previously "Habit Protocol & Health Sync" in the Stitch source, now just **"Health Sync."** The source screen's interaction script referenced a habit-picker (selectable habit cards, an add/check toggle, a running "N Selected" counter, an "Activate Protocol" CTA) but its actual card markup was never present, leaving what it offered unconfirmed. Resolved by removing the habit-picker concept entirely: per product, habits start empty and are created later via the Habits tab, so there's nothing valid to pre-select at onboarding time. The Stitch source for this screen is treated as visual reference only from this point on, not confirmed content.
+
+### Entry points
+
+- Reached automatically as the second and final step of first-launch **Onboarding**, immediately after "Physical Baseline & Weight Goals" (Step 01/02).
+
+### Preconditions
+
+- First app launch only — onboarding never shows again on subsequent launches.
+- Step 01/02 (Physical Baseline & Weight Goals) has just been completed or skipped.
+
+### Flow
+
+1. User arrives on Step 02/02 after Step 01/02's Continue (or directly, if Step 01 was skipped — onboarding still proceeds through both steps regardless of skip).
+2. Screen shows: back button, `STAGE 02 // SYNC PROTOCOL` eyebrow, **"Health Sync"** title, onboarding progress bar at 100%, and the **Apple Health Integration** card — an "Auto-Sync Enabled" toggle plus a live 3-metric mirror grid (Resting HR, Step Pace, Burn Goal).
+3. User optionally taps the Auto-Sync toggle on. It plays a brief syncing animation/transition, then settles to on; the metric mirror grid reflects live values once synced.
+4. If Apple Health permission is denied, or Health isn't available on the device, the toggle simply doesn't turn on / reverts — no error dialog, no retry prompt.
+5. User taps **Continue** (or **Skip**) — either way, onboarding completes and the user lands on the **Dashboard**. Sync state (on, off, or never attempted) carries forward as whatever it was left at; there's no separate confirmation step.
+6. From here on, habits are **empty** by default. The user creates their first habit via the **Habits tab → + → Edit Existing (create mode)**, a flow already confirmed elsewhere in `idea.md`.
+
+### UI states
+
+- **Auto-Sync toggle — off (default)**: metric mirror grid presumably shows placeholder/zeroed values (exact empty-state visuals not specified — see Out of scope).
+- **Auto-Sync toggle — syncing (transient)**: brief animation while turning on, no interaction blocking implied beyond the animation's own duration.
+- **Auto-Sync toggle — on**: metric mirror grid shows live values (Resting HR, Step Pace, Burn Goal).
+- **Permission denied/unavailable**: toggle stays/reverts to off; screen is otherwise unchanged — Continue remains fully available.
+
+### Edge cases
+
+- **Permission denied or Health unavailable**: does not block Continue in any way; sync is simply off, and the Progress tab's existing Data & Sync toggle remains available to enable it later.
+- **User skips both onboarding steps**: still lands on the Dashboard with zero habits and sync off — same end state as completing both steps without enabling sync.
+- **Re-onboarding**: not applicable — onboarding is confirmed first-launch-only elsewhere in `idea.md`; this screen has no re-entry path after first launch.
+
+### Acceptance criteria
+
+- [ ] Step 02/02 shows only the Apple Health Integration card — no habit-selection UI of any kind.
+- [ ] Screen title reads "Health Sync"; eyebrow reads "STAGE 02 // SYNC PROTOCOL."
+- [ ] Turning the Auto-Sync toggle on plays a brief syncing transition before settling to on.
+- [ ] Denying Apple Health permission (or it being unavailable) does not block or alter the Continue action.
+- [ ] Completing onboarding (Continue or Skip, either step) always lands on the Dashboard with zero pre-created habits.
+- [ ] The Habits tab shows an empty list immediately after onboarding, with its own `+` as the only way to add a habit.
+
+### Out of scope / open questions
+
+- **Metric mirror grid's off/unsynced empty state** — exact placeholder visuals (zeros, dashes, skeleton) not specified.
+- **Habits tab empty state** — what the Icon-Anchored List itself shows with zero habits (empty-state illustration/copy vs. just a blank list) isn't specified; worth confirming when that screen gets its own detailed pass.
+- **Health-sync data usage beyond onboarding** — this spec only covers the onboarding toggle itself; how/where synced Apple Health data actually flows into the Dashboard's stat cards is assumed already covered by the Dashboard's existing spec in `idea.md`, not re-derived here.
+
+---
+
+## 06 — Workout Tab: Dashboard & Today's List Refinements
+
+### Overview
+
+Closes the remaining Workout-tab gaps flagged in `idea.md`: confirms the Dashboard's sole entry point into Today's Exercise List, defines exercise-card tap zones and DONE-toggle reversibility, extends same-day editability through and past workout completion (with Ledger entries updated in place rather than duplicated), and resolves the Progress bento's ring-to-metric mapping. Also records a scope decision — **iOS-only focus for now** — that closes the Apple Health cross-platform gap without an Android equivalent needing to be designed.
+
+### Entry points
+
+- **Dashboard** (Workout tab home) — VIEW WORKOUTS button, the sole entry point into Today's Exercise List.
+- **Today's Exercise List** — reached only via the above; no other entry point exists.
+- **Workout Ledger / History** — existing entry point (Progress tab → Workout Diary), unaffected by this step except for the update-in-place clarification below.
+
+### Preconditions
+
+- None beyond what's already documented for each screen (e.g. a scheduled workout exists for today via the Planner).
+
+### Flow
+
+**A — Dashboard → Today's Exercise List**
+1. **VIEW WORKOUTS** (on the Current Workout CTA card) is the **only** way to reach Today's Exercise List — tapping elsewhere on the card does nothing.
+
+**B — Exercise card tap zones**
+1. Each exercise card on Today's Exercise List has two independent tap zones: the **MARK AS DONE / DONE pill** toggles completion only; tapping **anywhere else on the card** (thumbnail, name, stat row) opens **Exercise Video Demo** for that exercise.
+2. DONE is **reversible** — tapping the DONE pill again un-marks it back to MARK AS DONE, any number of times, same day.
+
+**C — Completion gate & same-day editability**
+1. **COMPLETE WORKOUT** is enabled only while every exercise is currently DONE. Un-marking any exercise after all were DONE immediately re-disables it — all must be DONE again to re-enable.
+2. Today's Exercise List (and its done-toggles) stays fully editable **all day**, including after the workout has already been completed once — VIEW WORKOUTS keeps opening the same day's list, showing current state, with toggles still live.
+3. Only when the **day rolls over** does that day's list become fixed/historical — matching Workout Session Detail's existing "read-only, no edit after logging" rule (that rule now specifically means "after the day passes," not "after Complete Workout was first tapped").
+
+**D — Ledger entry semantics**
+1. Completing (or re-completing, after edits) a workout on a given day always writes to **that day's single Ledger/Session Detail entry** — never a duplicate. Re-tapping COMPLETE WORKOUT after un-marking and re-marking exercises updates the existing entry in place.
+
+**E — Progress bento ring mapping**
+1. The Dashboard's triple-ring indicator maps to three HealthKit metrics, reusing the same data source as the existing Steps/Calories stat cards: **cyan = Steps** (vs. daily step goal), **volt-green = Calories Burned** (vs. KCAL goal), **pink = Active Minutes** (vs. minutes goal).
+
+### UI states
+
+- Exercise card — DONE vs. MARK AS DONE, both tappable/reversible.
+- COMPLETE WORKOUT — disabled (any exercise pending) vs. enabled (all DONE).
+- Today's Exercise List — editable (today) vs. read-only/historical (any past day, reachable via Session Detail rather than this screen).
+
+### Edge cases
+
+- Un-marking an exercise after the day's workout was already completed and logged: COMPLETE WORKOUT re-disables; re-marking and re-completing updates the same Ledger entry rather than creating a new one.
+- No separate "are you sure" or warning when un-marking a completed exercise — same lightweight toggle both directions.
+
+### Acceptance criteria
+
+- [ ] VIEW WORKOUTS is the only path into Today's Exercise List.
+- [ ] Tapping an exercise card outside its DONE pill opens Exercise Video Demo; tapping the DONE pill only toggles completion.
+- [ ] DONE toggles are reversible any number of times, same day.
+- [ ] COMPLETE WORKOUT re-disables immediately if any exercise is un-marked after being fully complete.
+- [ ] Today's Exercise List remains editable via VIEW WORKOUTS for the entire current day, even after completion.
+- [ ] Once the day passes, that day's list/session becomes read-only (Session Detail's existing rule applies).
+- [ ] Re-completing a day after edits updates the existing Ledger/Session Detail entry — never creates a duplicate.
+- [ ] Progress bento rings map to Steps (cyan), Calories Burned (volt-green), Active Minutes (pink) — all HealthKit-sourced.
+
+### Out of scope / open questions
+
+- **Android health-data equivalent** — out of scope; product is iOS-only for now (scope decision, this step). Revisit if/when Android becomes active scope.
+- **Whether synced HealthKit data gets persisted in the backend** (for historical display) vs. read live each time — a backend/data-architecture question, deferred until backend design starts.
+- **End-of-day boundary** (local device midnight vs. some other cutoff) for when "today's" editability closes — not specified; reasonable to assume local device midnight, confirm at implementation time.
+
+---
+
+## 07 — Habit Scheduling & Daily Tracking Model
+
+### Overview
+
+Redesigns the Habits tab's Schedule field for real flexibility (specific days of the week, not just a frequency label) and defines the full daily-tracking data model: how "today's habits" get computed, when database entries are actually written, how history is preserved, and how streaks behave for a schedule with independent per-day tracking. Also resolves the Dashboard's Daily Habits preview, which turns out to be the complete list of today's due habits (not a capped 1–2 item preview as the Stitch source visually showed).
+
+### Entry points
+
+- **Edit Existing** (Habits tab, create/edit form) — where a habit's schedule is configured.
+- **Dashboard** — Daily Habits preview, where today's due habits are shown and checked off.
+- **Habits tab** (Icon-Anchored List) — the manage/configure list, one row per habit config.
+
+### Preconditions
+
+- None — applies to all habits, new and existing.
+
+### Flow
+
+**A — Configuring a schedule**
+1. On Edit Existing, **Repeat** is Daily or Specific Days (Monthly dropped from scope for now).
+2. **Daily**: no further input; due every day.
+3. **Specific Days**: a day-of-week multi-select chip row (M/T/W/T/F/S/S, same single-letter style as the Exercise Planner) — the user picks any combination of one or more days.
+4. **Time of Day** applies regardless of Repeat type, unchanged from before.
+5. Saving writes **one habit config** — regardless of how many days are selected, there's no per-day duplication in the config or in the Habits tab list (one row, one form).
+
+**B — Computing "today's habits" (Dashboard)**
+1. Whenever the Dashboard is viewed for **today or a future date**, the list of due habits is **computed dynamically at request time** from every habit's config — not pre-materialized or stored ahead of time.
+2. A habit appears in that list if its schedule says it's due that date (Daily → always; Specific Days → only if that date's weekday is one of the selected days).
+3. This is the **entire** due list for the day — it can be 0, 2, 10, or more habits; it is not capped to a fixed preview count despite how the Stitch source visually rendered it.
+
+**C — Completing a habit**
+1. Checking a habit done writes a **database completion entry** for that specific habit + date. No entry is written merely for being due/pending — only on actual completion.
+2. Checking off is **reversible same-day** — tapping again un-checks it (removing/invalidating that entry), same pattern as the Workout tab's DONE toggle.
+3. Only once the day **rolls over** does that date's state become fixed/historical.
+
+**D — End-of-day sweep**
+1. At end of day, for every habit that was due that day with **no completion entry**, a **"missed" entry** gets written — finalizing that day's complete historical record (every due habit ends the day with either a completion or a missed entry).
+
+**E — Past dates**
+1. Any already-passed date is **read directly from stored entries** (completion or missed) — never recomputed from the current config. Editing a habit's schedule later never rewrites past history.
+
+**F — Streak tracking (independent per scheduled day)**
+1. For a **Specific Days** habit (e.g. Mon/Wed/Fri), each selected day tracks its **own independent streak** — a miss on Wednesday resets only Wednesday's streak; Monday's and Friday's streaks are unaffected. This applies even though it's all one habit config with one Habits-tab row.
+2. The Habits tab's single combined row displays the **minimum** of the currently-active per-day streaks (assistant's call, flagged for revisit) — the weakest currently-running day, rather than overstating consistency by showing the highest.
+3. A **Daily** habit has just one streak (every day is the same "day"), so this distinction doesn't apply to it.
+
+### UI states
+
+- Edit Existing — Repeat: Daily (no extra input) vs. Specific Days (day-chip multi-select visible).
+- Dashboard Daily Habits preview — 0 to N rows, dynamically sized, no fixed cap.
+- Habit toggle — done vs. pending, reversible same-day; locked/historical once the day passes.
+
+### Edge cases
+
+- **Specific Days with zero days selected**: not a valid save state — at least one day must be selected (reasonable validation guard, not explicitly specified by product but necessary for the model to make sense).
+- **Editing a habit's schedule mid-stream** (e.g. removing Wednesday from an active Mon/Wed/Fri habit): only affects future due-dates; past history (already-written completion/missed entries) is untouched, per the "past dates read directly from stored entries" rule.
+- **A habit due today with zero interaction by end of day**: gets a "missed" entry via the end-of-day sweep — this is how a broken streak actually gets recorded, not just inferred client-side.
+
+### Acceptance criteria
+
+- [ ] Edit Existing's Repeat field offers Daily and Specific Days only (no Monthly).
+- [ ] Specific Days shows a day-of-week multi-select allowing one or more days.
+- [ ] One habit config always renders as one row in the Habits tab list and one Edit Existing form, regardless of how many days are selected.
+- [ ] Dashboard's Daily Habits preview shows the full set of today's due habits (0 to N), not a capped subset.
+- [ ] A database entry is written only on actual completion — never merely for being scheduled/pending.
+- [ ] Checking a habit done is reversible same-day; locks once the day passes.
+- [ ] Past dates are read from stored entries, never recomputed from the current config.
+- [ ] An end-of-day sweep writes a "missed" entry for every due-but-not-completed habit.
+- [ ] For Specific Days habits, each selected day's streak is tracked and reset independently of the others.
+- [ ] The Habits tab's combined row displays the minimum of the active per-day streaks.
+
+### Out of scope / open questions
+
+- **Streak display alternative** — showing the minimum per-day streak is the assistant's own call, not an explicit product decision; revisit if a different representation (e.g. per-day mini-badges) is preferred.
+- **Monthly scheduling** — explicitly dropped from scope for now; revisit if/when needed.
+- **End-of-day sweep mechanism** (cron job, on-next-app-open lazy evaluation, etc.) and its exact timing/timezone boundary — a backend implementation detail, not decided here.
+- **Habits tab empty state** — still open from step 05's follow-ups (what renders with zero habits configured) — not addressed by this step either.
+- **Missed-day visual treatment** — whether missed days show any distinct indicator anywhere in the UI (vs. just affecting the streak number silently) wasn't addressed.
