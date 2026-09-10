@@ -30,6 +30,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [07](#07--habit-scheduling--daily-tracking-model) | Habit Scheduling & Daily Tracking Model | Redesigned habit Schedule field (Daily / Specific Days multi-select, Monthly dropped) and defined the full daily-tracking model: dynamic today/future computation, completion-only DB writes, past dates read from storage, end-of-day "missed" sweep, independent per-day streaks with min-of-streaks display |
 | [08](#08--habits-tab-gap-closing) | Habits Tab Gap Closing | Closed the Habits tab's remaining flagged gaps: icon picker gains the missing "pill" option, the decorative colored underline bar is dropped, DELETE HABIT confirmed edit-mode-only with a confirmation prompt, and empty states added for both the Icon-Anchored List and the Dashboard's Daily Habits preview |
 | [09](#09--library-tab-data-reconciliation) | Library Tab Data Reconciliation | Reconciled the Library/Exercise Video Demo spec against the real 5,125-exercise dataset (`dataset/massaged_excersise.json`): filter chips match real `body_parts` exactly (no grouping), all color-coding dropped, Description/Instructions/Key Tips dropped (100% absent in data), video and Target Muscles sections drop per-exercise when missing, no filtering by `exercise_type`, `related_exercises` left unused |
+| [10](#10--progress-tab-settings-simplification) | Progress Tab Settings Simplification | The Progress tab's home screen drops its never-designed, empty "Performance" section entirely and is renamed "Settings" to match — keeping it simple/settings-only rather than designing new charts/stats content. Bottom-nav tab label unaffected. |
 
 ---
 
@@ -507,3 +508,45 @@ The Library/Exercise Video Demo spec in `idea.md` was written from the Stitch de
 - **Reseed mechanism** — how/when a dataset refresh actually gets imported (manual script run, admin command, etc.) is a backend implementation detail, not decided here.
 - **Equipment field** (`equipments`, with its own `equipment.json` lookup table) — present in the dataset but not discussed this pass; no UI currently planned against it. Worth a future look if equipment-based filtering/display is wanted.
 - **`sortPriority`** — present in the dataset (a numeric field, source unclear) but not discussed; default list ordering behavior wasn't addressed this pass.
+
+---
+
+## 10 — Progress Tab Settings Simplification
+
+### Overview
+
+The Progress tab's home screen ("Performance & Settings" in the Stitch source) has always had an empty, never-designed "Performance" section — present in the source only as a code comment, with no charts/stats content behind it. Rather than design new performance content to fill that gap, this step resolves it by dropping the section entirely and simplifying the screen to what it actually is: settings-only. The screen is renamed **"Settings"** to match.
+
+### Entry points
+
+- **Progress tab** (bottom nav) — this is that tab's home/root screen, reached automatically by tapping the tab.
+
+### Preconditions
+
+- None.
+
+### Flow
+
+1. User taps the **Progress** tab in the bottom nav.
+2. The screen shown is titled **"Settings"** (renamed from "Performance & Settings") — no Performance section, charts, or stats anywhere on it.
+3. Confirmed content, unchanged from before: Profile card (avatar + name, inline edit), an unlabeled Tools group (Exercise Planner, Workout Diary), Data & Sync (Apple Health Sync toggle), Account (Notifications nav row), plus several reserved-but-undesigned placeholder slots (extra Tools/Data & Sync/Account items) already noted as not designed yet.
+
+### UI states
+
+- Single state — this is a static settings screen, no loading/empty/error variants beyond what's already covered by its individual sections (e.g. the Data & Sync toggle's own states, covered elsewhere).
+
+### Edge cases
+
+- N/A — removing an undesigned, never-populated section has no edge cases of its own.
+
+### Acceptance criteria
+
+- [ ] The Progress tab's home screen is titled "Settings," not "Performance & Settings" or "Performance."
+- [ ] No Performance/charts/stats section renders anywhere on this screen.
+- [ ] The bottom-nav tab itself remains labeled "Progress" — only this screen's own header changes.
+- [ ] All previously-confirmed settings content (Profile card, Tools group, Data & Sync, Account) remains unchanged.
+
+### Out of scope / open questions
+
+- **Future performance content**: if workout/habit/health performance metrics are wanted on this screen later, that's a fresh design pass against real data sources (Ledger, habit streaks, HealthKit) — not attempted here; this step deliberately simplifies rather than designs that.
+- **Reserved placeholder slots** (extra Tools/Data & Sync/Account items, including a commented-out "Log Out") — still undesigned, unchanged from the original pass; not addressed by this step.

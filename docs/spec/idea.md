@@ -51,7 +51,7 @@ flowchart TD
     Library --> LibraryList["Exercise Library<br>browse and search"]
     LibraryList --> ExDetail
 
-    Progress --> ProgressHome["Performance and Settings"]
+    Progress --> ProgressHome["Settings"]
     ProgressHome --> Planner["Exercise Planner"]
     ProgressHome --> Ledger["Workout Ledger / History"]
     CompletionSummary --> Ledger
@@ -79,7 +79,7 @@ flowchart TD
         Dash[["Workout tab<br>(Dashboard)"]]
         HabitsHome[["Habits tab<br>(Icon-Anchored List)"]]
         LibraryHome[["Library tab<br>(Exercise Library)"]]
-        ProgressHome[["Progress tab<br>(Performance and Settings)"]]
+        ProgressHome[["Progress tab<br>(Settings)"]]
     end
 
     Dash -->|"View Workouts"| TodayList["Today's Exercise List<br>(mark each exercise Done,<br>Selfie action any time)"]
@@ -184,7 +184,7 @@ Four things this map can't show inline, worth calling out:
 *(Note: the Stitch source itself still renders this eyebrow/copy as "Kinetic Pulse," the project's old name — normalized to "Thryve Habbit" here. See the brand-name inconsistency callout further down for the full picture across screens.)*
 
 ### 4. Progress & Settings
-- **Performance & Settings** *(confirmed from Stitch source, node `ea1a6778f55b4557ae0e0d8411c0b2fc`, "Progress: Performance & Settings")* — the Progress tab's home view. **Gap to flag:** despite the screen's own title promising performance metrics, the pulled source has an empty, unpopulated "Performance" section (present only as a code comment) — this pull is settings-only, no charts/stats content exists yet to document. Confirmed content:
+- **Settings** *(source: Stitch node `ea1a6778f55b4557ae0e0d8411c0b2fc`, "Progress: Performance & Settings" — renamed from "Performance & Settings" this pass; full spec in [`docs/spec/spec.md`](spec.md#10--progress-tab-settings-simplification))* — the Progress tab's home view. **Resolved gap** *(this pass)*: the pulled source's "Performance" section was empty/unpopulated (present only as a code comment) — rather than design charts/stats to fill it, **the Performance section is dropped entirely, keeping this screen simple/settings-only**; the title changes to just "Settings" to match, since it no longer promises metrics content it doesn't have. The bottom-nav tab itself stays labeled **Progress**, unaffected — this is just this screen's own header. Confirmed content:
   - **Profile card** — avatar photo, user's name (e.g. "Alex Thorne") with an inline edit affordance.
   - An unlabeled tools group: **Exercise Planner** (→ the Refined Monolith Planner above) and **Workout Diary** (→ presumably the Workout Ledger / History pillar item), both simple chevron nav rows.
   - **Data & Sync** section — an Apple Health Sync toggle (on), mirroring the sync set up during onboarding.
