@@ -1,0 +1,26 @@
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import configuration from './core/config/configuration';
+import { validationSchema } from './core/config/validation.schema';
+import { DatabaseModule } from './core/database/database.module';
+import { RequestIdMiddleware } from './core/middleware/request-id.middleware';
+import { HealthModule } from './modules/health/health.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      validationSchema,
+      envFilePath: process.env.NODE_ENV === 'test' ? 'backend/.env.test' : 'backend/.env',
+    }),
+    DatabaseModule,
+    HealthModule,
+  ],
+})
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    // Express 5 / path-to-regexp v8 require a named wildcard, not bare '*'.
+    consumer.apply(RequestIdMiddleware).forRoutes({ path: '*path', method: RequestMethod.ALL });
+  }
+}

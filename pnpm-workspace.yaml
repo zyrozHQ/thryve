@@ -5,3 +5,6 @@ packages:
 onlyBuiltDependencies:
   - nx
   - '@nx/nx-darwin-arm64'
+  - '@parcel/watcher'
+  - unrs-resolver
+  - mongodb-memory-server

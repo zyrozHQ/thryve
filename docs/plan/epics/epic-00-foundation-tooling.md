@@ -24,7 +24,7 @@ Before any feature module can exist, the repo needs a working Nx/pnpm workspace,
 ### Stories in this Epic
 
 - [x] [STORY-00-01 — Nx/pnpm Monorepo Workspace Initialized](../stories/story-00-01-nx-pnpm-workspace.md)
-- [ ] [STORY-00-02 — Backend Application Scaffold & Health Check](../stories/story-00-02-backend-scaffold-health-check.md)
+- [x] [STORY-00-02 — Backend Application Scaffold & Health Check](../stories/story-00-02-backend-scaffold-health-check.md)
 - [ ] [STORY-00-03 — Shared Types Package & API Response Conventions](../stories/story-00-03-shared-types-api-conventions.md)
 - [ ] [STORY-00-04 — iOS App Shell & 4-Tab Navigation](../stories/story-00-04-ios-app-shell-navigation.md)
 
