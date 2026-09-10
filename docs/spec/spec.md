@@ -28,6 +28,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [05](#05--onboarding-health-sync-screen) | Onboarding Health Sync Screen | Onboarding's Step 02/02 redesigned: the Stitch source's undesigned habit-picker section is dropped entirely (habits start empty, created later via the Habits tab), screen renamed "Health Sync," Apple Health toggle gets a brief sync animation, permission denial doesn't block Continue |
 | [06](#06--workout-tab-dashboard--todays-list-refinements) | Workout Tab: Dashboard & Today's List Refinements | Closed remaining Workout-tab gaps: Dashboard's sole entry point, exercise-card tap zones + reversible DONE, same-day editability through/past completion with update-in-place Ledger entries, Progress bento ring mapping (Steps/Calories/Active Minutes via HealthKit), iOS-only scope decision |
 | [07](#07--habit-scheduling--daily-tracking-model) | Habit Scheduling & Daily Tracking Model | Redesigned habit Schedule field (Daily / Specific Days multi-select, Monthly dropped) and defined the full daily-tracking model: dynamic today/future computation, completion-only DB writes, past dates read from storage, end-of-day "missed" sweep, independent per-day streaks with min-of-streaks display |
+| [08](#08--habits-tab-gap-closing) | Habits Tab Gap Closing | Closed the Habits tab's remaining flagged gaps: icon picker gains the missing "pill" option, the decorative colored underline bar is dropped, DELETE HABIT confirmed edit-mode-only with a confirmation prompt, and empty states added for both the Icon-Anchored List and the Dashboard's Daily Habits preview |
 
 ---
 
@@ -371,3 +372,63 @@ Redesigns the Habits tab's Schedule field for real flexibility (specific days of
 - **End-of-day sweep mechanism** (cron job, on-next-app-open lazy evaluation, etc.) and its exact timing/timezone boundary — a backend implementation detail, not decided here.
 - **Habits tab empty state** — still open from step 05's follow-ups (what renders with zero habits configured) — not addressed by this step either.
 - **Missed-day visual treatment** — whether missed days show any distinct indicator anywhere in the UI (vs. just affecting the streak number silently) wasn't addressed.
+
+---
+
+## 08 — Habits Tab Gap Closing
+
+### Overview
+
+Closes the four remaining Habits-tab gaps flagged after step 05: the icon picker's missing "pill" option, the colored underline bar's unconfirmed meaning, DELETE HABIT's visibility/confirmation behavior, and the Habits tab's empty state (now the universal first-run state, per step 05's "habits start empty" decision).
+
+### Entry points
+
+- **Habits tab** (Icon-Anchored List) — the manage/configure list.
+- **Edit Existing** — the create/edit form, reached from the list's rows or its **+** button.
+- **Dashboard** — Daily Habits preview, affected by the empty-state decision.
+
+### Preconditions
+
+- None — these are default behaviors, not conditional flows.
+
+### Flow
+
+**A — Icon picker**
+1. Edit Existing's Icon field now offers **6 options**: water drop, flame, dumbbell, meditating figure, book, and **pill** (added this step) — matching every icon actually used on the Icon-Anchored List. Still an explicit pick, not auto-derived from category.
+
+**B — Colored underline bar**
+1. The thin colored bar previously rendered under each Icon-Anchored List row is **removed from the design entirely** — confirmed decorative, no data it should have represented.
+
+**C — DELETE HABIT**
+1. On Edit Existing, DELETE HABIT is **hidden entirely in create mode** (the blank form opened via the list's + button) — a habit that doesn't exist yet can't be deleted.
+2. In **edit mode**, DELETE HABIT is shown. Tapping it opens a **confirmation prompt** before anything is actually deleted (irreversible — the habit's full history/streak goes with it).
+
+**D — Empty states**
+1. **Icon-Anchored List** with zero habits configured: shows an empty-state message pointing at the **+** button (e.g. "No habits yet — tap + to create your first one").
+2. **Dashboard's Daily Habits preview** with zero habits due that day: shows an empty-state message as a **tappable link that navigates to the Habits tab** — since the + button (the actual creation action) lives there, not on the Dashboard.
+
+### UI states
+
+- Icon picker — 6 selectable options, single-select.
+- DELETE HABIT — absent (create mode) vs. present (edit mode) vs. mid-confirmation (tapped, awaiting confirm/cancel).
+- Icon-Anchored List — populated vs. empty-state.
+- Dashboard Daily Habits preview — populated (0 < N rows) vs. empty-state (tappable link).
+
+### Edge cases
+
+- **Deleting a habit with an active streak**: no special handling beyond the standard confirmation prompt — deletion is a full, irreversible removal of the habit and its history.
+- **Empty state after deleting the last habit**: same empty-state treatment as never having created one — no distinct "you used to have habits" messaging.
+
+### Acceptance criteria
+
+- [ ] Edit Existing's Icon field offers exactly 6 options, including pill.
+- [ ] The colored underline bar no longer renders anywhere on the Icon-Anchored List.
+- [ ] DELETE HABIT is absent in create mode, present in edit mode.
+- [ ] Tapping DELETE HABIT always shows a confirmation prompt before deleting.
+- [ ] Icon-Anchored List shows an empty-state message + points at + when zero habits exist.
+- [ ] Dashboard's Daily Habits preview shows a tappable empty-state link to the Habits tab when zero habits are due.
+
+### Out of scope / open questions
+
+- **Exact empty-state copy/illustration** — not specified beyond the general intent (message + pointer to creation); left as an implementation-time design/copy decision.
+- **Confirmation prompt's exact copy/style** (native alert vs. custom modal, exact wording) — not specified.
