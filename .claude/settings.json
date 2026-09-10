@@ -3,8 +3,7 @@
     "allow": [
       "Bash(nx *)",
       "Bash(pnpm *)",
-      "Bash(cd apps/backend && pnpm *)",
-      "Bash(cd apps/mobile && pnpm *)",
+      "Bash(cd backend && pnpm *)",
       "Bash(git status*)",
       "Bash(git log*)",
       "Bash(git diff*)",

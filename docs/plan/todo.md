@@ -4,17 +4,17 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 
 ## Execution Status
 
-- **Current:** none — plan just created, no story started yet
-- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) — see `docs/workflow/README.md` for the full log index
-- **Next:** [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
+- **Current:** none — [Story 00-01](stories/story-00-01-nx-pnpm-workspace.md) just completed
+- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) + [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) ([log](../workflow/00-01-nx-pnpm-workspace.md)) — see `docs/workflow/README.md` for the full log index
+- **Next:** [Story 00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md)
 
 ## Progress
 
-**Epics: 0 / 11 complete** · **Stories: 0 / 34 complete**
+**Epics: 0 / 11 complete** · **Stories: 1 / 34 complete**
 
 | Epic | Stories complete |
 |---|---|
-| [00 — Foundation & Tooling](epics/epic-00-foundation-tooling.md) | 0 / 4 |
+| [00 — Foundation & Tooling](epics/epic-00-foundation-tooling.md) | 1 / 4 |
 | [01 — Onboarding](epics/epic-01-onboarding.md) | 0 / 3 |
 | [02 — Exercise Library Foundation](epics/epic-02-exercise-library-foundation.md) | 0 / 3 |
 | [03 — Habit Management](epics/epic-03-habit-management.md) | 0 / 4 |
@@ -31,7 +31,7 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 Backend-first within each epic where a story has both backend and iOS tasks (per `AGENTS.md`'s TDD cycle — tests first, red, implement, green). iOS-only build focus for now; Android is out of scope (see `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`).
 
 ### Epic 00 — Foundation & Tooling
-- [ ] [00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
+- [x] [00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
 - [ ] [00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md)
 - [ ] [00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md)
 - [ ] [00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md)

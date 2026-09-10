@@ -16,10 +16,10 @@ The very first piece of infrastructure — establishes the repo layout `README.m
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** `pnpm install` at repo root installs the full workspace with no errors.
-- [ ] **Criterion 2:** `nx.json` and `tsconfig.base.json` exist with the `@shared-types` path alias configured.
-- [ ] **Criterion 3:** `nx graph` runs and shows the workspace's project graph.
-- [ ] **Criterion 4:** `.nvmrc` (or Volta `engines`) pins the Node version.
+- [x] **Criterion 1:** `pnpm install` at repo root installs the full workspace with no errors.
+- [x] **Criterion 2:** `nx.json` and `tsconfig.base.json` exist with the `@shared-types` path alias configured.
+- [x] **Criterion 3:** `nx graph` runs and shows the workspace's project graph.
+- [x] **Criterion 4:** `.nvmrc` (or Volta `engines`) pins the Node version.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -35,10 +35,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** N/A — this is workspace tooling, not a feature module.
-- [ ] **iOS Task:** N/A — `ios/` stays outside the Nx graph per `docs/standards/monorepo.md`.
-- [ ] **Testing Task:** Verify `nx run-many -t lint` and `nx format:write` run cleanly against an empty workspace.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** N/A — this is workspace tooling, not a feature module.
+- [x] **iOS Task:** N/A — `ios/` stays outside the Nx graph per `docs/standards/monorepo.md`.
+- [x] **Testing Task:** Verify `nx run-many -t lint` and `nx format:write` run cleanly against an empty workspace.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

@@ -1,0 +1,19 @@
+{
+  "name": "thryve-habbit",
+  "private": true,
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.19.2"
+  },
+  "scripts": {
+    "format": "nx format:write",
+    "graph": "nx graph"
+  },
+  "devDependencies": {
+    "nx": "^23.2.1",
+    "prettier": "^3.9.6",
+    "typescript": "^5.7.3"
+  },
+  "packageManager": "pnpm@10.25.0+sha512.5e82639027af37cf832061bcc6d639c219634488e0f2baebe785028a793de7b525ffcd3f7ff574f5e9860654e098fe852ba8ac5dd5cefe1767d23a020a92f501"
+}
