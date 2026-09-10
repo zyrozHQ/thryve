@@ -16,9 +16,9 @@ Codifies `docs/standards/api.md`'s response shapes as actual TypeScript types, p
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** `packages/shared-types` exports `ApiSuccess<T>` (`{ data: T; meta?: {...} }`) and `ApiProblemDetails` (RFC 9457 shape) types.
-- [ ] **Criterion 2:** The backend's response interceptor and exception filter use these shared types, not ad-hoc inline shapes.
-- [ ] **Criterion 3:** Importing `@shared-types` from `backend/` resolves correctly via the `tsconfig.base.json` path alias.
+- [x] **Criterion 1:** `packages/shared-types` exports `ApiSuccess<T>` (`{ data: T; meta?: {...} }`) and `ApiProblemDetails` (RFC 9457 shape) types.
+- [x] **Criterion 2:** The backend's response interceptor and exception filter use these shared types, not ad-hoc inline shapes.
+- [x] **Criterion 3:** Importing `@shared-types` from `backend/` resolves correctly via the `tsconfig.base.json` path alias.
 
 ---
 
@@ -32,10 +32,10 @@ Codifies `docs/standards/api.md`'s response shapes as actual TypeScript types, p
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Wire `core/interceptors/response.interceptor.ts` and `core/exceptions/http-exception.filter.ts` to use the shared types instead of inline shapes.
-- [ ] **iOS Task:** N/A for this story — iOS mirrors these shapes in its own Swift networking layer later (Story 00-04 and beyond), not by importing TS types directly.
-- [ ] **Testing Task:** Extend `backend/test/health.e2e-spec.ts`'s assertions to type-check against the shared `ApiSuccess<T>` shape.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** Wire `core/interceptors/response.interceptor.ts` and `core/exceptions/http-exception.filter.ts` to use the shared types instead of inline shapes.
+- [x] **iOS Task:** N/A for this story — iOS mirrors these shapes in its own Swift networking layer later (Story 00-04 and beyond), not by importing TS types directly.
+- [x] **Testing Task:** Extend `backend/test/health.e2e-spec.ts`'s assertions to type-check against the shared `ApiSuccess<T>` shape.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

@@ -1,20 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ApiProblemDetails } from '@shared-types';
 import { Request, Response } from 'express';
 import { RequestWithId } from '../middleware/request-id.middleware';
-
-/**
- * RFC 9457 Problem Details shape for every error response.
- * See docs/standards/api.md.
- */
-interface ProblemDetails {
-  type?: string;
-  title: string;
-  status: number;
-  detail: string;
-  instance?: string;
-  errors?: Array<{ field: string; message: string }>;
-  requestId?: string;
-}
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -40,8 +27,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response.status(status).type('application/problem+json').json(problem);
   }
 
-  private buildProblem(exception: unknown, status: number, request: Request): ProblemDetails {
-    const problem: ProblemDetails = {
+  private buildProblem(exception: unknown, status: number, request: Request): ApiProblemDetails {
+    const problem: ApiProblemDetails = {
       title: this.titleFor(status),
       status,
       detail: 'An unexpected server condition prevented the request from being fulfilled.',

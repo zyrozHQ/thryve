@@ -4,17 +4,17 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 
 ## Execution Status
 
-- **Current:** none — [Story 00-02](stories/story-00-02-backend-scaffold-health-check.md) just completed
-- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) + [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) ([log](../workflow/00-01-nx-pnpm-workspace.md)) + [Story 00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md) ([log](../workflow/00-02-backend-scaffold-health-check.md)) — see `docs/workflow/README.md` for the full log index
-- **Next:** [Story 00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md)
+- **Current:** none — [Story 00-03](stories/story-00-03-shared-types-api-conventions.md) just completed
+- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) + [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) ([log](../workflow/00-01-nx-pnpm-workspace.md)) + [Story 00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md) ([log](../workflow/00-02-backend-scaffold-health-check.md)) + [Story 00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md) ([log](../workflow/00-03-shared-types-api-conventions.md)) — see `docs/workflow/README.md` for the full log index
+- **Next:** [Story 00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md)
 
 ## Progress
 
-**Epics: 0 / 11 complete** · **Stories: 2 / 34 complete**
+**Epics: 0 / 11 complete** · **Stories: 3 / 34 complete**
 
 | Epic | Stories complete |
 |---|---|
-| [00 — Foundation & Tooling](epics/epic-00-foundation-tooling.md) | 2 / 4 |
+| [00 — Foundation & Tooling](epics/epic-00-foundation-tooling.md) | 3 / 4 |
 | [01 — Onboarding](epics/epic-01-onboarding.md) | 0 / 3 |
 | [02 — Exercise Library Foundation](epics/epic-02-exercise-library-foundation.md) | 0 / 3 |
 | [03 — Habit Management](epics/epic-03-habit-management.md) | 0 / 4 |
@@ -33,7 +33,7 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 ### Epic 00 — Foundation & Tooling
 - [x] [00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
 - [x] [00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md)
-- [ ] [00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md)
+- [x] [00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md)
 - [ ] [00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md)
 
 ### Epic 01 — Onboarding

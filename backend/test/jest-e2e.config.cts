@@ -9,4 +9,11 @@ module.exports = {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: '../coverage/backend-e2e',
+  // Mirrors tsconfig.base.json's @shared-types path alias — ts-jest resolves
+  // paths for type-checking, but Jest's own module resolution at runtime
+  // needs this explicitly.
+  moduleNameMapper: {
+    '^@shared-types$': '<rootDir>/../packages/shared-types/src/index.ts',
+    '^@shared-types/(.*)$': '<rootDir>/../packages/shared-types/src/$1',
+  },
 };

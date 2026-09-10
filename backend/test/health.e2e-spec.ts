@@ -1,9 +1,15 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
+import { ApiProblemDetails, ApiSuccess } from '@shared-types';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Connection } from 'mongoose';
 import request from 'supertest';
+
+interface HealthData {
+  status: 'ok';
+  db: 'connected';
+}
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
@@ -48,7 +54,8 @@ describe('Health (e2e)', () => {
       .get('/api/health')
       .expect(200)
       .expect((res) => {
-        expect(res.body).toEqual({ data: { status: 'ok', db: 'connected' } });
+        const body: ApiSuccess<HealthData> = res.body;
+        expect(body).toEqual({ data: { status: 'ok', db: 'connected' } });
       });
   });
 
@@ -60,9 +67,10 @@ describe('Health (e2e)', () => {
       .expect(503)
       .expect('Content-Type', /application\/problem\+json/)
       .expect((res) => {
-        expect(res.body.status).toBe(503);
-        expect(typeof res.body.title).toBe('string');
-        expect(typeof res.body.detail).toBe('string');
+        const problem: ApiProblemDetails = res.body;
+        expect(problem.status).toBe(503);
+        expect(typeof problem.title).toBe('string');
+        expect(typeof problem.detail).toBe('string');
       });
   });
 });
