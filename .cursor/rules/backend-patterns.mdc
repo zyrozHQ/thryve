@@ -1,6 +1,6 @@
 ---
 description: NestJS module layer patterns (controller → service → repository)
-globs: backend/**/*.ts
+globs: apps/backend/**/*.ts
 alwaysApply: false
 ---
 

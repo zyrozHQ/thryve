@@ -1,7 +1,7 @@
 {
   "name": "backend",
-  "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "backend/src",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/backend/src",
   "projectType": "application",
   "tags": [],
   "targets": {
@@ -69,7 +69,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/backend-e2e"],
       "options": {
-        "jestConfig": "backend/test/jest-e2e.config.cts",
+        "jestConfig": "apps/backend/test/jest-e2e.config.cts",
         "passWithNoTests": true
       }
     }

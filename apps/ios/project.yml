@@ -1,0 +1,68 @@
+name: Thryve
+options:
+  bundleIdPrefix: com.thryve
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Debug.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Personal Apple ID team, needed for on-device signing/running (both this
+    # app target and ThryveTests) — if this doesn't match your account, fix
+    # it once in Xcode's Signing & Capabilities tab (Automatic signing, pick
+    # your team), or update this value directly (Xcode's own active account
+    # is the one that actually works — see AGENTS.md's iOS gotchas).
+    DEVELOPMENT_TEAM: 22G49VWYYZ
+targets:
+  Thryve:
+    type: application
+    platform: iOS
+    sources:
+      - path: Thryve
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thryve.habbit
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+    info:
+      path: Generated/Info.plist
+      properties:
+        API_BASE_URL: $(API_BASE_URL)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+        # Local dev only — the backend runs on plain HTTP at a LAN IP (see
+        # Config/Debug.xcconfig). Tighten/remove once there's a real HTTPS
+        # endpoint to point at (see README's Tech Stack: self-hosted VPS).
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+  ThryveTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ThryveTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+    dependencies:
+      - target: Thryve
+schemes:
+  Thryve:
+    build:
+      targets:
+        Thryve: all
+        ThryveTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ThryveTests

@@ -12,7 +12,7 @@ import { HealthModule } from './modules/health/health.module';
       isGlobal: true,
       load: [configuration],
       validationSchema,
-      envFilePath: process.env.NODE_ENV === 'test' ? 'backend/.env.test' : 'backend/.env',
+      envFilePath: process.env.NODE_ENV === 'test' ? 'apps/backend/.env.test' : 'apps/backend/.env',
     }),
     DatabaseModule,
     HealthModule,

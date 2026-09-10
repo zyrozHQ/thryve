@@ -16,10 +16,10 @@ Establishes the SwiftUI project and MVVM base (`docs/standards/ios.md`) and the 
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Launching the app (simulator) shows a 4-tab bottom bar in the order Workout/Habits/Library/Progress, with the correct icons.
-- [ ] **Criterion 2:** Workout is the active/default tab on launch.
-- [ ] **Criterion 3:** Each tab shows an empty placeholder screen with the correct title — no crashes, no dead taps.
-- [ ] **Criterion 4:** A basic networking layer exists and successfully calls the backend's `/health` endpoint (visible in a debug log or simple placeholder), proving the app-to-backend connection works.
+- [x] **Criterion 1:** Launching the app (**on a connected physical iPhone — project policy is real-device-only, never the simulator**; see AGENTS.md's iOS gotchas) shows a 4-tab bottom bar in the order Workout/Habits/Library/Progress, with the correct icons.
+- [x] **Criterion 2:** Workout is the active/default tab on launch.
+- [x] **Criterion 3:** Each tab shows an empty placeholder screen with the correct title — no crashes, no dead taps.
+- [x] **Criterion 4:** A basic networking layer exists and successfully calls the backend's `/health` endpoint (visible in a debug log or simple placeholder), proving the app-to-backend connection works.
 
 ---
 
@@ -33,9 +33,9 @@ Establishes the SwiftUI project and MVVM base (`docs/standards/ios.md`) and the 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** None new — reuses `/health` from Story 00-02.
-- [ ] **iOS Task:** Xcode project setup (`ios/`), SwiftUI `TabView` shell, MVVM base folder structure per `docs/standards/ios.md`, a minimal networking client (`URLSession`-based) that hits `/health`.
-- [ ] **Testing Task:** Basic XCTest/Swift Testing smoke test confirming the tab bar renders with 4 tabs in the correct order (per `AGENTS.md`'s note that iOS's formal TDD cycle isn't fully defined yet — this is a best-effort test, not a strict red/green cycle).
+- [x] **Backend Task:** None new — reuses `/health` from Story 00-02.
+- [x] **iOS Task:** Xcode project setup (`apps/ios/`), SwiftUI `TabView` shell, MVVM base folder structure per `docs/standards/ios.md`, a minimal networking client (`URLSession`-based) that hits `/health`.
+- [x] **Testing Task:** Basic XCTest/Swift Testing smoke test confirming the tab bar renders with 4 tabs in the correct order (per `AGENTS.md`'s note that iOS's formal TDD cycle isn't fully defined yet — this is a best-effort test, not a strict red/green cycle).
 - [ ] **Migration/Seed Task:** N/A.
 
 ---

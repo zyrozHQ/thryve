@@ -148,6 +148,8 @@ importers:
         specifier: ^5.2.1
         version: 5.2.6(webpack-cli@7.2.3)(webpack@5.110.3)
 
+  packages/shared-types: {}
+
 packages:
 
   '@angular-devkit/core@19.2.24':

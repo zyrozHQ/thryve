@@ -55,7 +55,7 @@ Every new backend endpoint or module MUST follow this exact cycle:
 
 0. Read the relevant story file (`docs/plan/stories/<story-id>-<slug>.md`) plus the `docs/spec/idea.md` section it links to, for the screen/flow being built
 1. Confirm there's no existing `docs/workflow/<story-id>-*.md` for this story already — resume in place if one exists and is only partially done, otherwise you're starting it fresh
-2. Write failing tests first in `backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests) covering the story's Acceptance Criteria
+2. Write failing tests first in `apps/backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests) covering the story's Acceptance Criteria
 3. Run suite → confirm red: `nx run backend:test-e2e -- --testPathPattern=<module>`
 4. Implement until green, working through the story's own Backend/iOS/Testing/Migration Tasks (module, controller, service, repository, DTOs as needed)
 5. Run full suite: `nx run-many -t test -p backend`
@@ -111,8 +111,8 @@ Assumes the Node/NestJS/Mongoose/MongoDB default (see `README.md`'s Tech Stack) 
 - No auth module needed if `README.md`'s Tech Stack says single-user/no-auth
 
 ### Test Suite
-- Unit tests: `backend/src/**/*.spec.ts` — run `nx test backend`
-- E2E tests: `backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
+- Unit tests: `apps/backend/src/**/*.spec.ts` — run `nx test backend`
+- E2E tests: `apps/backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
 - E2E tests hit real HTTP via Supertest against a test `AppModule` with a test database
 
 ### Nx / pnpm (backend only)
@@ -121,7 +121,21 @@ Assumes the Node/NestJS/Mongoose/MongoDB default (see `README.md`'s Tech Stack) 
 - Shared backend code lives in `packages/` (e.g. `packages/shared-types`) — import via the `@shared-types` path alias declared in `tsconfig.base.json`
 - Generate code with Nx plugins: `nx g @nx/nest:module items --project=backend`
 - TypeScript strict mode is enabled — no `any` without justification
-- Any native client folders (e.g. `ios/`, `android/`) are **not** part of the Nx graph — build/test them with their own native tooling, not `nx`
+- Any native client folders (e.g. `apps/ios/`, `apps/android/`) are **not** part of the Nx graph — build/test them with their own native tooling, not `nx`
+
+### iOS
+
+**Standing policy: always run the app on a connected physical iPhone — never the simulator.** This applies to every session, not just the story that first set it up.
+
+- Two ways to run, both equally fine — pick whichever is convenient:
+  1. `pnpm run ios:run` — auto-detects the one connected/active physical device (via `xcrun xctrace list devices`; ignores simulators and devices merely paired-but-offline), then builds, installs, and launches it via `apps/ios/scripts/run-device.sh` — kept inside `apps/ios/` since it's iOS-only tooling, not repo-wide Nx/backend automation (unlike the root `scripts/` folder in `docs/standards/monorepo.md`). Override the target with `IOS_DEVICE_NAME="exact device name" pnpm run ios:run` if more than one is ever connected. The launch uses `devicectl device process launch --console`, which attaches to the app's raw stdout/stderr and streams it live in the terminal — Ctrl+C forwards the signal and stops the app.
+  2. Open `apps/ios/Thryve.xcodeproj` directly in Xcode, pick the physical iPhone (not a simulator) in the scheme's run-destination dropdown, and hit Run (▶) as normal.
+- No physical device connected/trusted → the npm script fails loudly with what to do (connect + unlock + "Trust This Computer") rather than silently falling back to a simulator. Do the same if you're driving Xcode by hand: if only simulators are offered, stop and get the device connected first — don't substitute a simulator run.
+- **Use `print()`, not `os.Logger`/`os_log`, for anything you want visible in `ios:run`'s terminal output.** `devicectl --console` attaches only to the process's stdout/stderr — it does not tap into the unified logging system `Logger` writes to, so a `Logger` call silently never appears there (it's still visible in Console.app / Xcode's own device console, just not in this terminal stream). `APIClient.send()` and `AppEnvironment`'s health-check smoke test both learned this the hard way — check there for the pattern before adding new request/response logging.
+- The Xcode project (`apps/ios/Thryve.xcodeproj`) is **generated** from `apps/ios/project.yml` via `xcodegen generate` (or `pnpm run ios:generate`) — never hand-edit the `.xcodeproj`; it's gitignored, and `ios:run` regenerates it on every invocation. New source files under `Thryve/` are picked up automatically (the `sources:` entry is a folder path); only structural `project.yml` changes (new targets, settings, Info.plist keys) need an explicit regenerate before opening Xcode.
+- A physical device can't reach `localhost`/`127.0.0.1` — that resolves to the *phone itself*, not the Mac. `APIClient`'s base URL comes from `apps/ios/.env`'s `API_BASE_URL` (mirroring the backend's `.env` convention — copy from `.env.example` if it doesn't exist), which must point at the Mac's LAN IP (`ipconfig getifaddr en0`) instead, with `nx serve backend` running and the phone on the same Wi-Fi network.
+- `.env` is the file to edit — `apps/ios/scripts/sync-env.sh` (run automatically by `ios:run`/`ios:generate`) turns it into the gitignored, generated `Config/Debug.xcconfig` that Xcode actually reads (xcconfig requires `//` escaped as `/$()/`, which the sync script handles). If you're opening Xcode directly instead of using either npm script, run `pnpm run ios:generate` once after editing `.env` — xcconfig values are locked in before any build-phase script could re-sync them within that same build, so this one step can't be skipped/automated further.
+- Code signing needs a `DEVELOPMENT_TEAM` (set in `project.yml`) matching a team signed into Xcode's own Accounts settings (Xcode → Settings → Accounts) — `security find-identity -v -p codesigning` lists locally-known team IDs, but the one that actually works is whatever Xcode itself has an active account for. `-allowProvisioningUpdates` (already in the run script) lets `xcodebuild` generate a development provisioning profile on the fly once that's true.
 
 ---
 

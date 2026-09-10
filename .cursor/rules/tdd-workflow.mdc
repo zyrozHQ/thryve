@@ -9,7 +9,7 @@ Every new backend endpoint or module follows this cycle — never skip steps:
 
 0. Read the relevant section in `docs/spec/idea.md` for the screen/flow being built
 1. Confirm there's no existing `docs/workflow/<step-id>-*.md` for this step already — resume in place if one exists and is only partially done, otherwise start it fresh
-2. Write failing tests first in `backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests)
+2. Write failing tests first in `apps/backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests)
 3. Confirm red: `nx run backend:test-e2e -- --testPathPattern=<module>`
 4. Implement until green (module, controller, service, repository, DTOs)
 5. Confirm green: `nx run-many -t test -p backend`
@@ -22,4 +22,4 @@ Use slash commands: `/preheat`, `/tdd <step-id>`, `/commit <step-id>`.
 
 Never commit before the full suite is green.
 
-Native iOS/Android don't have a formal TDD cycle documented yet — this rule applies to `backend/` only.
+Native iOS/Android don't have a formal TDD cycle documented yet — this rule applies to `apps/backend/` only.

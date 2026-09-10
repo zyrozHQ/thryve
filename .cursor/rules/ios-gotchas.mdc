@@ -1,0 +1,36 @@
+---
+description: iOS run policy and Xcode/xcodegen gotchas for iOS work
+globs: apps/ios/**/*
+alwaysApply: false
+---
+
+# iOS Gotchas
+
+## Run policy — physical device only, never the simulator
+
+Standing project policy, every session:
+
+- Two ways to run, both fine:
+  1. `pnpm run ios:run` — auto-detects the one connected/active physical device (via `xcrun xctrace list devices`; ignores simulators and offline-but-paired devices), builds, installs, and launches via `apps/ios/scripts/run-device.sh` (kept inside `apps/ios/`, not the root `scripts/` folder — that one's for Nx/backend automation per `docs/standards/monorepo.md`). Override with `IOS_DEVICE_NAME="exact name" pnpm run ios:run`. Uses `devicectl device process launch --console`, so stdout streams live in the terminal — Ctrl+C stops the app.
+  2. Open `apps/ios/Thryve.xcodeproj` in Xcode, pick the physical iPhone in the run-destination dropdown, hit Run.
+- No device connected/trusted → fail loudly and tell the user to connect/unlock/trust it. Never substitute a simulator run, from either path.
+- **Use `print()`, not `os.Logger`** for anything you want visible in `ios:run`'s terminal — `--console` attaches only to raw stdout/stderr, not the unified logging system `Logger` writes to. A `Logger` call there silently never shows up in this terminal (still visible in Console.app/Xcode's device console, just not here). See `APIClient.send()`/`AppEnvironment`'s health-check smoke test for the pattern.
+
+## Xcode project generation
+
+- `apps/ios/Thryve.xcodeproj` is **generated** from `apps/ios/project.yml` via `xcodegen generate` (or `pnpm run ios:generate`) — never hand-edit the `.xcodeproj`, it's gitignored.
+- New files under `Thryve/` are picked up automatically (folder-path `sources:`); regenerate only after changing `project.yml` itself (targets, settings, Info.plist keys).
+
+## Networking against a physical device
+
+- `localhost`/`127.0.0.1` resolves to the phone itself, not the Mac. `APIClient`'s base URL comes from `apps/ios/.env`'s `API_BASE_URL` (mirrors the backend's `.env` convention) pointed at the Mac's LAN IP (`ipconfig getifaddr en0`) — keep `nx serve backend` running and the phone on the same Wi-Fi.
+- `.env` is what you edit — `scripts/sync-env.sh` (run by `ios:run`/`ios:generate`) turns it into the gitignored, generated `Config/Debug.xcconfig` Xcode actually reads. Opening Xcode directly instead of an npm script? Run `pnpm run ios:generate` once after editing `.env` first.
+
+## Code signing
+
+- `DEVELOPMENT_TEAM` (in `project.yml`) must match a team Xcode itself has signed into (Xcode → Settings → Accounts) — `security find-identity -v -p codesigning` lists locally-known teams, but only Xcode's active account actually works for `-allowProvisioningUpdates` (already in the run script) to auto-generate a provisioning profile.
+
+## Architecture
+
+- MVVM per `docs/standards/ios.md` — View → ViewModel (`@Observable @MainActor`) → Repository (protocol) → `APIClient`.
+- `ProgressTabView`/`ProgressTabViewModel` are named that way (not `ProgressView`) to avoid shadowing SwiftUI's built-in spinner.

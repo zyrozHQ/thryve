@@ -26,17 +26,17 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 | Image storage | Cloudflare R2 (selfies, profile photo) |
 | Video | Streamed directly from an existing hosted MP4 URL — no separate video platform |
 | Push notifications | Firebase Cloud Messaging, both platforms |
-| Repo layout | One monorepo — the top-level native-client folders variant of [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention: `ios/`, `android/`, `backend/` as top-level siblings |
-| Monorepo tooling | Nx (pnpm package manager) — scoped to `backend/` only; `ios/`/`android/` use native tooling (Xcode, Gradle) |
+| Repo layout | One monorepo — the `apps/`-nested variant of [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention: `apps/ios/`, `apps/android/`, `apps/backend/` |
+| Monorepo tooling | Nx (pnpm package manager) — scoped to `apps/backend/` only; `apps/ios/`/`apps/android/` use native tooling (Xcode, Gradle) |
 | CI/CD & distribution | Manual signing/builds, Firebase App Distribution |
 | Crash reporting / analytics | Skipped for now |
 
 ## Project Structure
 
-Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention — see it for what each app folder is/does and the Nx/pnpm mechanics. This project uses the **top-level native-client folders** variant (`ios/`, `android/` as siblings of `backend/`, not nested under `apps/`):
+Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention — see it for what each app folder is/does and the Nx/pnpm mechanics. This project uses the **`apps/`-nested** variant (every app, Nx-managed or not, lives under `apps/`):
 
-- `ios/`, `android/` — native clients (not in the Nx graph)
-- `backend/` — the only Nx-managed app
+- `apps/ios/`, `apps/android/` — native clients (not in the Nx graph)
+- `apps/backend/` — the only Nx-managed app
 - `packages/` — shared backend code (e.g. `packages/shared-types`, `@shared-types` alias)
 - `dataset/` — the real exercise catalog (5,125 exercises + lookup tables for body parts/equipment/muscles) to be seeded into MongoDB for the Library tab; see [step 09](docs/workflow/09-library-tab-data-reconciliation.md)
 - `docs/`
@@ -47,7 +47,7 @@ Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s
 
 ## How to Run
 
-Nothing is scaffolded yet — see **Progress** below. These are the commands the workflow already standardizes on ([`AGENTS.md`](AGENTS.md)); they'll apply once the backend module exists.
+Backend and iOS shell are both scaffolded — see **Progress** below. These are the commands the workflow standardizes on ([`AGENTS.md`](AGENTS.md)).
 
 ### Backend (from the repo root)
 
@@ -59,15 +59,25 @@ nx run backend:test-e2e            # e2e tests (Supertest, test MongoDB via .env
 nx run-many -t test -p backend     # full backend test suite
 ```
 
-Copy `backend/.env.example` → `backend/.env` (and `.env.test` for e2e, once those files exist) and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas.
+Copy `apps/backend/.env.example` → `apps/backend/.env` (and `.env.test` for e2e, once those files exist) and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas.
 
 ### iOS
 
-Open `ios/` in Xcode; build/run on a simulator or device.
+**Policy: always run on a connected physical iPhone — never the simulator** (see [`AGENTS.md`](AGENTS.md)'s iOS gotchas for why and the details below).
+
+Copy `apps/ios/.env.example` → `apps/ios/.env` and point `API_BASE_URL` at your Mac's LAN IP (`ipconfig getifaddr en0`) — a physical device can't reach `localhost`.
+
+```bash
+pnpm run ios:generate   # sync .env, then regenerate apps/ios/Thryve.xcodeproj from project.yml (xcodegen)
+pnpm run ios:run        # auto-detects the connected device, builds, installs, launches,
+                         # and streams the app's console output live (Ctrl+C to stop)
+```
+
+Or open `apps/ios/Thryve.xcodeproj` directly in Xcode and pick the physical device (not a simulator) as the run destination — run `pnpm run ios:generate` once first if you've just edited `.env`.
 
 ### Android
 
-Open `android/` in Android Studio; build/run via Gradle.
+Open `apps/android/` in Android Studio; build/run via Gradle.
 
 ## How to Use
 
@@ -109,7 +119,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 
 ## Progress
 
-**Current status: build underway — Nx/pnpm workspace and the backend app scaffold (with a live `/health` check) are in place.**
+**Current status: Epic 00 (Foundation & Tooling) complete — Nx/pnpm workspace, backend scaffold with a live `/health` check, shared response types, and the iOS 4-tab app shell are all in place and verified on a real device. Next up: Epic 01 (Onboarding).**
 
 - ✅ **Step 00 — Design & Tech Stack** ([log](docs/workflow/00-design-and-tech-stack.md)): all 10+ screens reconciled against the Stitch design source into `idea.md`, design system finalized, full tech stack decided.
 - ✅ **Step 01 — Generic Agent Config & Standards** ([log](docs/workflow/01-generic-agent-config-and-standards.md)): `.claude`/`.cursor`/`AGENTS.md` made project-agnostic (identity moved here, to `README.md`); `docs/standards/` fully genericized (iOS/Android MVVM standards added, `backend.md`/`frontend.md` rewritten, three overlapping monorepo docs consolidated into one); this project's actual design system moved to `docs/spec/design-system.md` (project data, not a standard).
@@ -127,7 +137,8 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 - ✅ **Story 00-01 — Nx/pnpm Monorepo Workspace Initialized** ([log](docs/workflow/00-01-nx-pnpm-workspace.md)): root Nx/pnpm workspace stood up (`nx.json`, `tsconfig.base.json` with the `@shared-types` alias, `pnpm-workspace.yaml`, `.nvmrc`); `nx` installed globally so bare `nx` commands work; fixed the stale `apps/backend`/`apps/mobile` paths in `.claude/settings.json`.
 - ✅ **Story 00-02 — Backend Application Scaffold & Health Check** ([log](docs/workflow/00-02-backend-scaffold-health-check.md)): `backend/` scaffolded per `docs/standards/backend.md` (core/config, core/database, core/exceptions, core/interceptors, core/middleware, modules/health); `GET /api/health` verified live against real MongoDB Atlas in both connected (200) and unreachable (503, RFC 9457) cases; global `ValidationPipe`/`{data}` envelope/exception filter wired at the app level via a shared `core/bootstrap.ts` helper.
 - ✅ **Story 00-03 — Shared Types Package & API Response Conventions** ([log](docs/workflow/00-03-shared-types-api-conventions.md)): `packages/shared-types` created (`ApiSuccess<T>`, `ApiProblemDetails` — types only, per `docs/standards/monorepo.md`); the backend's response interceptor and exception filter now use them instead of inline shapes; `@shared-types` alias resolution verified via build, e2e tests, and a live `/api/health` check.
-- ⬜ **Next candidate:** [Story 00-04 — iOS App Shell & 4-Tab Navigation](docs/plan/stories/story-00-04-ios-app-shell-navigation.md), per `docs/plan/todo.md`'s Execution Status.
+- ✅ **Story 00-04 — iOS App Shell & 4-Tab Navigation** ([log](docs/workflow/00-04-ios-app-shell-navigation.md)) — **Epic 00 now fully complete**: SwiftUI `TabView` shell (Workout/Habits/Library/Progress) + MVVM base + a `URLSession` networking layer scaffolded via `xcodegen`; established a real-device-only run policy (`pnpm run ios:run`/`ios:generate`, `apps/ios/.env`→xcconfig sync, live console streaming) documented in `AGENTS.md`'s iOS gotchas; `backend/`/`ios/` moved under `apps/` (monorepo layout changed from the original top-level-siblings decision to the `apps/`-nested variant); all 4 Acceptance Criteria verified live on a connected iPhone (3/3 XCTests, health check + raw response body printed).
+- ⬜ **Next candidate:** [Story 01-01 — Splash Screen](docs/plan/stories/story-01-01-splash-screen.md) (Epic 01 — Onboarding), per `docs/plan/todo.md`'s Execution Status.
 
 Open flags (see [step-12 log](docs/workflow/12-epics-stories-plan-restructure.md)'s Follow-ups for full detail):
 1. Icon/brand-name inconsistencies in the Stitch source itself, undecided (lowest priority — cosmetic/consistency pass, not a product decision) — the one remaining spec-side item, now tracked as its own `docs/plan/todo.md` line.

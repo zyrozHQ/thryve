@@ -1,6 +1,6 @@
 ---
 description: Jest and Supertest patterns for backend tests
-globs: backend/**/*.ts
+globs: apps/backend/**/*.ts
 alwaysApply: false
 ---
 

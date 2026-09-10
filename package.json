@@ -14,7 +14,9 @@
     "test:backend": "nx test backend",
     "test:backend:e2e": "nx run backend:test-e2e",
     "test:backend:all": "nx run-many -t test -p backend",
-    "lint:backend": "nx run-many -t lint -p backend"
+    "lint:backend": "nx run-many -t lint -p backend",
+    "ios:generate": "bash apps/ios/scripts/sync-env.sh && cd apps/ios && xcodegen generate",
+    "ios:run": "bash apps/ios/scripts/run-device.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.8.0",

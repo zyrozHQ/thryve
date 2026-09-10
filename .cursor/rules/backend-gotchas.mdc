@@ -1,6 +1,6 @@
 ---
 description: Mongoose and MongoDB gotchas for backend work
-globs: backend/**/*.ts
+globs: apps/backend/**/*.ts
 alwaysApply: false
 ---
 
@@ -22,8 +22,8 @@ alwaysApply: false
 
 ## Test structure
 
-- Unit tests: `backend/src/**/*.spec.ts` — run `nx test backend`
-- E2E tests: `backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
+- Unit tests: `apps/backend/src/**/*.spec.ts` — run `nx test backend`
+- E2E tests: `apps/backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
 - E2E uses separate `MONGODB_URI` in `.env.test`; drop collections between test files
 
 ## Nx / pnpm

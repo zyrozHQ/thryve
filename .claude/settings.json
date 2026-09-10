@@ -3,7 +3,12 @@
     "allow": [
       "Bash(nx *)",
       "Bash(pnpm *)",
-      "Bash(cd backend && pnpm *)",
+      "Bash(cd apps/backend && pnpm *)",
+      "Bash(cd apps/ios && xcodegen *)",
+      "Bash(xcodegen *)",
+      "Bash(xcodebuild *)",
+      "Bash(xcrun *)",
+      "Bash(bash apps/ios/scripts/*)",
       "Bash(git status*)",
       "Bash(git log*)",
       "Bash(git diff*)",

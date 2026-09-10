@@ -59,3 +59,14 @@ vitest.config.*.timestamp*
 /test-results
 /playwright-report
 /blob-report
+
+# iOS — Xcode project is generated from apps/ios/project.yml via xcodegen
+# (`pnpm run ios:generate`), never hand-edited or committed. Config/Debug.xcconfig
+# is likewise generated from apps/ios/.env by scripts/sync-env.sh.
+/apps/ios/*.xcodeproj
+/apps/ios/Generated
+/apps/ios/build
+/apps/ios/DerivedData
+/apps/ios/Config/Debug.xcconfig
+xcuserdata/
+*.xcuserstate

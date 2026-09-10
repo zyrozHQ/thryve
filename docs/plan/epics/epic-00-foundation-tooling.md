@@ -26,15 +26,15 @@ Before any feature module can exist, the repo needs a working Nx/pnpm workspace,
 - [x] [STORY-00-01 — Nx/pnpm Monorepo Workspace Initialized](../stories/story-00-01-nx-pnpm-workspace.md)
 - [x] [STORY-00-02 — Backend Application Scaffold & Health Check](../stories/story-00-02-backend-scaffold-health-check.md)
 - [x] [STORY-00-03 — Shared Types Package & API Response Conventions](../stories/story-00-03-shared-types-api-conventions.md)
-- [ ] [STORY-00-04 — iOS App Shell & 4-Tab Navigation](../stories/story-00-04-ios-app-shell-navigation.md)
+- [x] [STORY-00-04 — iOS App Shell & 4-Tab Navigation](../stories/story-00-04-ios-app-shell-navigation.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] `nx serve backend` boots locally and `/health` returns a live MongoDB Atlas connectivity check.
-- [ ] The iOS app launches (simulator) into the 4-tab shell (Workout/Habits/Library/Progress), each an empty container ready for later epics' screens.
-- [ ] Every story above is complete per its own Acceptance Criteria.
+- [x] `nx serve backend` boots locally and `/health` returns a live MongoDB Atlas connectivity check.
+- [x] The iOS app launches (**on a connected physical device — real-device-only policy, never the simulator**) into the 4-tab shell (Workout/Habits/Library/Progress), each an empty container ready for later epics' screens.
+- [x] Every story above is complete per its own Acceptance Criteria.
 
 ---
 
