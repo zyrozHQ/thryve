@@ -6,11 +6,13 @@ import Foundation
 final class AppEnvironment {
     let apiClient: APIClient
     let healthRepository: HealthRepository
+    let onboardingStatusStore: OnboardingStatusStore
 
     init() {
         let client = APIClient.default
         apiClient = client
         healthRepository = APIHealthRepository(apiClient: client)
+        onboardingStatusStore = UserDefaultsOnboardingStatusStore()
     }
 
     /// One-off smoke test proving the app can reach the backend — Story

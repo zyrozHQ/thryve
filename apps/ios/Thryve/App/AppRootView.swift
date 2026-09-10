@@ -1,14 +1,30 @@
 import SwiftUI
 
-/// Picks onboarding vs. main navigation based on launch state — onboarding
-/// isn't built yet (Epic 01), so this always shows the tab shell for now.
+/// Picks Splash → Onboarding vs. Splash → Main based on launch state — the
+/// actual routing decision lives in `AppRootViewModel` (unit-testable
+/// independent of the animated `SplashView`).
 struct AppRootView: View {
     let appEnvironment: AppEnvironment
+    @State private var viewModel: AppRootViewModel
+
+    init(appEnvironment: AppEnvironment) {
+        self.appEnvironment = appEnvironment
+        _viewModel = State(initialValue: AppRootViewModel(onboardingStatusStore: appEnvironment.onboardingStatusStore))
+    }
 
     var body: some View {
-        AppRootNavigation()
-            .task {
-                await appEnvironment.performHealthCheckSmokeTest()
+        Group {
+            switch viewModel.launchState {
+            case .splash:
+                SplashView(onFinished: viewModel.splashDidFinish)
+            case .onboarding:
+                OnboardingPlaceholderView(onContinue: viewModel.completeOnboarding)
+            case .main:
+                AppRootNavigation()
             }
+        }
+        .task {
+            await appEnvironment.performHealthCheckSmokeTest()
+        }
     }
 }

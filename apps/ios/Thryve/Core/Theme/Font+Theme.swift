@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Placeholder system-font mapping for docs/spec/design-system.md's type
-/// scale. The real Bebas Neue / Hanken Grotesk / JetBrains Mono font files
-/// aren't bundled yet — swap these for the real custom fonts once actual
-/// screen design work begins; this story only needs empty placeholder screens.
+/// Ports docs/spec/design-system.md's type scale. Bebas Neue (bundled for
+/// Story 01-01's splash screen) is the app-wide headline font per the design
+/// system, not splash-exclusive — Hanken Grotesk (body) / JetBrains Mono
+/// (labels) aren't bundled yet, so those two stay system-font placeholders
+/// until real screen design work needs them.
 extension Font {
-    static let thryveHeadlineLarge = Font.system(size: 32, weight: .bold)
+    static let thryveHeadlineLarge = Font.custom("BebasNeue-Regular", size: 32)
     static let thryveBodyMedium = Font.system(size: 16, weight: .regular)
     static let thryveLabelCaps = Font.system(size: 12, weight: .bold).monospaced()
 }

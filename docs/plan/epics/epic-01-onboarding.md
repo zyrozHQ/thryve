@@ -23,7 +23,7 @@ Covers `docs/spec/idea.md`'s "App launch flow & navigation" and "3. Onboarding"/
 
 ### Stories in this Epic
 
-- [ ] [STORY-01-01 — Splash Screen](../stories/story-01-01-splash-screen.md)
+- [x] [STORY-01-01 — Splash Screen](../stories/story-01-01-splash-screen.md)
 - [ ] [STORY-01-02 — Physical Baseline & Weight Goals](../stories/story-01-02-physical-baseline-weight-goals.md)
 - [ ] [STORY-01-03 — Health Sync Onboarding Step](../stories/story-01-03-health-sync-onboarding-step.md)
 

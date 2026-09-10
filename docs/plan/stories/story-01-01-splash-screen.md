@@ -16,10 +16,10 @@ Per `docs/spec/idea.md`'s "5. Splash" pillar: a "boot sequence" screen (wordmark
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Splash renders on every app launch (wordmark "THRYVE HABBIT", tagline, logo, progress bar, status lines).
-- [ ] **Criterion 2:** On first launch ever, Splash routes to Onboarding (Story 01-02) after completing.
-- [ ] **Criterion 3:** On every subsequent launch, Splash routes straight to the Dashboard.
-- [ ] **Criterion 4:** "First launch" state persists correctly across app restarts (not re-triggered by a simple relaunch).
+- [x] **Criterion 1:** Splash renders on every app launch (wordmark "THRYVE HABBIT", tagline, logo, progress bar, status lines).
+- [x] **Criterion 2:** On first launch ever, Splash routes to Onboarding (Story 01-02) after completing.
+- [x] **Criterion 3:** On every subsequent launch, Splash routes straight to the Dashboard.
+- [x] **Criterion 4:** "First launch" state persists correctly across app restarts (not re-triggered by a simple relaunch).
 
 ---
 
@@ -33,10 +33,10 @@ Per `docs/spec/idea.md`'s "5. Splash" pillar: a "boot sequence" screen (wordmark
 
 ### **Tasks**
 
-- [ ] **Backend Task:** N/A.
-- [ ] **iOS Task:** Build the Splash view (animation/status-line sequence), a local persisted "has completed onboarding" flag (e.g. `UserDefaults`), and the launch-routing logic (Splash → Onboarding vs. Splash → Dashboard).
-- [ ] **Testing Task:** Test both launch-routing branches (first-launch vs. returning-user) against the persisted flag.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** N/A.
+- [x] **iOS Task:** Build the Splash view (animation/status-line sequence), a local persisted "has completed onboarding" flag (e.g. `UserDefaults`), and the launch-routing logic (Splash → Onboarding vs. Splash → Dashboard).
+- [x] **Testing Task:** Test both launch-routing branches (first-launch vs. returning-user) against the persisted flag.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

@@ -44,6 +44,11 @@ targets:
         # endpoint to point at (see README's Tech Stack: self-hosted VPS).
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # Bundled fonts for the splash screen's boot-sequence look — see
+        # docs/ui/splash.html and Core/Theme/SplashTheme.swift.
+        UIAppFonts:
+          - BebasNeue-Regular.ttf
+          - ShareTechMono-Regular.ttf
   ThryveTests:
     type: bundle.unit-test
     platform: iOS
