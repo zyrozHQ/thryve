@@ -86,6 +86,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 | Doc | Purpose |
 |---|---|
 | [`docs/spec/idea.md`](docs/spec/idea.md) | Product vision, confirmed screens, sitemap, navigation/flow diagrams |
+| [`docs/spec/spec.md`](docs/spec/spec.md) | Formal feature specs (full behavior, edge cases, acceptance criteria) for flows designed via the `idea-spec.md` interview process — one document, one section per flow, linked from `idea.md` |
 | [`docs/spec/design-system.md`](docs/spec/design-system.md) | This project's actual colors, typography, spacing, components |
 | [`docs/workflow/`](docs/workflow/) | One log per completed build step — read `README.md` there for the index |
 | `docs/plan/build-plan.md` | Build plan, Todo List, Execution Status — not created yet |
@@ -111,13 +112,13 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 - ✅ **Step 01 — Generic Agent Config & Standards** ([log](docs/workflow/01-generic-agent-config-and-standards.md)): `.claude`/`.cursor`/`AGENTS.md` made project-agnostic (identity moved here, to `README.md`); `docs/standards/` fully genericized (iOS/Android MVVM standards added, `backend.md`/`frontend.md` rewritten, three overlapping monorepo docs consolidated into one); this project's actual design system moved to `docs/spec/design-system.md` (project data, not a standard).
 - ✅ **iOS & Android architecture standards** ([`docs/standards/ios.md`](docs/standards/ios.md), [`docs/standards/android.md`](docs/standards/android.md)): both native clients follow MVVM — `@Observable` + native networking on iOS, Hilt + Retrofit on Android. No application code written against them yet.
 - ✅ **Step 03 — Workout Completion & Selfie Spec** ([log](docs/workflow/03-workout-completion-and-selfie-spec.md)): the previously-undesigned workout-complete + selfie-capture flow is now fully specced in `idea.md` — optional session-level selfie (any time, camera → preview/confirm, one per session), a gated **Complete Workout** CTA, a new Workout Completion Summary screen, and a new Workout Session Detail screen. Along the way, the Ledger's stat schema was simplified to strength-only/Exercise-Count-only (Duration and Total Weight Moved dropped — no data source exists for either yet; cardio-type sessions deferred).
-- ⬜ **Next candidate:** still spec-completion work, not backend yet — resume the `docs/prompts/idea-spec.md` interview process on the open flags below, in order (see step-03 log's Follow-ups for the full resume note). Backend scaffold (NestJS skeleton + MongoDB Atlas + health-check) remains the first *build* step once the spec is judged complete enough.
+- ✅ **Step 04 — Exercise Planner Add-Exercise Flow** ([log](docs/workflow/04-exercise-planner-add-exercise-flow.md)): the previously-undesigned Planner "+" button flow is now fully specced — pushes the Library as a stacked screen (not a tab switch), a three-way context-sensitive "Add to Current Workout" / "Add to [Day]'s Plan" CTA on Exercise Video Demo, duplicate-add blocking, add-with-placeholder-values + inline edit on the Planner card, and append-at-end ordering.
+- ⬜ **Next candidate:** still spec-completion work, not backend yet — resume the `docs/prompts/idea-spec.md` interview process on the open flags below, in order (see step-04 log's Follow-ups for the full resume note). Backend scaffold (NestJS skeleton + MongoDB Atlas + health-check) remains the first *build* step once the spec is judged complete enough.
 - `docs/plan/build-plan.md` doesn't exist yet — it gets created once implementation actually starts (see the step-00 log's Follow-ups).
 - `.claude/settings.json`'s `apps/backend`/`apps/mobile` permission-path fix is still pending (see step-01 log's Follow-ups).
 
-Open flags, in the order the next session should work through them (see [step-03 log](docs/workflow/03-workout-completion-and-selfie-spec.md)'s Follow-ups):
-1. Exercise Planner's "+" button → Library add-exercise flow is unconfirmed (presumed to pull from the Library, exact flow not designed) — was mid-discussion when step 03 wrapped, natural next thread
-2. Habit-selection picker UI on the Habit Protocol onboarding screen is unconfirmed (renders empty in Stitch source)
-3. Icon/brand-name inconsistencies in the Stitch source itself, undecided (lowest priority — cosmetic/consistency pass, not a product decision)
+Open flags, in the order the next session should work through them (see [step-04 log](docs/workflow/04-exercise-planner-add-exercise-flow.md)'s Follow-ups):
+1. Habit-selection picker UI on the Habit Protocol onboarding screen is unconfirmed (renders empty in Stitch source)
+2. Icon/brand-name inconsistencies in the Stitch source itself, undecided (lowest priority — cosmetic/consistency pass, not a product decision)
 
 Full history: [`docs/workflow/`](docs/workflow/) (one file per completed step, oldest-first index in its `README.md`).

@@ -15,10 +15,13 @@ Read and internalize this file before making changes.
 | Doc | When to use |
 |---|---|
 | `README.md` | **Start here every session** — project identity, tech stack, how to run/use it, current progress |
-| `docs/spec/idea.md` | **Current source of truth** — vision, every screen confirmed against the actual design source, sitemap, navigation/flow diagrams, and the Tech Stack decisions table (also summarized in `README.md`). No separate formal feature spec exists yet; `idea.md` is it until one is written. Linked from `README.md`'s "Idea" section. |
+| `docs/spec/idea.md` | **Screen-catalog source of truth** — vision, every screen confirmed against the actual design source, sitemap, navigation/flow diagrams, and the Tech Stack decisions table (also summarized in `README.md`). Keeps a concise summary of each screen/flow; links out to `docs/spec/spec.md` for any flow with a dedicated formal spec section. Linked from `README.md`'s "Idea" section. |
+| `docs/spec/spec.md` | **Formal feature specs, one document** — the detailed developer-handoff output of `docs/prompts/idea-spec.md` interviews, one `## <step-id> — <Flow Title>` section per interviewed flow (step-id matching its `docs/workflow/` log), appended as new flows get interviewed: full behavior, states, edge cases, acceptance criteria. `idea.md` keeps only the summary + a link into this file's section once a flow has one. |
 | `docs/spec/design-system.md` | This project's actual design system — colors, typography, spacing, components (project data, not a reusable standard; see `README.md`'s Tech Stack for whether this project has one) |
 
-If requirements are unclear, **read `docs/spec/idea.md` first** — it documents each screen's confirmed behavior plus explicitly flagged gaps/open questions. Do not guess at a screen or flow that isn't documented yet — ask instead.
+If requirements are unclear, **read `docs/spec/idea.md` first** (and its linked `docs/spec/spec.md` section, if the flow has one) — together they document each screen's confirmed behavior plus explicitly flagged gaps/open questions. Do not guess at a screen or flow that isn't documented yet — ask instead.
+
+When a `docs/prompts/idea-spec.md` interview designs a new flow from scratch, its output goes to **both** places: a concise summary + diagram updates in `idea.md` (as before), and a full formal spec section appended to `docs/spec/spec.md` (new, from step 04 onward) — see that file's own required-template header for the section format.
 
 ### Engineering standards
 
