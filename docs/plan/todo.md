@@ -1,0 +1,92 @@
+# Todo — Execution Order & Progress
+
+The single authoritative tracker for Thryve Habbit's implementation — supersedes the earlier `docs/plan/build-plan.md` (see `docs/workflow/12-epics-stories-plan-restructure.md`). Every epic and story below links to its own file (`docs/plan/epics/`, `docs/plan/stories/`). A story is only checked off once its functionality is **working on the live app**, not just its tests passing.
+
+## Execution Status
+
+- **Current:** none — plan just created, no story started yet
+- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) — see `docs/workflow/README.md` for the full log index
+- **Next:** [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
+
+## Progress
+
+**Epics: 0 / 11 complete** · **Stories: 0 / 34 complete**
+
+| Epic | Stories complete |
+|---|---|
+| [00 — Foundation & Tooling](epics/epic-00-foundation-tooling.md) | 0 / 4 |
+| [01 — Onboarding](epics/epic-01-onboarding.md) | 0 / 3 |
+| [02 — Exercise Library Foundation](epics/epic-02-exercise-library-foundation.md) | 0 / 3 |
+| [03 — Habit Management](epics/epic-03-habit-management.md) | 0 / 4 |
+| [04 — Daily Habit Tracking](epics/epic-04-daily-habit-tracking.md) | 0 / 3 |
+| [05 — Weekly Exercise Planning](epics/epic-05-weekly-exercise-planning.md) | 0 / 4 |
+| [06 — Workout Execution](epics/epic-06-workout-execution.md) | 0 / 5 |
+| [07 — Workout History](epics/epic-07-workout-history.md) | 0 / 2 |
+| [08 — Dashboard Health & Progress Widgets](epics/epic-08-dashboard-health-progress-widgets.md) | 0 / 2 |
+| [09 — Settings & Profile](epics/epic-09-settings-profile.md) | 0 / 3 |
+| [10 — Push Notifications](epics/epic-10-push-notifications.md) | 0 / 1 |
+
+## Execution Order
+
+Backend-first within each epic where a story has both backend and iOS tasks (per `AGENTS.md`'s TDD cycle — tests first, red, implement, green). iOS-only build focus for now; Android is out of scope (see `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`).
+
+### Epic 00 — Foundation & Tooling
+- [ ] [00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
+- [ ] [00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md)
+- [ ] [00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md)
+- [ ] [00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md)
+
+### Epic 01 — Onboarding
+- [ ] [01-01 — Splash Screen](stories/story-01-01-splash-screen.md)
+- [ ] [01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md)
+- [ ] [01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md)
+
+### Epic 02 — Exercise Library Foundation
+- [ ] [02-01 — Exercise Dataset Seeded into MongoDB](stories/story-02-01-exercise-dataset-seeded.md)
+- [ ] [02-02 — Browse & Filter Exercise Library](stories/story-02-02-browse-filter-exercise-library.md)
+- [ ] [02-03 — View Exercise Detail](stories/story-02-03-view-exercise-detail.md)
+
+### Epic 03 — Habit Management
+- [ ] [03-01 — Create a New Habit](stories/story-03-01-create-habit.md)
+- [ ] [03-02 — Edit an Existing Habit](stories/story-03-02-edit-habit.md)
+- [ ] [03-03 — Delete a Habit](stories/story-03-03-delete-habit.md)
+- [ ] [03-04 — View Habits List](stories/story-03-04-view-habits-list.md)
+
+### Epic 04 — Daily Habit Tracking
+- [ ] [04-01 — View Today's Due Habits on Dashboard](stories/story-04-01-view-todays-due-habits.md)
+- [ ] [04-02 — Check Off / Un-check a Habit for Today](stories/story-04-02-check-off-habit.md)
+- [ ] [04-03 — End-of-Day Missed Habit Sweep & Streak Calculation](stories/story-04-03-end-of-day-missed-sweep-streaks.md)
+
+### Epic 05 — Weekly Exercise Planning
+- [ ] [05-01 — View & Select a Day on the Exercise Planner](stories/story-05-01-view-select-planner-day.md)
+- [ ] [05-02 — Add an Exercise to a Day's Plan](stories/story-05-02-add-exercise-to-plan.md)
+- [ ] [05-03 — Edit Sets/Reps/Weight Inline on the Planner](stories/story-05-03-edit-planner-exercise-inline.md)
+- [ ] [05-04 — Delete an Exercise from a Day's Plan](stories/story-05-04-delete-planner-exercise.md)
+
+### Epic 06 — Workout Execution
+- [ ] [06-01 — View Dashboard Workout Card & Open Today's Exercise List](stories/story-06-01-dashboard-workout-card-todays-list.md)
+- [ ] [06-02 — Mark an Exercise Done / Undone](stories/story-06-02-mark-exercise-done.md)
+- [ ] [06-03 — View Exercise Detail from Today's List](stories/story-06-03-view-exercise-detail-from-todays-list.md)
+- [ ] [06-04 — Capture a Workout Selfie](stories/story-06-04-capture-workout-selfie.md)
+- [ ] [06-05 — Complete a Workout & View Completion Summary](stories/story-06-05-complete-workout-summary.md)
+
+### Epic 07 — Workout History
+- [ ] [07-01 — Browse Workout Ledger / History](stories/story-07-01-browse-workout-ledger.md)
+- [ ] [07-02 — View a Past Workout Session Detail](stories/story-07-02-view-workout-session-detail.md)
+
+### Epic 08 — Dashboard Health & Progress Widgets
+- [ ] [08-01 — Apple Health Stat Cards & Progress Bento Rings](stories/story-08-01-health-stat-cards-progress-rings.md)
+- [ ] [08-02 — Weekly Calendar Strip](stories/story-08-02-weekly-calendar-strip.md)
+
+### Epic 09 — Settings & Profile
+- [ ] [09-01 — View & Edit Profile](stories/story-09-01-view-edit-profile.md)
+- [ ] [09-02 — Toggle Apple Health Data & Sync](stories/story-09-02-toggle-health-sync.md)
+- [ ] [09-03 — Notifications Settings Entry Point](stories/story-09-03-notifications-settings-entry.md)
+
+### Epic 10 — Push Notifications
+- [ ] [10-01 — Habit Reminder Notifications via FCM](stories/story-10-01-habit-reminder-notifications.md)
+
+## Deferred / Lower Priority (not in the epic sequence above)
+
+- [ ] **Icon/brand-name consistency pass** — cosmetic only, no functional impact; can happen any time.
+- [ ] **Android client** — out of scope per the current iOS-only focus decision; revisit if/when scope changes.

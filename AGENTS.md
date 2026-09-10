@@ -53,16 +53,16 @@ The workflow, gotchas, and canonical patterns below assume the common default: a
 
 Every new backend endpoint or module MUST follow this exact cycle:
 
-0. Read the relevant section in `docs/spec/idea.md` for the screen/flow being built
-1. Confirm there's no existing `docs/workflow/<step-id>-*.md` for this step already — resume in place if one exists and is only partially done, otherwise you're starting it fresh
-2. Write failing tests first in `backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests)
+0. Read the relevant story file (`docs/plan/stories/<story-id>-<slug>.md`) plus the `docs/spec/idea.md` section it links to, for the screen/flow being built
+1. Confirm there's no existing `docs/workflow/<story-id>-*.md` for this story already — resume in place if one exists and is only partially done, otherwise you're starting it fresh
+2. Write failing tests first in `backend/test/<module>.e2e-spec.ts` (or `*.spec.ts` for unit tests) covering the story's Acceptance Criteria
 3. Run suite → confirm red: `nx run backend:test-e2e -- --testPathPattern=<module>`
-4. Implement until green (module, controller, service, repository, DTOs as needed)
+4. Implement until green, working through the story's own Backend/iOS/Testing/Migration Tasks (module, controller, service, repository, DTOs as needed)
 5. Run full suite: `nx run-many -t test -p backend`
-6. Get user confirmation before proceeding — this includes the user approving that the intended story's/task's/subtask's behavior is working as expected
-7. Add `docs/workflow/<step-id>-<slug>.md` following `docs/workflow/README.md`'s required template (What was done / Affected files / Changelog / Tests / Follow-ups) — create that template first if it doesn't exist yet
-8. Update `docs/plan/build-plan.md` — check the step's box in the Todo List, advance the Execution Status block (Current/Completed/Next) — create this plan doc first if it doesn't exist yet
-9. Commit only when the user asks: `add <step-id> <description> (N/N tests passing)`
+6. Get user confirmation before proceeding — this includes the user approving that the story's Acceptance Criteria are actually working as expected **on the live app**, not just tests passing
+7. Add `docs/workflow/<story-id>-<slug>.md` following `docs/workflow/README.md`'s required template (What was done / Affected files / Changelog / Tests / Follow-ups) — create that template first if it doesn't exist yet
+8. Update `docs/plan/todo.md` — check the story's box, advance the Execution Status block (Current/Completed/Next) — and check the story's own file's Acceptance Criteria/Tasks boxes in `docs/plan/stories/`; if every story in an epic is now checked, check that epic's box too (`docs/plan/epics/`)
+9. Commit only when the user asks: `add <story-id> <description> (N/N tests passing)`
 
 Never skip steps. Never commit before full suite is green.
 
@@ -72,9 +72,9 @@ The native iOS/Android apps have an architecture standard (`docs/standards/ios.m
 
 | Command | Location | Purpose |
 |---|---|---|
-| `/preheat` | `.cursor/commands/` or `.claude/commands/` | Start a session — short context from `README.md` plus `docs/plan/build-plan.md`'s Execution Status, resume the current step or ask which to restore |
-| `/tdd <step-id>` | `.cursor/commands/` or `.claude/commands/` | Run the full TDD cycle for a build-plan step |
-| `/commit <step-id>` | `.cursor/commands/` or `.claude/commands/` | After green — workflow log entry, update the build plan, git commit |
+| `/preheat` | `.cursor/commands/` or `.claude/commands/` | Start a session — short context from `README.md` plus `docs/plan/todo.md`'s Execution Status, resume the current story or ask which to restore |
+| `/tdd <story-id>` | `.cursor/commands/` or `.claude/commands/` | Run the full TDD cycle for a story (its `docs/plan/stories/<story-id>-*.md` Acceptance Criteria + Tasks) |
+| `/commit <story-id>` | `.cursor/commands/` or `.claude/commands/` | After green — workflow log entry, update `docs/plan/todo.md` + the story's own checkboxes, git commit |
 
 Cursor also loads `.cursor/rules/` automatically.
 
@@ -84,7 +84,7 @@ Cursor also loads `.cursor/rules/` automatically.
 
 - **Project identity, tech stack, how to run/use, progress:** `README.md` — the one file to keep current per-project; everything below is structural convention this workflow always uses
 - **Product idea & current source of truth:** `docs/spec/idea.md` — vision, confirmed screens, sitemap, flow diagrams, tech stack decisions
-- **Build plan & progress tracking:** `docs/plan/build-plan.md` — becomes the blueprint, chunked steps, and Execution Status/Todo List once implementation starts (create it then; until it exists, `README.md`'s Progress section plus the latest `docs/workflow/` log are the source of truth)
+- **Project management (epics/stories/tasks) & progress tracking:** `docs/plan/todo.md` — the authoritative execution order and progress list (Execution Status + a checklist of every epic/story); `docs/plan/epics/<id>-<slug>.md` (one per epic, linking its stories) and `docs/plan/stories/<id>-<slug>.md` (one per story — user-story format, Acceptance Criteria, and the Backend/iOS/Testing/Migration Tasks that implement it, per `docs/prompts/story.md`'s template) are the blueprint once implementation starts
 - **Workflow logs:** `docs/workflow/` — one file per completed step, named `<step-id>-<slug>.md`; read it before writing a new entry
 - **Standards (generic, reusable across projects):** `docs/standards/` — testing/TDD, API, backend, frontend, monorepo/Nx, iOS, and Android conventions
 - **This project's design system (project data, not a standard):** `docs/spec/design-system.md`

@@ -1,6 +1,6 @@
 # Workflow Logs
 
-One file per completed step, named `<step-id>-<slug>.md` (e.g. `01-habit-crud.md`, `00-design-and-tech-stack.md`). This is the project's paper trail — read the relevant entry before touching a module you didn't build, and add a new one after every step, per `AGENTS.md`'s TDD workflow (step 7).
+One file per completed step, named `<step-id>-<slug>.md` (e.g. `01-habit-crud.md`, `00-design-and-tech-stack.md`). This is the project's paper trail — read the relevant entry before touching a module you didn't build, and add a new one after every step, per `AGENTS.md`'s TDD workflow (step 7). Steps 00–12 were spec/planning work, each with its own flat numeric id; **from here on, `<step-id>` is a story's id** (e.g. `00-01`) from `docs/plan/stories/` — see `docs/plan/todo.md` for the execution order.
 
 ## Required template
 
@@ -38,4 +38,5 @@ Short narrative of the step — what problem it addressed and the approach taken
 | [08](./08-habits-tab-gap-closing.md) | Habits Tab Gap Closing | Closed the Habits tab's remaining flagged gaps: icon picker gains the missing "pill" option, decorative colored underline bar dropped, DELETE HABIT confirmed edit-mode-only with a confirmation prompt, empty states added for the Icon-Anchored List and Dashboard's Daily Habits preview |
 | [09](./09-library-tab-data-reconciliation.md) | Library Tab Data Reconciliation | Reconciled Library/Exercise Video Demo against the real 5,125-exercise dataset: filter chips match real `body_parts` exactly (no grouping), all color-coding dropped, Description/Instructions/Key Tips dropped (0% populated), video/Target Muscles drop per-exercise when missing, no `exercise_type` filtering, `related_exercises` left unused |
 | [10](./10-progress-tab-settings-simplification.md) | Progress Tab Settings Simplification | Dropped the Progress tab's never-designed, empty "Performance" section entirely rather than inventing new content; screen renamed "Settings" to match, bottom-nav tab label unaffected |
-| [11](./11-build-plan-created.md) | Build Plan Created | Created `docs/plan/build-plan.md` — 10 chunked backend steps (12–21) covering scaffold through push notifications, plus a high-level iOS placeholder (22+), each backend step mapped to `AGENTS.md`'s TDD cycle |
+| [11](./11-build-plan-created.md) | Build Plan Created | Created `docs/plan/build-plan.md` — 10 chunked backend steps (12–21) covering scaffold through push notifications, plus a high-level iOS placeholder (22+), each backend step mapped to `AGENTS.md`'s TDD cycle — **superseded by step 12** |
+| [12](./12-epics-stories-plan-restructure.md) | Epics/Stories/Tasks Plan Restructure | Replaced `build-plan.md` with a full epics/stories/tasks breakdown — 11 epics, 34 stories (each a vertical slice with Backend/iOS/Testing/Migration tasks in one file), `docs/plan/todo.md` as the authoritative execution-order + progress tracker; `AGENTS.md` and `docs/prompts/epic.md`/`story.md` updated to match |

@@ -43,7 +43,7 @@ Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s
   - `spec/` — `idea.md` (product vision & source of truth), `spec.md` (formal per-flow specs), and `design-system.md` (this project's actual design tokens)
   - `standards/` — generic, reusable engineering conventions (see [Documentation](#documentation) below)
   - `workflow/` — one log per completed build step
-  - `plan/build-plan.md` — build plan, Todo List, Execution Status (not yet created)
+  - `plan/todo.md` — execution order + progress tracker; `plan/epics/`, `plan/stories/` — epic/story/task breakdown of the entire project
 
 ## How to Run
 
@@ -90,7 +90,9 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 | [`docs/spec/spec.md`](docs/spec/spec.md) | Formal feature specs (full behavior, edge cases, acceptance criteria) for flows designed via the `idea-spec.md` interview process — one document, one section per flow, linked from `idea.md` |
 | [`docs/spec/design-system.md`](docs/spec/design-system.md) | This project's actual colors, typography, spacing, components |
 | [`docs/workflow/`](docs/workflow/) | One log per completed build step — read `README.md` there for the index |
-| `docs/plan/build-plan.md` | Build plan, Todo List, Execution Status — not created yet |
+| [`docs/plan/todo.md`](docs/plan/todo.md) | Execution order + progress tracker across every epic/story |
+| [`docs/plan/epics/`](docs/plan/epics/) | One file per epic, linking its stories |
+| [`docs/plan/stories/`](docs/plan/stories/) | One file per story — user story, acceptance criteria, and its Backend/iOS/Testing/Migration tasks |
 
 **Generic engineering standards** (reusable as-is in any project — `docs/standards/` carries no project-specific content):
 
@@ -120,12 +122,13 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 - ✅ **Step 08 — Habits Tab Gap Closing** ([log](docs/workflow/08-habits-tab-gap-closing.md)): closed every remaining flagged Habits-tab gap — icon picker gains the missing "pill" option (now 6 options), the decorative colored underline bar is dropped, DELETE HABIT confirmed edit-mode-only with a confirmation prompt before deleting, and empty states added for both the Icon-Anchored List (message + pointer to **+**) and the Dashboard's Daily Habits preview (tappable link to the Habits tab).
 - ✅ **Step 09 — Library Tab Data Reconciliation** ([log](docs/workflow/09-library-tab-data-reconciliation.md)): reconciled the Library/Exercise Video Demo spec against the real dataset (`dataset/massaged_excersise.json`, 5,125 exercises, seeded into our own MongoDB) — filter chips now match the real `body_parts` taxonomy exactly (15 categories, no grouping, All default-selected), all per-category color-coding dropped (active/inactive chips + neutral badges instead), Description/Instructions/Key Tips dropped entirely (0% populated in the data), the video and Target Muscles sections drop per-exercise when that data is missing (~41.6% and ~14% of exercises respectively), and no filtering by `exercise_type` — every exercise stays equally addable to the Planner.
 - ✅ **Step 10 — Progress Tab Settings Simplification** ([log](docs/workflow/10-progress-tab-settings-simplification.md)): the Progress tab's home screen drops its never-designed, empty "Performance" section entirely rather than inventing new charts/stats content — renamed **"Settings"** to match (bottom-nav tab label stays "Progress," unaffected).
-- ✅ **Step 11 — Build Plan Created** ([log](docs/workflow/11-build-plan-created.md)): `docs/plan/build-plan.md` now exists — 10 chunked backend steps (12–21, each a full TDD cycle) covering App Scaffold, Exercise Library, Planner, Today's List/Workout Session, Selfie Upload, Ledger/Session Detail, Habits CRUD, Habit Daily Tracking, User Profile/Onboarding, and Push Notifications, plus a high-level iOS Client placeholder (22+) to be chunked in detail once backend is further along.
-- ⬜ **Next candidate:** **Step 12 — Backend App Scaffold** — the first real *build* step (NestJS skeleton, MongoDB Atlas connection, `/health` endpoint, RFC 9457 error handling, response envelope), per `docs/plan/build-plan.md`'s Todo List. This is genuinely new territory — no application code exists in this repo yet.
-- `.claude/settings.json`'s `apps/backend`/`apps/mobile` permission-path fix is still pending (see step-01 log's Follow-ups) — worth resolving before or during step 12, since it directly affects backend work.
+- ✅ **Step 11 — Build Plan Created** ([log](docs/workflow/11-build-plan-created.md)): `docs/plan/build-plan.md` created (10 chunked backend steps + iOS placeholder) — **since superseded, see step 12 below**.
+- ✅ **Step 12 — Epics/Stories/Tasks Plan Restructure** ([log](docs/workflow/12-epics-stories-plan-restructure.md)): replaced `build-plan.md` with a full project-management breakdown — **11 epics**, **34 stories** (each a vertical slice: user story + acceptance criteria + Backend/iOS/Testing/Migration tasks in one file), and `docs/plan/todo.md` as the single authoritative execution-order + progress tracker. Covers the entire project from scaffolding through every screen/module. `AGENTS.md`'s TDD workflow and templates (`docs/prompts/epic.md`/`story.md`) updated to match.
+- ⬜ **Next candidate:** [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](docs/plan/stories/story-00-01-nx-pnpm-workspace.md) — the first real *build* story, per `docs/plan/todo.md`'s Execution Status. This is genuinely new territory — no application code exists in this repo yet.
+- `.claude/settings.json`'s `apps/backend`/`apps/mobile` permission-path fix is still pending (see step-01 log's Follow-ups) — worth resolving before or during Story 00-01, since it directly affects backend work.
 
-Open flags (see [step-11 log](docs/workflow/11-build-plan-created.md)'s Follow-ups for full detail):
-1. Icon/brand-name inconsistencies in the Stitch source itself, undecided (lowest priority — cosmetic/consistency pass, not a product decision) — the one remaining spec-side item.
-2. A handful of smaller deferred spec items accumulated across steps 05–10 (backend/data-architecture questions, reseed mechanism, `equipments`/`sortPriority` fields, Settings' reserved-but-undesigned placeholder slots) — see each step's own Follow-ups; most will get resolved naturally as their corresponding build steps are implemented.
+Open flags (see [step-12 log](docs/workflow/12-epics-stories-plan-restructure.md)'s Follow-ups for full detail):
+1. Icon/brand-name inconsistencies in the Stitch source itself, undecided (lowest priority — cosmetic/consistency pass, not a product decision) — the one remaining spec-side item, now tracked as its own `docs/plan/todo.md` line.
+2. A handful of smaller deferred spec items accumulated across steps 05–10 (backend/data-architecture questions, reseed mechanism, `equipments`/`sortPriority` fields, Settings' reserved-but-undesigned placeholder slots) — see each step's own Follow-ups; most will get resolved naturally as their corresponding stories are implemented.
 
 Full history: [`docs/workflow/`](docs/workflow/) (one file per completed step, oldest-first index in its `README.md`).

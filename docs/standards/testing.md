@@ -15,7 +15,7 @@ This is the generic form of the numbered cycle in `AGENTS.md`'s Development Work
 6. **Run the full suite** — a newly-green unit test doesn't rule out regressions elsewhere.
 7. **Get confirmation** — human sign-off that the behavior is actually correct, not just that tests pass. Tests can be green and still miss the point.
 8. **Log the step** — record what changed, where, and what's left (this project's convention: `docs/workflow/<step-id>-*.md`).
-9. **Update progress tracking** — whatever this project uses to track build progress (this project: `docs/plan/build-plan.md`).
+9. **Update progress tracking** — whatever this project uses to track build progress (this project: `docs/plan/todo.md`, plus the individual story file under `docs/plan/stories/`).
 10. **Commit only when asked** — never commit with a red suite; message states the test count.
 
 Never skip steps. Never commit before the full suite is green.
