@@ -4,18 +4,18 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 
 ## Execution Status
 
-- **Current:** none — [Story 01-02](stories/story-01-02-physical-baseline-weight-goals.md) just completed
-- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) + [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) ([log](../workflow/00-01-nx-pnpm-workspace.md)) + [Story 00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md) ([log](../workflow/00-02-backend-scaffold-health-check.md)) + [Story 00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md) ([log](../workflow/00-03-shared-types-api-conventions.md)) + [Story 00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md) ([log](../workflow/00-04-ios-app-shell-navigation.md)) + [Story 01-01 — Splash Screen](stories/story-01-01-splash-screen.md) ([log](../workflow/01-01-splash-screen.md)) + [Story 01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md) ([log](../workflow/01-02-physical-baseline-weight-goals.md)) — see `docs/workflow/README.md` for the full log index
-- **Next:** [Story 01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md) (Epic 01 — Onboarding)
+- **Current:** none — [Story 01-03](stories/story-01-03-health-sync-onboarding-step.md) just completed — **Epic 01 (Onboarding) now fully complete**
+- **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) + [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) ([log](../workflow/00-01-nx-pnpm-workspace.md)) + [Story 00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md) ([log](../workflow/00-02-backend-scaffold-health-check.md)) + [Story 00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md) ([log](../workflow/00-03-shared-types-api-conventions.md)) + [Story 00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md) ([log](../workflow/00-04-ios-app-shell-navigation.md)) + [Story 01-01 — Splash Screen](stories/story-01-01-splash-screen.md) ([log](../workflow/01-01-splash-screen.md)) + [Story 01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md) ([log](../workflow/01-02-physical-baseline-weight-goals.md)) + [Story 01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md) ([log](../workflow/01-03-health-sync-onboarding-step.md)) — see `docs/workflow/README.md` for the full log index
+- **Next:** [Story 02-01 — Exercise Dataset Seeded into MongoDB](stories/story-02-01-exercise-dataset-seeded.md) (Epic 02 — Exercise Library Foundation)
 
 ## Progress
 
-**Epics: 1 / 11 complete** · **Stories: 6 / 34 complete**
+**Epics: 2 / 11 complete** · **Stories: 7 / 34 complete**
 
 | Epic | Stories complete |
 |---|---|
 | [00 — Foundation & Tooling](epics/epic-00-foundation-tooling.md) | 4 / 4 ✅ |
-| [01 — Onboarding](epics/epic-01-onboarding.md) | 2 / 3 |
+| [01 — Onboarding](epics/epic-01-onboarding.md) | 3 / 3 ✅ |
 | [02 — Exercise Library Foundation](epics/epic-02-exercise-library-foundation.md) | 0 / 3 |
 | [03 — Habit Management](epics/epic-03-habit-management.md) | 0 / 4 |
 | [04 — Daily Habit Tracking](epics/epic-04-daily-habit-tracking.md) | 0 / 3 |
@@ -39,7 +39,7 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 ### Epic 01 — Onboarding
 - [x] [01-01 — Splash Screen](stories/story-01-01-splash-screen.md)
 - [x] [01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md)
-- [ ] [01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md)
+- [x] [01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md)
 
 ### Epic 02 — Exercise Library Foundation
 - [ ] [02-01 — Exercise Dataset Seeded into MongoDB](stories/story-02-01-exercise-dataset-seeded.md)

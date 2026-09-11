@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # This script lives at ios/scripts/run-device.sh — one level up is ios/.
 cd "$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-BUNDLE_ID="com.thryve.habbit"
+BUNDLE_ID="com.dtskill.thryve.habbit"
 DERIVED_DATA="build"
 DEVICE_NAME="${IOS_DEVICE_NAME:-}"
 

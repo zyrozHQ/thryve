@@ -7,6 +7,7 @@ final class AppEnvironment {
     let apiClient: APIClient
     let healthRepository: HealthRepository
     let profileRepository: ProfileRepository
+    let healthMetricsRepository: HealthMetricsRepository
     let onboardingStatusStore: OnboardingStatusStore
 
     init() {
@@ -14,6 +15,7 @@ final class AppEnvironment {
         apiClient = client
         healthRepository = APIHealthRepository(apiClient: client)
         profileRepository = APIProfileRepository(apiClient: client)
+        healthMetricsRepository = HealthKitMetricsRepository()
         onboardingStatusStore = UserDefaultsOnboardingStatusStore()
     }
 

@@ -3,6 +3,13 @@ import SwiftUI
 /// Top-level navigation: the 4-tab bottom bar. Workout is first, so it's the
 /// active/default tab on launch (Criterion 2) with no extra selection state.
 struct AppRootNavigation: View {
+    /// Threaded down to the Progress tab's "Clear Cache" utility — see
+    /// `AppRootViewModel.resetOnboarding()`.
+    let onClearCache: () -> Void
+    /// Threaded down to the Workout tab's testing-only Apple Health values
+    /// display — see `WorkoutViewModel`'s doc comment.
+    let healthMetricsRepository: HealthMetricsRepository
+
     var body: some View {
         TabView {
             ForEach(AppTab.allCases, id: \.self) { tab in
@@ -16,10 +23,10 @@ struct AppRootNavigation: View {
     @ViewBuilder
     private func tabContent(for tab: AppTab) -> some View {
         switch tab {
-        case .workout: WorkoutView()
+        case .workout: WorkoutView(healthMetricsRepository: healthMetricsRepository)
         case .habits: HabitsView()
         case .library: LibraryView()
-        case .progress: ProgressTabView()
+        case .progress: ProgressTabView(onClearCache: onClearCache)
         }
     }
 }

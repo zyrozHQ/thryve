@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// Coordinates onboarding's two steps (docs/spec/idea.md's "Onboarding"
-/// pillar): Physical Baseline (Story 01-02) then Health Sync (Story 01-03,
-/// still `OnboardingPlaceholderView` until that story lands).
+/// pillar): Physical Baseline (Story 01-02) then Health Sync (Story 01-03).
 ///
 /// Skip, from either step, jumps straight to the Dashboard (Criterion 5) —
 /// it calls `onFinished` directly rather than advancing `step`. Continue on
@@ -10,6 +9,7 @@ import SwiftUI
 /// Sync's own Continue calls `onFinished` for real completion.
 struct OnboardingFlowView: View {
     let profileRepository: ProfileRepository
+    let healthMetricsRepository: HealthMetricsRepository
     let onFinished: () -> Void
 
     private enum Step {
@@ -28,7 +28,11 @@ struct OnboardingFlowView: View {
                 onContinue: { step = .healthSync }
             )
         case .healthSync:
-            OnboardingPlaceholderView(onContinue: onFinished)
+            HealthSyncView(
+                viewModel: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository),
+                onSkip: onFinished,
+                onContinue: onFinished
+            )
         }
     }
 }

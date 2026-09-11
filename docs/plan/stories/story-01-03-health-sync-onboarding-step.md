@@ -16,11 +16,11 @@ Onboarding Step 02/02, fully redesigned in `docs/spec/spec.md#05--onboarding-hea
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Screen title reads "Health Sync"; eyebrow reads "STAGE 02 // SYNC PROTOCOL"; progress bar shows 100%.
-- [ ] **Criterion 2:** No habit-selection UI renders anywhere on this screen.
-- [ ] **Criterion 3:** Turning Auto-Sync on plays a brief syncing animation, then shows live Resting HR/Step Pace/Burn Goal values.
-- [ ] **Criterion 4:** Denying the HealthKit permission prompt (or it being unavailable) does not block Continue in any way.
-- [ ] **Criterion 5:** Completing this step (Continue or Skip) always lands on the Dashboard with zero pre-created habits.
+- [x] **Criterion 1:** Screen title reads "Health Sync"; eyebrow reads "STAGE 02 // SYNC PROTOCOL"; progress bar shows 100%.
+- [x] **Criterion 2:** No habit-selection UI renders anywhere on this screen.
+- [x] **Criterion 3:** Turning Auto-Sync on plays a brief syncing animation, then shows live Resting HR/Step Pace/Burn Goal values.
+- [x] **Criterion 4:** Denying the HealthKit permission prompt (or it being unavailable) does not block Continue in any way.
+- [x] **Criterion 5:** Completing this step (Continue or Skip) always lands on the Dashboard with zero pre-created habits.
 
 ---
 
@@ -34,10 +34,10 @@ Onboarding Step 02/02, fully redesigned in `docs/spec/spec.md#05--onboarding-hea
 
 ### **Tasks**
 
-- [ ] **Backend Task:** None required unless sync-state persistence is decided during implementation (flagged open in spec steps 05/06) — confirm and add a minimal field to the Profile module if so.
-- [ ] **iOS Task:** Build the Health Sync screen, HealthKit permission request + Auto-Sync toggle with sync animation, live metric mirror grid, Skip/Continue routing to Dashboard.
-- [ ] **Testing Task:** Test both the permission-granted and permission-denied paths reach the Dashboard identically (non-blocking).
-- [ ] **Migration/Seed Task:** N/A unless the backend task above is triggered.
+- [x] **Backend Task:** None required — sync-state persistence was decided against (stays local-only per Criterion 5's "carries forward as whatever it was left at"; no Profile field added).
+- [x] **iOS Task:** Build the Health Sync screen, HealthKit permission request + Auto-Sync toggle with sync animation, live metric mirror grid, Skip/Continue routing to Dashboard.
+- [x] **Testing Task:** Test both the permission-granted and permission-denied paths reach the Dashboard identically (non-blocking).
+- [x] **Migration/Seed Task:** N/A — no backend task was triggered.
 
 ---
 

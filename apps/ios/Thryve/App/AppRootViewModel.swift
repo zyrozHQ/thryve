@@ -35,4 +35,14 @@ final class AppRootViewModel {
         onboardingStatusStore.hasCompletedOnboarding = true
         launchState = .main
     }
+
+    /// Dev/QA utility (Progress tab's "Clear Cache") — routes straight back
+    /// to onboarding without needing an app relaunch. The actual
+    /// `UserDefaults` wipe (including the onboarding-completed flag this
+    /// routing decision depends on) happens in
+    /// `ProgressTabViewModel.clearCache()`; this only updates in-memory
+    /// routing state to match what's now on disk.
+    func resetOnboarding() {
+        launchState = .onboarding
+    }
 }

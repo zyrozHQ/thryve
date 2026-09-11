@@ -14,12 +14,17 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    # Personal Apple ID team, needed for on-device signing/running (both this
-    # app target and ThryveTests) — if this doesn't match your account, fix
-    # it once in Xcode's Signing & Capabilities tab (Automatic signing, pick
-    # your team), or update this value directly (Xcode's own active account
-    # is the one that actually works — see AGENTS.md's iOS gotchas).
-    DEVELOPMENT_TEAM: 22G49VWYYZ
+    # Paid Apple Developer Program team ("Pulse") — needed for on-device
+    # signing/running (both this app target and ThryveTests), and required
+    # (not just convenient) for HealthKit specifically: Story 01-03's Health
+    # Sync screen needs the HealthKit capability, which Apple restricts to an
+    # explicit, individually-registered App ID — a free/personal team's
+    # wildcard provisioning profile can't get it. If this doesn't match your
+    # account, fix it once in Xcode's Signing & Capabilities tab (Automatic
+    # signing, pick your team), or update this value directly (Xcode's own
+    # active account is the one that actually works — see AGENTS.md's iOS
+    # gotchas).
+    DEVELOPMENT_TEAM: PLV3CNX63U
 targets:
   Thryve:
     type: application
@@ -28,9 +33,16 @@ targets:
       - path: Thryve
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.thryve.habbit
+        # Explicit App ID under the "Pulse" paid team (com.thryve.habbit's
+        # wildcard-derived id didn't carry over when switching teams in
+        # Xcode) — registered fresh under Pulse so the HealthKit-capable App
+        # ID actually exists there. com.dtskill.thryve.poc was tried first
+        # but was already registered to a different Apple account (bundle
+        # IDs are globally unique across all accounts, not just this team).
+        PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        CODE_SIGN_ENTITLEMENTS: Thryve/Thryve.entitlements
     info:
       path: Generated/Info.plist
       properties:
@@ -44,6 +56,10 @@ targets:
         # endpoint to point at (see README's Tech Stack: self-hosted VPS).
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # Story 01-03's Health Sync screen reads (never writes) Resting HR/
+        # Steps/Active Energy — read-only, so only the Share (not Update)
+        # usage string is needed.
+        NSHealthShareUsageDescription: "Thryve reads your Resting Heart Rate, Steps, and Active Energy to mirror them on your Dashboard."
         # Bundled fonts: BebasNeue/ShareTechMono are the splash screen's
         # boot-sequence look (docs/ui/splash.html, Core/Theme/SplashTheme.swift);
         # HankenGrotesk/JetBrainsMono are the core app-wide design system's

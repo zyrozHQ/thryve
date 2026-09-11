@@ -42,4 +42,16 @@ final class AppRootViewModelTests: XCTestCase {
         XCTAssertTrue(store.hasCompletedOnboarding)
         XCTAssertEqual(viewModel.launchState, .main)
     }
+
+    @MainActor
+    func testResetOnboardingRoutesBackToOnboarding() {
+        let store = FakeOnboardingStatusStore(hasCompletedOnboarding: true)
+        let viewModel = AppRootViewModel(onboardingStatusStore: store)
+        viewModel.splashDidFinish()
+        XCTAssertEqual(viewModel.launchState, .main)
+
+        viewModel.resetOnboarding()
+
+        XCTAssertEqual(viewModel.launchState, .onboarding)
+    }
 }

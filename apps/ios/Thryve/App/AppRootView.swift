@@ -20,10 +20,14 @@ struct AppRootView: View {
             case .onboarding:
                 OnboardingFlowView(
                     profileRepository: appEnvironment.profileRepository,
+                    healthMetricsRepository: appEnvironment.healthMetricsRepository,
                     onFinished: viewModel.completeOnboarding
                 )
             case .main:
-                AppRootNavigation()
+                AppRootNavigation(
+                    onClearCache: viewModel.resetOnboarding,
+                    healthMetricsRepository: appEnvironment.healthMetricsRepository
+                )
             }
         }
         .task {

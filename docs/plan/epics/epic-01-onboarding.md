@@ -25,15 +25,15 @@ Covers `docs/spec/idea.md`'s "App launch flow & navigation" and "3. Onboarding"/
 
 - [x] [STORY-01-01 — Splash Screen](../stories/story-01-01-splash-screen.md)
 - [x] [STORY-01-02 — Physical Baseline & Weight Goals](../stories/story-01-02-physical-baseline-weight-goals.md)
-- [ ] [STORY-01-03 — Health Sync Onboarding Step](../stories/story-01-03-health-sync-onboarding-step.md)
+- [x] [STORY-01-03 — Health Sync Onboarding Step](../stories/story-01-03-health-sync-onboarding-step.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] A first launch walks Splash → Physical Baseline → Health Sync → Dashboard, with Skip available at every onboarding step.
-- [ ] Every subsequent launch goes straight from Splash to Dashboard — onboarding never shows again.
-- [ ] Every story above is complete per its own Acceptance Criteria.
+- [x] A first launch walks Splash → Physical Baseline → Health Sync → Dashboard, with Skip available at every onboarding step.
+- [x] Every subsequent launch goes straight from Splash to Dashboard — onboarding never shows again.
+- [x] Every story above is complete per its own Acceptance Criteria.
 
 ---
 
