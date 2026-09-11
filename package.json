@@ -15,6 +15,7 @@
     "test:backend:e2e": "nx run backend:test-e2e",
     "test:backend:all": "nx run-many -t test -p backend",
     "lint:backend": "nx run-many -t lint -p backend",
+    "seed:exercises": "ts-node --project apps/backend/tsconfig.app.json apps/backend/src/scripts/seed-exercises.ts",
     "ios:generate": "bash apps/ios/scripts/sync-env.sh && cd apps/ios && xcodegen generate",
     "ios:run": "bash apps/ios/scripts/run-device.sh"
   },

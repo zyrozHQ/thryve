@@ -16,10 +16,10 @@ Per `docs/spec/spec.md#09--library-tab-data-reconciliation`: the exercise catalo
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Running the seed script imports all 5,125 exercises into MongoDB with the schema fields from the source data intact (`name`, `imageUrl`, `videoUrl`, `equipments`, `bodyParts`, `exerciseType`, `targetMuscles`, `synergistMuscles`, `relatedExercises`, `sortPriority`).
-- [ ] **Criterion 2:** Fields absent in the source (video, target muscles) are stored as genuinely absent/undefined, not empty strings or nulls that would render as broken UI.
-- [ ] **Criterion 3:** Re-running the seed script is safe (idempotent — doesn't duplicate records) so it can be re-run when the dataset changes.
-- [ ] **Criterion 4:** Description, Instructions, and Key Tips are **not** stored at all (0% populated in source, dropped per spec step 09) — no schema fields exist for them.
+- [x] **Criterion 1:** Running the seed script imports all 5,125 exercises into MongoDB with the schema fields from the source data intact (`name`, `imageUrl`, `videoUrl`, `equipments`, `bodyParts`, `exerciseType`, `targetMuscles`, `synergistMuscles`, `relatedExercises`, `sortPriority`).
+- [x] **Criterion 2:** Fields absent in the source (video, target muscles) are stored as genuinely absent/undefined, not empty strings or nulls that would render as broken UI.
+- [x] **Criterion 3:** Re-running the seed script is safe (idempotent — doesn't duplicate records) so it can be re-run when the dataset changes.
+- [x] **Criterion 4:** Description, Instructions, and Key Tips are **not** stored at all (0% populated in source, dropped per spec step 09) — no schema fields exist for them.
 
 ---
 
@@ -33,10 +33,10 @@ Per `docs/spec/spec.md#09--library-tab-data-reconciliation`: the exercise catalo
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `backend/src/modules/exercises/schemas/exercise.schema.ts`; `backend/src/scripts/seed-exercises.ts` reading `dataset/massaged_excersise.json` and upserting by source `id`.
-- [ ] **iOS Task:** N/A.
-- [ ] **Testing Task:** A script-level test (or a `*.spec.ts` against a test DB) asserting record count == 5,125 and spot-checking a known record's shape after seeding.
-- [ ] **Migration/Seed Task:** This story **is** the migration/seed task — first population of the `exercises` collection.
+- [x] **Backend Task:** `apps/backend/src/modules/exercises/schemas/exercise.schema.ts`; `apps/backend/src/scripts/seed-exercises.ts` reading `dataset/massaged_excersise.json` and upserting by source `id`.
+- [x] **iOS Task:** N/A.
+- [x] **Testing Task:** A script-level test (or a `*.spec.ts` against a test DB) asserting record count == 5,125 and spot-checking a known record's shape after seeding.
+- [x] **Migration/Seed Task:** This story **is** the migration/seed task — first population of the `exercises` collection.
 
 ---
 
