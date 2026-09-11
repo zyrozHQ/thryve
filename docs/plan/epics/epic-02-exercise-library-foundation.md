@@ -24,7 +24,7 @@ Covers `docs/spec/idea.md`'s "Immersive Exercise Library" and "Exercise Video De
 ### Stories in this Epic
 
 - [x] [STORY-02-01 — Exercise Dataset Seeded into MongoDB](../stories/story-02-01-exercise-dataset-seeded.md)
-- [ ] [STORY-02-02 — Browse & Filter Exercise Library](../stories/story-02-02-browse-filter-exercise-library.md)
+- [x] [STORY-02-02 — Browse & Filter Exercise Library](../stories/story-02-02-browse-filter-exercise-library.md)
 - [ ] [STORY-02-03 — View Exercise Detail](../stories/story-02-03-view-exercise-detail.md)
 
 ---

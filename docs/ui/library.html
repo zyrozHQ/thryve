@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html class="dark" lang="en" style="">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>THRYVE - Library</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#161e00",
+                        "on-secondary-fixed-variant": "#3c4d00",
+                        "surface": "#111316",
+                        "on-primary-fixed-variant": "#004f54",
+                        "on-tertiary-container": "#ba0f50",
+                        "surface-container-low": "#1a1c1f",
+                        "primary-fixed-dim": "#00dbe9",
+                        "secondary-container": "#c3f400",
+                        "surface-dim": "#111316",
+                        "on-error": "#690005",
+                        "primary-fixed": "#7df4ff",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#c3f400",
+                        "surface-container-highest": "#333538",
+                        "primary": "#dbfcff",
+                        "surface-container-lowest": "#0c0e11",
+                        "on-primary-fixed": "#002022",
+                        "surface-bright": "#37393d",
+                        "surface-variant": "#333538",
+                        "on-tertiary-fixed-variant": "#90003b",
+                        "tertiary-fixed": "#ffd9de",
+                        "on-secondary": "#283500",
+                        "on-tertiary": "#660027",
+                        "tertiary-fixed-dim": "#ffb2bf",
+                        "secondary": "#ffffff",
+                        "on-tertiary-fixed": "#3f0016",
+                        "primary-container": "#00f0ff",
+                        "on-primary": "#00363a",
+                        "surface-tint": "#00dbe9",
+                        "outline": "#849495",
+                        "tertiary": "#fff3f4",
+                        "background": "#111316",
+                        "secondary-fixed-dim": "#abd600",
+                        "outline-variant": "#3b494b",
+                        "inverse-surface": "#e2e2e6",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2f3034",
+                        "surface-container-high": "#282a2d",
+                        "tertiary-container": "#ffcdd4",
+                        "error-container": "#93000a",
+                        "surface-container": "#1e2023",
+                        "on-surface-variant": "#b9cacb",
+                        "inverse-primary": "#006970",
+                        "on-secondary-container": "#556d00",
+                        "on-background": "#e2e2e6",
+                        "on-surface": "#e2e2e6",
+                        "on-primary-container": "#006970"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-margin": "20px",
+                        "lg": "24px",
+                        "md": "16px",
+                        "sm": "8px",
+                        "gutter": "12px",
+                        "unit": "4px",
+                        "xs": "4px",
+                        "xl": "40px"
+                    },
+                    "fontFamily": {
+                        "stat-value": ["Bebas Neue"],
+                        "display-lg": ["Bebas Neue"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Bebas Neue"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-lg": ["Bebas Neue"]
+                    },
+                    "fontSize": {
+                        "stat-value": ["40px", { "lineHeight": "40px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "48px", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "28px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "36px", "letterSpacing": "0.03em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #111316;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col pb-24">
+    <!-- TopAppBar -->
+    <header class="w-full top-0 sticky bg-surface dark:bg-surface z-40">
+        <div class="flex items-center justify-center px-container-margin h-16 w-full">
+            <div class="flex items-center gap-sm cursor-pointer hover:opacity-80 transition-opacity"></div>
+            <h1
+                class="font-display-lg text-display-lg text-primary dark:text-primary-fixed-dim uppercase tracking-wider">
+                ThryvE</h1>
+            
+        </div>
+    </header>
+    <!-- Main Content Canvas -->
+    <main class="flex-grow px-container-margin pt-sm flex flex-col gap-lg overflow-x-hidden">
+        <!-- Search Bar -->
+        <div class="w-full relative">
+            <span
+                class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary-fixed-dim">search</span>
+            <input
+                class="w-full bg-[#1E2126] border-b border-transparent focus:border-b focus:border-primary-container focus:ring-0 text-on-background font-body-lg px-12 py-4 rounded-t-lg transition-colors placeholder:text-on-surface-variant outline-none"
+                placeholder="Search Exercises" type="text">
+        </div>
+        <!-- Filter Chips -->
+        <div class="w-full overflow-x-auto hide-scrollbar">
+            <div class="flex gap-gutter w-max pb-2">
+                <button
+                    class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap">ALL</button>
+                <button
+                    class="bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap hover:text-primary-fixed-dim transition-colors">CHEST</button>
+                <button
+                    class="bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap hover:text-primary-fixed-dim transition-colors">BACK</button>
+                <button
+                    class="bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap hover:text-primary-fixed-dim transition-colors">LEGS</button>
+                <button
+                    class="bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap hover:text-primary-fixed-dim transition-colors">ARMS</button>
+                <button
+                    class="bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap hover:text-primary-fixed-dim transition-colors">SHOULDERS</button>
+                <button
+                    class="bg-surface-container-high text-on-surface-variant font-label-caps text-label-caps px-4 py-2 rounded-full whitespace-nowrap hover:text-primary-fixed-dim transition-colors">CARDIO</button>
+            </div>
+        </div>
+        <!-- Exercise List -->
+        <div class="flex flex-col w-[calc(100%+40px)] -mx-container-margin">
+            <!-- List Item 1 -->
+            <div
+                class="relative h-[180px] w-full border-b border-primary-container/10 bg-gradient-to-r from-surface-container-lowest to-surface-container-low px-container-margin py-6 flex flex-col justify-center overflow-hidden cursor-pointer hover:opacity-90 transition-opacity">
+                <div
+                    class="absolute right-0 top-1/2 -translate-y-1/2 h-[120%] opacity-10 pointer-events-none mix-blend-screen">
+                    <img alt="Anatomy diagram" class="h-full w-auto object-contain filter grayscale"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHUruU6Vehe1YsSGMQtV6hBgCohuEgODphLwJ9vFbhY1_tuyAgvaFrgyWW9CB8ORm2msGkqCHZXpqPguiFMvcIpg6CtPTHj98mJHKL8aAmqiu6GuRsUOkr7wfRToXjDkZyQbcvwcGCduq6zFi5JOUbcqleoTlZKwwHNuxwy1fqGfHkfO6MPgQ8xD6w-1nE8OEwbpWZ_hT28SIiZtqTrhW0qVRPai7JKYBQLI0S3ccX-W3ZPikE1dPiYb0UB4NRV2tvNG4">
+                </div>
+                <div class="relative z-10 flex justify-between items-center">
+                    <div class="flex flex-col">
+                        <h3
+                            class="font-headline-lg text-[48px] text-white uppercase leading-none tracking-tighter mb-2">
+                            BARBELL BENCH PRESS</h3>
+                        <div class="flex gap-2">
+                            <span
+                                class="font-label-caps text-label-caps text-primary-fixed-dim border border-primary-fixed-dim/30 px-2 py-0.5 rounded-sm">CHEST</span>
+                            <span
+                                class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-sm">TRICEPS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- List Item 2 -->
+            <div
+                class="relative h-[180px] w-full border-b border-primary-container/10 bg-gradient-to-r from-surface-container-low to-surface-container-lowest px-container-margin py-6 flex flex-col justify-center overflow-hidden cursor-pointer hover:opacity-90 transition-opacity">
+                <div
+                    class="absolute right-0 top-1/2 -translate-y-1/2 h-[120%] opacity-10 pointer-events-none mix-blend-screen">
+                    <img alt="Anatomy diagram" class="h-full w-auto object-contain filter grayscale"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXc_Y6wzAUMHxppZDBVv-UpU7v0T68bwJgMkb5TEf0ESV9H_B7lhVMv-q8mIv7aTdwDQeDUa5KY6fKVvScRUh8tC2lpRC0jtt4thEFemR-deGn10auEADjjqo0mSK18RpSnr-FHz9XGPOJm0o254qy26xcmOLy6QzxHW9n39aQAaQvZWoMVCmmiuGbWFluR9LdfIjIU3pLO2EXGDkXwozBcppjPUfd0d6bav24Bt7JivYRkVmwk9Icmj85YKy5tWFo6M0">
+                </div>
+                <div class="relative z-10 flex justify-between items-center">
+                    <div class="flex flex-col">
+                        <h3
+                            class="font-headline-lg text-[48px] text-white uppercase leading-none tracking-tighter mb-2">
+                            DEADLIFT</h3>
+                        <div class="flex gap-2">
+                            <span
+                                class="font-label-caps text-label-caps text-secondary-container border border-secondary-container/30 px-2 py-0.5 rounded-sm">BACK</span>
+                            <span
+                                class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-sm">LEGS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- List Item 3 -->
+            <div
+                class="relative h-[180px] w-full border-b border-primary-container/10 bg-gradient-to-r from-surface-container-lowest to-surface-container-low px-container-margin py-6 flex flex-col justify-center overflow-hidden cursor-pointer hover:opacity-90 transition-opacity">
+                <div
+                    class="absolute right-0 top-1/2 -translate-y-1/2 h-[120%] opacity-10 pointer-events-none mix-blend-screen">
+                    <img alt="Anatomy diagram" class="h-full w-auto object-contain filter grayscale"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNuvQj2EC6uTWRRbEc1hK8kr9HCBw6Mkcr25TadwxdKhduqGDtOoeWcG2yvRmvvzS9LkKhKPCqHjdpvWl4KvxVRpkUF2PrlK1nD87NjVzKqvCVxzZtBtc9Y075gSfRubjZ5bFqwmg7zIEhUtImbdRNrys0DoowQVAKO6gXwTZf_a1dgaoU9YRQBMqn0Qk9Kj98LfnSsWPr_bOLGZzmCygVQ_0fpPQf4F_nqbWja5IJuFHMKeIPvT1eOy4h_NCpIK0B18c">
+                </div>
+                <div class="relative z-10 flex justify-between items-center">
+                    <div class="flex flex-col">
+                        <h3
+                            class="font-headline-lg text-[48px] text-white uppercase leading-none tracking-tighter mb-2">
+                            SQUAT</h3>
+                        <div class="flex gap-2">
+                            <span
+                                class="font-label-caps text-label-caps text-tertiary-container border border-tertiary-container/30 px-2 py-0.5 rounded-sm">LEGS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- List Item 4 -->
+            <div
+                class="relative h-[180px] w-full border-b border-primary-container/10 bg-gradient-to-r from-surface-container-low to-surface-container-lowest px-container-margin py-6 flex flex-col justify-center overflow-hidden cursor-pointer hover:opacity-90 transition-opacity">
+                <div
+                    class="absolute right-0 top-1/2 -translate-y-1/2 h-[120%] opacity-10 pointer-events-none mix-blend-screen">
+                    <img alt="Anatomy diagram" class="h-full w-auto object-contain filter grayscale"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtVb3YwMei3CKE2VSaYerX8lgCxcNlSD_jhcEY9r3R3iwOVMSmN0qkj9BszxemIn3xamIIRPf9hwiakldSuio9yweF6cFJuofIGUFN2W4-5iLRKV8pB69jfyldKz03fcB_Woo7SxSo53pb6AFnSMDqKB0IW2EZ1aMkYhGkQesK9xv2HA_2mqkvFp-e-fncwD_pyUE9kRszddL4YChIdNsKSdHlySa88bIFKBz_JT_UgzBooKWKVeoFUvD4jX5QNLtQeCs">
+                </div>
+                <div class="relative z-10 flex justify-between items-center">
+                    <div class="flex flex-col">
+                        <h3
+                            class="font-headline-lg text-[48px] text-white uppercase leading-none tracking-tighter mb-2">
+                            PULL-UP</h3>
+                        <div class="flex gap-2">
+                            <span
+                                class="font-label-caps text-label-caps text-secondary-container border border-secondary-container/30 px-2 py-0.5 rounded-sm">BACK</span>
+                            <span
+                                class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-sm">ARMS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- BottomNavBar -->
+    <nav
+        class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-2 bg-surface-container-lowest border-t border-outline-variant z-50 pb-safe">
+        <div
+            class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+            <span class="material-symbols-outlined"
+                style="font-variation-settings: 'FILL' 0;">fitness_center</span><span
+                class="font-label-caps text-label-caps mt-xs">Workout</span>
+        </div>
+        <div
+            class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">check_circle</span><span
+                class="font-label-caps text-label-caps mt-xs">Habits</span>
+        </div>
+        <div
+            class="flex flex-col items-center justify-center text-secondary-container dark:text-secondary-fixed bg-on-secondary-container/10 rounded-xl px-4 py-1 hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">menu_book</span><span
+                class="font-label-caps text-label-caps mt-xs">Library</span>
+        </div>
+        <div
+            class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">insights</span><span
+                class="font-label-caps text-label-caps mt-xs">Progress</span>
+        </div>
+    </nav>
+
+
+</body>
+
+</html>

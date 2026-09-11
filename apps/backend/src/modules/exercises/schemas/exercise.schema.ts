@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 
 /**
  * The real exercise catalog, seeded from `dataset/massaged_excersise.json`
@@ -45,8 +45,13 @@ export class Exercise {
   @Prop({ type: [String], default: undefined })
   synergistMuscles?: string[];
 
-  @Prop({ type: [String], required: true })
-  relatedExercises!: string[];
+  // ObjectId, not string — these values are other exercises' own `_id`s
+  // (Story 02-01's seed keys every document's `_id` by the source's stable
+  // id), so storing them as the real reference type keeps them directly
+  // usable in an `_id`/`$in` query or a future `$lookup`, no string<->
+  // ObjectId conversion needed at read time.
+  @Prop({ type: [Types.ObjectId], required: true })
+  relatedExercises!: Types.ObjectId[];
 
   @Prop({ required: true })
   sortPriority!: number;

@@ -9,6 +9,8 @@ struct AppRootNavigation: View {
     /// Threaded down to the Workout tab's testing-only Apple Health values
     /// display — see `WorkoutViewModel`'s doc comment.
     let healthMetricsRepository: HealthMetricsRepository
+    /// Threaded down to the Library tab (Story 02-02).
+    let exerciseRepository: ExerciseRepository
 
     var body: some View {
         TabView {
@@ -25,7 +27,7 @@ struct AppRootNavigation: View {
         switch tab {
         case .workout: WorkoutView(healthMetricsRepository: healthMetricsRepository)
         case .habits: HabitsView()
-        case .library: LibraryView()
+        case .library: LibraryView(exerciseRepository: exerciseRepository)
         case .progress: ProgressTabView(onClearCache: onClearCache)
         }
     }

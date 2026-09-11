@@ -56,7 +56,7 @@ export function toExerciseDocument(source: SourceExercise): Partial<Exercise> & 
     equipments: source.equipments,
     bodyParts: source.body_parts,
     exerciseType: source.exercise_type,
-    relatedExercises: source.related_exercises,
+    relatedExercises: source.related_exercises.map((id) => new Types.ObjectId(id)),
     sortPriority: source.sortPriority,
     deletedAt: null,
   };
@@ -117,7 +117,6 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   main().catch((error: unknown) => {
-    // eslint-disable-next-line no-console
     console.error('Seed failed:', error);
     process.exitCode = 1;
   });

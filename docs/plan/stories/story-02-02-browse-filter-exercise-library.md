@@ -16,10 +16,10 @@ Per `docs/spec/idea.md`'s "Immersive Exercise Library" and `docs/spec/spec.md#09
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The Library tab shows a search bar and 16 filter chips (All + 15 real `body_parts` categories), All selected by default.
-- [ ] **Criterion 2:** Selecting a chip filters the list to exercises with that `bodyPart`; searching filters by name; both combine correctly.
-- [ ] **Criterion 3:** No filter chip or exercise-row muscle-group tag renders with a per-category color — active/inactive and neutral badges only.
-- [ ] **Criterion 4:** The list is performant/paginated for 5,125 total records (no full-list-at-once load on a mobile connection).
+- [x] **Criterion 1:** The Library tab shows a search bar and 16 filter chips (All + 15 real `body_parts` categories), All selected by default.
+- [x] **Criterion 2:** Selecting a chip filters the list to exercises with that `bodyPart`; searching filters by name; both combine correctly.
+- [x] **Criterion 3:** No filter chip or exercise-row muscle-group tag renders with a per-category color — active/inactive and neutral badges only.
+- [x] **Criterion 4:** The list is performant/paginated for 5,125 total records (no full-list-at-once load on a mobile connection).
 
 ---
 
@@ -33,10 +33,10 @@ Per `docs/spec/idea.md`'s "Immersive Exercise Library" and `docs/spec/spec.md#09
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Exercises repository/service/controller — `GET /exercises` with filter/search/pagination, response DTO omitting `videoUrl`/`targetMuscles` when absent rather than nulling them.
-- [ ] **iOS Task:** Library home screen — search bar, filter chip row, paginated list matching the row style shared with the Habits list (per `docs/spec/idea.md`).
-- [ ] **Testing Task:** Backend e2e tests for filter/search/pagination combinations, including the "All" case and a category with a small result count (e.g. Neck, 62 exercises).
-- [ ] **Migration/Seed Task:** N/A — reuses Story 02-01's seed.
+- [x] **Backend Task:** Exercises repository/service/controller — `GET /exercises` with filter/search/pagination, response DTO omitting `videoUrl`/`targetMuscles` when absent rather than nulling them.
+- [x] **iOS Task:** Library home screen — search bar, filter chip row, paginated list matching the row style shared with the Habits list (per `docs/spec/idea.md`).
+- [x] **Testing Task:** Backend e2e tests for filter/search/pagination combinations, including the "All" case and a category with a small result count (e.g. Neck, 62 exercises).
+- [x] **Migration/Seed Task:** N/A — reuses Story 02-01's seed.
 
 ---
 

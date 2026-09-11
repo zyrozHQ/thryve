@@ -221,6 +221,38 @@ async create(@Body() dto: CreateItemDto): Promise<ItemResponseDto> {
 }
 ```
 
+### Controller — paginated collection
+
+```typescript
+// Return a PaginatedResponse (core/interceptors/paginated-response.ts) instead
+// of a plain array — ResponseInterceptor special-cases it into
+// `{ data: items, meta: { pagination } }` (docs/standards/api.md's
+// "200 OK — paginated collection" shape) rather than the default `{ data }`.
+@Get()
+async findMany(@Query() query: ListItemsQueryDto): Promise<PaginatedResponse<ItemResponseDto>> {
+  const { items, pagination } = await this.service.findMany(query);
+  return new PaginatedResponse(items, pagination);
+}
+
+// Query DTO — needs the global ValidationPipe's `transform: true` (already
+// set in core/bootstrap.ts) for `@Type(() => Number)` to actually coerce
+// query-string values and for the `= 1`/`= 20` defaults to apply.
+export class ListItemsQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit = 20;
+}
+```
+
 ### DTO (class-validator)
 ```typescript
 export class CreateItemDto {

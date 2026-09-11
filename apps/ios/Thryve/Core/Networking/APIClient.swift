@@ -31,7 +31,13 @@ final class APIClient {
     }
 
     func send<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
-        guard let url = URL(string: endpoint.path, relativeTo: baseURL) else {
+        guard var components = URLComponents(url: baseURL.appendingPathComponent(endpoint.path), resolvingAgainstBaseURL: false) else {
+            throw APIClientError.invalidBaseURL
+        }
+        if !endpoint.queryItems.isEmpty {
+            components.queryItems = endpoint.queryItems
+        }
+        guard let url = components.url else {
             throw APIClientError.invalidBaseURL
         }
 

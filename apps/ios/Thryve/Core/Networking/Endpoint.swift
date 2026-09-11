@@ -16,11 +16,13 @@ enum HTTPMethod: String {
 struct Endpoint {
     let path: String
     let method: HTTPMethod
+    let queryItems: [URLQueryItem]
     let body: Data?
 
-    init(path: String, method: HTTPMethod, body: Data? = nil) {
+    init(path: String, method: HTTPMethod, queryItems: [URLQueryItem] = [], body: Data? = nil) {
         self.path = path
         self.method = method
+        self.queryItems = queryItems
         self.body = body
     }
 
@@ -29,5 +31,21 @@ struct Endpoint {
     static func physicalBaseline(_ dto: UpdatePhysicalBaselineRequest) throws -> Endpoint {
         let body = try JSONEncoder().encode(dto)
         return Endpoint(path: "profile/physical-baseline", method: .post, body: body)
+    }
+
+    /// `bodyPart: nil` means "All" — the filter is simply omitted, matching
+    /// the backend's own `GET /exercises` contract (no literal "All" value).
+    static func exercises(bodyPart: String?, search: String?, page: Int, limit: Int) -> Endpoint {
+        var items = [
+            URLQueryItem(name: "page", value: String(page)),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ]
+        if let bodyPart, !bodyPart.isEmpty {
+            items.append(URLQueryItem(name: "bodyPart", value: bodyPart))
+        }
+        if let search, !search.isEmpty {
+            items.append(URLQueryItem(name: "search", value: search))
+        }
+        return Endpoint(path: "exercises", method: .get, queryItems: items)
     }
 }
