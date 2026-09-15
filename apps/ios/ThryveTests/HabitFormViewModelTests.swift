@@ -5,10 +5,12 @@ import XCTest
 /// validation (Criterion 3), Reminders disable (Criterion 5), and save
 /// (Criterion 7), including that a Daily habit never sends `selectedDays`.
 /// Story 03-02 adds edit-mode pre-fill and `updateHabit` (PATCH) coverage.
+/// Story 03-03 adds `delete()` coverage.
 final class HabitFormViewModelTests: XCTestCase {
     private final class FakeHabitRepository: HabitRepository {
         private(set) var createdRequests: [CreateHabitRequest] = []
         private(set) var updatedRequests: [(id: String, request: CreateHabitRequest)] = []
+        private(set) var deletedIds: [String] = []
         var habitToReturn = HabitFormViewModelTests.makeHabit()
         var shouldThrow = false
 
@@ -24,6 +26,11 @@ final class HabitFormViewModelTests: XCTestCase {
             updatedRequests.append((id: id, request: request))
             if shouldThrow { throw APIClientError.invalidResponse }
             return habitToReturn
+        }
+
+        func deleteHabit(id: String) async throws {
+            deletedIds.append(id)
+            if shouldThrow { throw APIClientError.invalidResponse }
         }
     }
 
@@ -224,5 +231,43 @@ final class HabitFormViewModelTests: XCTestCase {
 
         XCTAssertNil(habit)
         XCTAssertNotNil(viewModel.saveErrorMessage)
+    }
+
+    // MARK: - Story 03-03: delete
+
+    @MainActor
+    func testDeleteInCreateModeDoesNothing() async {
+        let repository = FakeHabitRepository()
+        let viewModel = HabitFormViewModel(habitRepository: repository)
+
+        let result = await viewModel.delete()
+
+        XCTAssertFalse(result)
+        XCTAssertTrue(repository.deletedIds.isEmpty)
+    }
+
+    @MainActor
+    func testDeleteInEditModeCallsRepositoryWithTheHabitsId() async {
+        let repository = FakeHabitRepository()
+        let existing = Self.makeHabit(id: "9")
+        let viewModel = HabitFormViewModel(habitRepository: repository, existingHabit: existing)
+
+        let result = await viewModel.delete()
+
+        XCTAssertTrue(result)
+        XCTAssertEqual(repository.deletedIds, ["9"])
+    }
+
+    @MainActor
+    func testDeleteReturnsFalseAndSetsErrorMessageOnFailure() async {
+        let repository = FakeHabitRepository()
+        repository.shouldThrow = true
+        let existing = Self.makeHabit(id: "9")
+        let viewModel = HabitFormViewModel(habitRepository: repository, existingHabit: existing)
+
+        let result = await viewModel.delete()
+
+        XCTAssertFalse(result)
+        XCTAssertNotNil(viewModel.deleteErrorMessage)
     }
 }

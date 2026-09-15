@@ -20,7 +20,7 @@ The Icon-Anchored List — the Habits tab's home view — per `docs/spec/idea.md
 - [x] **Criterion 2:** Each row shows its icon, `STREAK: N DAYS` (the minimum of active per-day streaks for Specific Days habits), name, and schedule line (`DAILY @ HH:MM` or the selected days). *(Pulled forward — streak itself is still the backend's stubbed 0 until Epic 04's real calculation lands; the minimum-of-active-streaks display rule has nothing to compute against yet.)*
 - [x] **Criterion 3:** No colored underline bar renders anywhere on this screen. *(Pulled forward — deliberately not ported from the mockup, per spec step 08.)*
 - [x] **Criterion 4:** With zero habits, an empty-state message renders, pointing at the **+** button. *(Pulled forward.)*
-- [ ] **Criterion 5:** Tapping a row opens Edit Existing pre-filled (Story 03-02); tapping **+** opens it blank (Story 03-01). *(Still open — rows aren't tappable yet; needs Story 03-02's edit mode to exist first.)*
+- [x] **Criterion 5:** Tapping a row opens Edit Existing pre-filled (Story 03-02); tapping **+** opens it blank (Story 03-01). *(Completed as part of Story 03-02 — row tap now pushes the pre-filled form via `NavigationLink(value: habit)`.)*
 
 ---
 
@@ -35,7 +35,7 @@ The Icon-Anchored List — the Habits tab's home view — per `docs/spec/idea.md
 ### **Tasks**
 
 - [x] **Backend Task:** `GET /habits` list endpoint, response DTO including a `streak` field (stubbed at 0 until Epic 04 lands the real calculation). *(Done in Story 03-01.)*
-- [ ] **iOS Task:** Habits list screen — row rendering, empty state *(both done in Story 03-01)*, navigation to create/edit — the create half is done (Story 03-01); wiring row-tap → edit mode is still open, pending Story 03-02.
+- [x] **iOS Task:** Habits list screen — row rendering, empty state, and navigation to both create (Story 03-01) and edit (Story 03-02) are all done. **This story is now fully complete, entirely via pull-forward from 03-01/03-02/03-03 — no dedicated implementation work of its own was needed.**
 - [x] **Testing Task:** Backend e2e test for the list endpoint (empty and populated cases). *(Done in Story 03-01.)* iOS empty-state rendering is visual/manual, not covered by a `HabitsViewModelTests` case.
 - [ ] **Migration/Seed Task:** N/A.
 

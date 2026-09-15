@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitsService } from './habits.service';
@@ -28,5 +28,11 @@ export class HabitsController {
   @Patch(':id')
   async update(@Param('id') id: string, @Body() dto: UpdateHabitDto): Promise<HabitResponseDto> {
     return this.service.update(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Param('id') id: string): Promise<void> {
+    await this.service.remove(id);
   }
 }

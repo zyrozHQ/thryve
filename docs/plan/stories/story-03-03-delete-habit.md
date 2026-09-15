@@ -16,10 +16,10 @@ Per `docs/spec/spec.md#08--habits-tab-gap-closing`: DELETE HABIT is hidden entir
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** DELETE HABIT renders only in edit mode (never in create mode — covered by Story 03-01, re-verified here).
-- [ ] **Criterion 2:** Tapping DELETE HABIT shows a confirmation prompt before anything is deleted.
-- [ ] **Criterion 3:** Confirming deletes the habit and all its tracking history (completion/missed entries); the habit disappears from the Habits list immediately.
-- [ ] **Criterion 4:** Canceling the confirmation leaves the habit untouched.
+- [x] **Criterion 1:** DELETE HABIT renders only in edit mode (never in create mode — covered by Story 03-01, re-verified here).
+- [x] **Criterion 2:** Tapping DELETE HABIT shows a confirmation prompt before anything is deleted.
+- [x] **Criterion 3:** Confirming deletes the habit and all its tracking history (completion/missed entries); the habit disappears from the Habits list immediately. **Note:** "all its tracking history" is trivially satisfied today — no completion/missed-entries collection exists yet (Epic 04), so there's nothing beyond the habit document itself to cascade-delete. Revisit once that collection exists.
+- [x] **Criterion 4:** Canceling the confirmation leaves the habit untouched.
 
 ---
 
@@ -33,10 +33,10 @@ Per `docs/spec/spec.md#08--habits-tab-gap-closing`: DELETE HABIT is hidden entir
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `DELETE /habits/:id` — hard delete of the habit **and** cascade-delete its completion/missed entries (Epic 04's collection). `204 No Content` on success.
-- [ ] **iOS Task:** DELETE HABIT button (edit mode only) + confirmation alert/modal.
-- [ ] **Testing Task:** Backend e2e test confirming both the habit and its associated tracking entries are gone after deletion.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `DELETE /habits/:id` — hard delete of the habit **and** cascade-delete its completion/missed entries (Epic 04's collection). `204 No Content` on success. **Deferred:** the cascade-delete half — that collection doesn't exist yet; revisit once Epic 04 lands it.
+- [x] **iOS Task:** DELETE HABIT button (edit mode only) + confirmation alert/modal.
+- [x] **Testing Task:** Backend e2e test confirming both the habit and its associated tracking entries are gone after deletion. Habit-deletion half fully tested (4 new e2e tests); the tracking-entries half is N/A until Epic 04 exists.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

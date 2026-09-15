@@ -46,4 +46,21 @@ export class HabitsRepository {
     }
     return this.model.findOneAndUpdate({ _id: id }, update, { returnDocument: 'after' }).exec();
   }
+
+  /**
+   * Hard delete — see the schema's doc comment on why habits deliberately
+   * skip this repo's usual soft-delete convention (Story 03-03,
+   * `docs/spec/spec.md#08`'s DELETE HABIT flow: an irreversible,
+   * confirmed action). Returns whether a document was actually removed,
+   * so the service can tell "deleted" from "already gone" (404).
+   *
+   * Does NOT yet cascade-delete completion/missed tracking entries — that
+   * collection doesn't exist until Epic 04. Revisit this method once it
+   * does (Story 03-03's own Backend Task calls this out).
+   */
+  async delete(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    const result = await this.model.deleteOne({ _id: id }).exec();
+    return result.deletedCount > 0;
+  }
 }

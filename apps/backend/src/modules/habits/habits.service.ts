@@ -63,4 +63,9 @@ export class HabitsService {
     if (!updated) throw new NotFoundException(`Habit ${id} not found`);
     return HabitResponseDto.from(updated);
   }
+
+  async remove(id: string): Promise<void> {
+    const deleted = await this.repository.delete(id);
+    if (!deleted) throw new NotFoundException(`Habit ${id} not found`);
+  }
 }

@@ -11,6 +11,10 @@ protocol HabitRepository {
     /// sparse patch), matching backend `UpdateHabitDto`'s doc comment on
     /// why that's required for `selectedDays` validation to hold.
     func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit
+
+    /// Story 03-03 — irreversible; the confirmation step lives in
+    /// `HabitFormView`, not here.
+    func deleteHabit(id: String) async throws
 }
 
 struct APIHabitRepository: HabitRepository {
@@ -31,5 +35,9 @@ struct APIHabitRepository: HabitRepository {
         let endpoint = try Endpoint.updateHabit(id: id, request)
         let response: APIResponse<Habit> = try await apiClient.send(endpoint)
         return response.data
+    }
+
+    func deleteHabit(id: String) async throws {
+        try await apiClient.sendNoContent(.deleteHabit(id: id))
     }
 }

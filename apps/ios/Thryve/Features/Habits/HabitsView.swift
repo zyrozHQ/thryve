@@ -58,7 +58,8 @@ struct HabitsView: View {
             .navigationDestination(for: Habit.self) { habit in
                 HabitFormView(
                     viewModel: HabitFormViewModel(habitRepository: habitRepository, existingHabit: habit),
-                    onSaved: { updated in viewModel.habitUpdated(updated) }
+                    onSaved: { updated in viewModel.habitUpdated(updated) },
+                    onDeleted: { viewModel.habitDeleted(id: habit.id) }
                 )
             }
         }

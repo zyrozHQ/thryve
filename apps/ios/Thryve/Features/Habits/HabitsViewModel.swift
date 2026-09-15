@@ -44,4 +44,10 @@ final class HabitsViewModel {
         guard let index = habits.firstIndex(where: { $0.id == habit.id }) else { return }
         habits[index] = habit
     }
+
+    /// Story 03-03, Criterion 3: the habit disappears from the list
+    /// immediately after a confirmed delete.
+    func habitDeleted(id: String) {
+        habits.removeAll { $0.id == id }
+    }
 }

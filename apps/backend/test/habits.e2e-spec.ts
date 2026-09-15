@@ -326,4 +326,45 @@ describe('Habits (e2e)', () => {
       .expect(404)
       .expect('Content-Type', /application\/problem\+json/);
   });
+
+  // Story 03-03
+  it('DELETE /api/habits/:id removes the habit — 204 No Content, gone from GET /habits after', async () => {
+    const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const id = (created.body as ApiSuccess<HabitData>).data.id;
+
+    await request(app.getHttpServer()).delete(`/api/habits/${id}`).expect(204).expect((res) => {
+      expect(res.body).toEqual({});
+    });
+
+    const list = await request(app.getHttpServer()).get('/api/habits').expect(200);
+    const ids = (list.body as ApiSuccess<HabitData[]>).data.map((habit) => habit.id);
+    expect(ids).not.toContain(id);
+  });
+
+  it('DELETE /api/habits/:id returns 404 RFC 9457 Problem Details for an unknown id', () => {
+    return request(app.getHttpServer())
+      .delete('/api/habits/000000000000000000000000')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('DELETE /api/habits/:id returns 404 (not 500) RFC 9457 Problem Details for a malformed id', () => {
+    return request(app.getHttpServer())
+      .delete('/api/habits/not-a-valid-object-id')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('DELETE /api/habits/:id does not affect other habits', async () => {
+    const first = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const second = await request(app.getHttpServer()).post('/api/habits').send(specificDaysHabit).expect(201);
+    const firstId = (first.body as ApiSuccess<HabitData>).data.id;
+    const secondId = (second.body as ApiSuccess<HabitData>).data.id;
+
+    await request(app.getHttpServer()).delete(`/api/habits/${firstId}`).expect(204);
+
+    const list = await request(app.getHttpServer()).get('/api/habits').expect(200);
+    const ids = (list.body as ApiSuccess<HabitData[]>).data.map((habit) => habit.id);
+    expect(ids).toEqual([secondId]);
+  });
 });

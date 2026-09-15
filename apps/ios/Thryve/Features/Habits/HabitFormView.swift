@@ -1,13 +1,17 @@
 import SwiftUI
 
 /// Edit Existing (`docs/spec/idea.md`) — shared by create mode (Story
-/// 03-01) and edit mode (Story 03-02, `viewModel.isEditMode`). DELETE
-/// HABIT is Story 03-03's scope — still absent here even in edit mode
-/// until that story adds it.
+/// 03-01) and edit mode (Story 03-02/03-03, `viewModel.isEditMode`).
+/// DELETE HABIT (Story 03-03) renders only in edit mode, behind a
+/// confirmation alert — an irreversible, full removal of the habit and
+/// its history (`docs/spec/spec.md#08`).
 struct HabitFormView: View {
     @Bindable var viewModel: HabitFormViewModel
     let onSaved: (Habit) -> Void
+    /// nil in create mode — there's no habit to delete yet.
+    var onDeleted: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @State private var isShowingDeleteConfirmation = false
 
     var body: some View {
         ScrollView {
@@ -25,16 +29,34 @@ struct HabitFormView: View {
                 }
 
                 saveButton
-                // Criterion 6 (03-01): DELETE HABIT never renders in create
-                // mode. Story 03-03's scope covers edit mode's DELETE
-                // HABIT — not added yet, so there's simply no such view
-                // here at all in either mode for now.
+
+                // Criterion 6 (03-01) / Criterion 1 (03-03): DELETE HABIT
+                // renders only in edit mode — never in create mode, where
+                // there's no habit yet to delete.
+                if viewModel.isEditMode {
+                    deleteButton
+                }
             }
             .padding(Spacing.containerMargin)
         }
         .background(Color.thryveSurface)
         .navigationTitle(viewModel.isEditMode ? "Edit Habit" : "New Habit")
         .navigationBarTitleDisplayMode(.inline)
+        // Criteria 2/4: shows a confirmation prompt before deleting;
+        // canceling leaves the habit untouched (the alert just dismisses).
+        .alert("Delete Habit?", isPresented: $isShowingDeleteConfirmation) {
+            Button("Delete", role: .destructive) {
+                Task {
+                    if await viewModel.delete() {
+                        onDeleted?()
+                        dismiss()
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This permanently deletes \"\(viewModel.name)\" and all its history. This can't be undone.")
+        }
     }
 
     // MARK: - Habit Name
@@ -188,6 +210,37 @@ struct HabitFormView: View {
         .background(viewModel.canSave ? Color.thryvePrimaryContainer : Color.thryveSurfaceContainerHigh)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .disabled(!viewModel.canSave || viewModel.isSaving)
+    }
+
+    // MARK: - Criteria 1-3 (03-03): DELETE HABIT — edit mode only, behind confirmation
+
+    private var deleteButton: some View {
+        VStack(spacing: Spacing.sm) {
+            if let error = viewModel.deleteErrorMessage {
+                Text(error)
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(.red)
+            }
+
+            Button {
+                isShowingDeleteConfirmation = true
+            } label: {
+                if viewModel.isDeleting {
+                    ProgressView().tint(.red)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                } else {
+                    Text("DELETE HABIT")
+                        .font(.thryveHeadlineMedium)
+                        .tracking(1)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+            }
+            .foregroundStyle(.red)
+            .overlay {
+                RoundedRectangle(cornerRadius: 8).strokeBorder(.red, lineWidth: 1)
+            }
+            .disabled(viewModel.isDeleting)
+        }
     }
 
     private func sectionLabel(_ text: String) -> some View {

@@ -23,6 +23,8 @@ final class HabitFormViewModel {
 
     private(set) var isSaving = false
     private(set) var saveErrorMessage: String?
+    private(set) var isDeleting = false
+    private(set) var deleteErrorMessage: String?
 
     /// Story 03-02, Criterion 1: nil → blank create-mode form; non-nil →
     /// pre-filled edit-mode form.
@@ -116,6 +118,24 @@ final class HabitFormViewModel {
         } catch {
             saveErrorMessage = (error as? LocalizedError)?.errorDescription ?? "Failed to save this habit."
             return nil
+        }
+    }
+
+    // MARK: - Story 03-03, Criteria 2-3: delete (edit mode only — the
+    // confirmation prompt itself lives in `HabitFormView`, this just
+    // performs the deletion once the user has already confirmed)
+
+    func delete() async -> Bool {
+        guard let existingHabit else { return false }
+        isDeleting = true
+        deleteErrorMessage = nil
+        defer { isDeleting = false }
+        do {
+            try await habitRepository.deleteHabit(id: existingHabit.id)
+            return true
+        } catch {
+            deleteErrorMessage = (error as? LocalizedError)?.errorDescription ?? "Failed to delete this habit."
+            return false
         }
     }
 }

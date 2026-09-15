@@ -20,6 +20,10 @@ final class HabitsViewModelTests: XCTestCase {
         func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit {
             fatalError("not used by these tests")
         }
+
+        func deleteHabit(id: String) async throws {
+            fatalError("not used by these tests")
+        }
     }
 
     private func makeHabit(id: String = "1") -> Habit {
@@ -127,6 +131,29 @@ final class HabitsViewModelTests: XCTestCase {
         viewModel.habitCreated(makeHabit(id: "1"))
 
         viewModel.habitUpdated(makeHabit(id: "unknown"))
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["1"])
+    }
+
+    // MARK: - Story 03-03, Criterion 3: delete removes from the list immediately
+
+    @MainActor
+    func testHabitDeletedRemovesItFromTheList() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+        viewModel.habitCreated(makeHabit(id: "1"))
+        viewModel.habitCreated(makeHabit(id: "2"))
+
+        viewModel.habitDeleted(id: "1")
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["2"])
+    }
+
+    @MainActor
+    func testHabitDeletedForAnUnknownIdDoesNothing() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+        viewModel.habitCreated(makeHabit(id: "1"))
+
+        viewModel.habitDeleted(id: "unknown")
 
         XCTAssertEqual(viewModel.habits.map(\.id), ["1"])
     }

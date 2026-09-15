@@ -64,4 +64,8 @@ struct Endpoint {
         let body = try JSONEncoder().encode(request)
         return Endpoint(path: "habits/\(id)", method: .patch, body: body)
     }
+
+    static func deleteHabit(id: String) -> Endpoint {
+        Endpoint(path: "habits/\(id)", method: .delete)
+    }
 }

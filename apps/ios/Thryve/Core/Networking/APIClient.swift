@@ -31,6 +31,24 @@ final class APIClient {
     }
 
     func send<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
+        let (data, _) = try await perform(endpoint)
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            throw APIClientError.decoding(error)
+        }
+    }
+
+    /// For endpoints with no response body to decode — `DELETE /habits/:id`'s
+    /// `204 No Content` (Story 03-03). Still validates the status code and
+    /// still surfaces an `APIError` for a non-2xx response, same as `send`.
+    func sendNoContent(_ endpoint: Endpoint) async throws {
+        _ = try await perform(endpoint)
+    }
+
+    /// Shared request-building/execution/status-check/logging — `send` and
+    /// `sendNoContent` only differ in what they do with the response body.
+    private func perform(_ endpoint: Endpoint) async throws -> (Data, HTTPURLResponse) {
         guard var components = URLComponents(url: baseURL.appendingPathComponent(endpoint.path), resolvingAgainstBaseURL: false) else {
             throw APIClientError.invalidBaseURL
         }
@@ -67,10 +85,6 @@ final class APIClient {
             throw APIClientError.invalidResponse
         }
 
-        do {
-            return try decoder.decode(T.self, from: data)
-        } catch {
-            throw APIClientError.decoding(error)
-        }
+        return (data, httpResponse)
     }
 }
