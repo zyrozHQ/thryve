@@ -54,9 +54,9 @@ export class HabitsRepository {
    * confirmed action). Returns whether a document was actually removed,
    * so the service can tell "deleted" from "already gone" (404).
    *
-   * Does NOT yet cascade-delete completion/missed tracking entries — that
-   * collection doesn't exist until Epic 04. Revisit this method once it
-   * does (Story 03-03's own Backend Task calls this out).
+   * Cascade-deleting completion entries happens in `HabitsService.remove`
+   * (via `HabitCompletionsRepository`), not here — this method only ever
+   * touches the `habits` collection itself.
    */
   async delete(id: string): Promise<boolean> {
     if (!Types.ObjectId.isValid(id)) return false;

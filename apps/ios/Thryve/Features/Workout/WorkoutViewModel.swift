@@ -67,6 +67,27 @@ final class WorkoutViewModel {
         isLoadingDueHabits = false
     }
 
+    // MARK: - Story 04-02, Criteria 1-2: check off / un-check, optimistic UI
+
+    func toggleHabit(_ habit: Habit) async {
+        guard let index = dueHabits.firstIndex(where: { $0.id == habit.id }) else { return }
+        let wasDone = habit.isDone ?? false
+        let dateString = Self.dueDateFormatter.string(from: selectedDate)
+
+        // Optimistic — flips immediately, reverted below only if the
+        // request actually fails.
+        dueHabits[index] = habit.withIsDone(!wasDone)
+        do {
+            if wasDone {
+                try await habitRepository.unmarkHabitDone(id: habit.id, date: dateString)
+            } else {
+                try await habitRepository.markHabitDone(id: habit.id, date: dateString)
+            }
+        } catch {
+            dueHabits[index] = habit
+        }
+    }
+
     func goToPreviousDay() async {
         selectedDate = Calendar.current.date(byAdding: .day, value: -1, to: selectedDate) ?? selectedDate
         await onAppear()

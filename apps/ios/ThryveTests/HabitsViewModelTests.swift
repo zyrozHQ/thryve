@@ -28,6 +28,14 @@ final class HabitsViewModelTests: XCTestCase {
         func fetchDueHabits(date: String) async throws -> [Habit] {
             fatalError("not used by these tests")
         }
+
+        func markHabitDone(id: String, date: String) async throws {
+            fatalError("not used by these tests")
+        }
+
+        func unmarkHabitDone(id: String, date: String) async throws {
+            fatalError("not used by these tests")
+        }
     }
 
     private func makeHabit(id: String = "1") -> Habit {
@@ -40,7 +48,8 @@ final class HabitsViewModelTests: XCTestCase {
             timeOfDay: "08:00",
             remindersEnabled: false,
             remindBeforeMinutes: 10,
-            streak: 0
+            streak: 0,
+            isDone: nil
         )
     }
 
@@ -121,7 +130,8 @@ final class HabitsViewModelTests: XCTestCase {
             timeOfDay: "09:00",
             remindersEnabled: false,
             remindBeforeMinutes: 10,
-            streak: 0
+            streak: 0,
+            isDone: nil
         )
         viewModel.habitUpdated(updated)
 

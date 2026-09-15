@@ -19,6 +19,10 @@ export class HabitResponseDto {
   // (docs/spec/spec.md#07); Story 03-04's own Technical Notes explicitly
   // allow shipping with this always 0 until then.
   streak!: number;
+  // Only ever set by `HabitsService.findDue` — "done" is meaningless
+  // without a specific date, so every other endpoint (create/list/get/
+  // update) leaves this genuinely absent rather than `false`.
+  isDone?: boolean;
 
   static from(doc: HabitDocument): HabitResponseDto {
     const dto = new HabitResponseDto();

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
+import { HabitCompletionsRepository } from './habit-completions.repository';
 import { HabitsRepository } from './habits.repository';
 import { DayOfWeek, Habit, HabitRepeat } from './schemas/habit.schema';
 
@@ -17,7 +18,10 @@ const JS_DAY_TO_DAY_OF_WEEK: readonly DayOfWeek[] = [
 
 @Injectable()
 export class HabitsService {
-  constructor(private readonly repository: HabitsRepository) {}
+  constructor(
+    private readonly repository: HabitsRepository,
+    private readonly completionsRepository: HabitCompletionsRepository,
+  ) {}
 
   async create(dto: CreateHabitDto): Promise<HabitResponseDto> {
     const data: Partial<Habit> = {
@@ -78,6 +82,9 @@ export class HabitsService {
   async remove(id: string): Promise<void> {
     const deleted = await this.repository.delete(id);
     if (!deleted) throw new NotFoundException(`Habit ${id} not found`);
+    // Cascade-delete — Story 03-03's Backend Task called this out but
+    // couldn't do it yet; this collection now exists (Story 04-02).
+    await this.completionsRepository.deleteAllForHabit(id);
   }
 
   /**
@@ -105,7 +112,14 @@ export class HabitsService {
     }
 
     const dayOfWeek = JS_DAY_TO_DAY_OF_WEEK[date.getDay()];
-    const habits = await this.repository.findDueOn(dayOfWeek);
-    return habits.map(HabitResponseDto.from);
+    const [habits, doneHabitIds] = await Promise.all([
+      this.repository.findDueOn(dayOfWeek),
+      this.completionsRepository.findDoneHabitIds(dateStr),
+    ]);
+    return habits.map((habit) => {
+      const dto = HabitResponseDto.from(habit);
+      dto.isDone = doneHabitIds.has(habit._id.toString());
+      return dto;
+    });
   }
 }

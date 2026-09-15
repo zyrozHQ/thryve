@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { ApiSuccess } from '@shared-types';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { Connection } from 'mongoose';
+import { Connection, Types } from 'mongoose';
 import request from 'supertest';
 
 interface HabitData {
@@ -16,6 +16,7 @@ interface HabitData {
   remindersEnabled: boolean;
   remindBeforeMinutes: number;
   streak: number;
+  isDone?: boolean;
 }
 
 const dailyHabit = {
@@ -32,6 +33,25 @@ const specificDaysHabit = {
   selectedDays: ['mon', 'wed', 'fri'],
   timeOfDay: '06:30',
 };
+
+// Local-time "YYYY-MM-DD" — matches `todayDateString()`'s own logic
+// (both this test file and the server run in the same process/time zone).
+function dateString(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function todayString(): string {
+  return dateString(new Date());
+}
+
+function yesterdayString(): string {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return dateString(yesterday);
+}
 
 describe('Habits (e2e)', () => {
   let app: INestApplication;
@@ -68,6 +88,7 @@ describe('Habits (e2e)', () => {
 
   afterEach(async () => {
     await connection.collection('habits').deleteMany({});
+    await connection.collection('habit_completions').deleteMany({});
   });
 
   it('POST /api/habits creates a Daily habit with no selectedDays in the response', () => {
@@ -422,6 +443,42 @@ describe('Habits (e2e)', () => {
       });
   });
 
+  it('GET /api/habits/due?date= reflects real completion state for that date (Story 04-02)', async () => {
+    const first = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const second = await request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ name: 'Read', icon: 'book', repeat: 'daily', timeOfDay: '21:00' })
+      .expect(201);
+    const firstId = (first.body as ApiSuccess<HabitData>).data.id;
+    const secondId = (second.body as ApiSuccess<HabitData>).data.id;
+    const today = todayString();
+    await request(app.getHttpServer()).post(`/api/habits/${firstId}/completions/${today}`).expect(201);
+
+    return request(app.getHttpServer())
+      .get('/api/habits/due')
+      .query({ date: today })
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        const first = body.data.find((habit) => habit.id === firstId);
+        const second = body.data.find((habit) => habit.id === secondId);
+        expect(first?.isDone).toBe(true);
+        expect(second?.isDone).toBe(false);
+      });
+  });
+
+  it('GET /api/habits (not /due) never surfaces isDone — that concept only applies to a specific date', async () => {
+    await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+
+    return request(app.getHttpServer())
+      .get('/api/habits')
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        expect(body.data[0]).not.toHaveProperty('isDone');
+      });
+  });
+
   it('GET /api/habits/due rejects a missing date (RFC 9457)', () => {
     return request(app.getHttpServer()).get('/api/habits/due').expect(400).expect('Content-Type', /application\/problem\+json/);
   });
@@ -440,5 +497,132 @@ describe('Habits (e2e)', () => {
       .query({ date: '2026-02-30' })
       .expect(400)
       .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  // Story 04-02
+  describe('completions', () => {
+    async function createHabitId(): Promise<string> {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      return (created.body as ApiSuccess<HabitData>).data.id;
+    }
+
+    it('Criterion 3: no completion entry exists for a due-but-never-toggled habit', async () => {
+      const habitId = await createHabitId();
+
+      const count = await connection.collection('habit_completions').countDocuments({});
+      expect(count).toBe(0);
+      void habitId;
+    });
+
+    it('Criterion 1: POST marks a habit done for today', async () => {
+      const habitId = await createHabitId();
+      const today = todayString();
+
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${today}`).expect(201);
+
+      const entry = await connection.collection('habit_completions').findOne({ date: today });
+      expect(entry).not.toBeNull();
+      expect(entry?.status).toBe('done');
+      expect(entry?.habitId.toString()).toBe(habitId);
+    });
+
+    it('Criterion 2: DELETE un-marks it — no entry remains', async () => {
+      const habitId = await createHabitId();
+      const today = todayString();
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${today}`).expect(201);
+
+      await request(app.getHttpServer()).delete(`/api/habits/${habitId}/completions/${today}`).expect(204);
+
+      const entry = await connection.collection('habit_completions').findOne({ date: today });
+      expect(entry).toBeNull();
+    });
+
+    it('re-marking done twice is idempotent-safe — exactly one entry, no duplicate-key error', async () => {
+      const habitId = await createHabitId();
+      const today = todayString();
+
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${today}`).expect(201);
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${today}`).expect(201);
+
+      const count = await connection.collection('habit_completions').countDocuments({ date: today });
+      expect(count).toBe(1);
+    });
+
+    it('un-marking when nothing was ever marked is a safe no-op', async () => {
+      const habitId = await createHabitId();
+      const today = todayString();
+
+      await request(app.getHttpServer()).delete(`/api/habits/${habitId}/completions/${today}`).expect(204);
+    });
+
+    it('Criterion 4: POST rejects a past date (RFC 9457)', async () => {
+      const habitId = await createHabitId();
+
+      return request(app.getHttpServer())
+        .post(`/api/habits/${habitId}/completions/${yesterdayString()}`)
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('Criterion 4: DELETE rejects a past date (RFC 9457)', async () => {
+      const habitId = await createHabitId();
+
+      return request(app.getHttpServer())
+        .delete(`/api/habits/${habitId}/completions/${yesterdayString()}`)
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('POST returns 404 RFC 9457 Problem Details for an unknown habit id', () => {
+      return request(app.getHttpServer())
+        .post(`/api/habits/000000000000000000000000/completions/${todayString()}`)
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('POST returns 404 (not 500) RFC 9457 Problem Details for a malformed habit id', () => {
+      return request(app.getHttpServer())
+        .post(`/api/habits/not-a-valid-object-id/completions/${todayString()}`)
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    // Closes Story 03-03's originally-deferred gap: this collection didn't
+    // exist when that story shipped, so cascade-delete had nothing to
+    // cascade to. It does now.
+    it('deleting a habit also deletes its completion entries', async () => {
+      const habitId = await createHabitId();
+      const today = todayString();
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${today}`).expect(201);
+
+      await request(app.getHttpServer()).delete(`/api/habits/${habitId}`).expect(204);
+
+      const count = await connection.collection('habit_completions').countDocuments({});
+      expect(count).toBe(0);
+    });
+
+    // Closes Story 03-02's originally-deferred Criterion 4: that story
+    // shipped before this collection existed, so there was nothing to
+    // assert against. There is now — seed a past-dated entry directly
+    // (the API itself can only ever write today's date) and confirm
+    // editing the habit's schedule doesn't touch it.
+    it("editing a habit's schedule never alters its past completion entries (Story 03-02, Criterion 4)", async () => {
+      const habitId = await createHabitId();
+      const pastDate = yesterdayString();
+      await connection.collection('habit_completions').insertOne({
+        habitId: Types.ObjectId.createFromHexString(habitId),
+        date: pastDate,
+        status: 'done',
+      });
+
+      await request(app.getHttpServer())
+        .patch(`/api/habits/${habitId}`)
+        .send({ repeat: 'specificDays', selectedDays: ['mon'] })
+        .expect(200);
+
+      const entry = await connection.collection('habit_completions').findOne({ date: pastDate });
+      expect(entry).not.toBeNull();
+      expect(entry?.status).toBe('done');
+    });
   });
 });

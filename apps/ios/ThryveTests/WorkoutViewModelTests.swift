@@ -24,6 +24,10 @@ final class WorkoutViewModelTests: XCTestCase {
         private(set) var requestedDates: [String] = []
         var shouldThrow = false
 
+        private(set) var markedDone: [(id: String, date: String)] = []
+        private(set) var unmarked: [(id: String, date: String)] = []
+        var shouldThrowOnToggle = false
+
         func createHabit(_ request: CreateHabitRequest) async throws -> Habit { fatalError("not used") }
         func fetchHabits() async throws -> [Habit] { fatalError("not used") }
         func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit { fatalError("not used") }
@@ -34,9 +38,19 @@ final class WorkoutViewModelTests: XCTestCase {
             if shouldThrow { throw APIClientError.invalidResponse }
             return dueHabitsToReturn
         }
+
+        func markHabitDone(id: String, date: String) async throws {
+            markedDone.append((id: id, date: date))
+            if shouldThrowOnToggle { throw APIClientError.invalidResponse }
+        }
+
+        func unmarkHabitDone(id: String, date: String) async throws {
+            unmarked.append((id: id, date: date))
+            if shouldThrowOnToggle { throw APIClientError.invalidResponse }
+        }
     }
 
-    private func makeHabit(id: String = "1", streak: Int = 0) -> Habit {
+    private func makeHabit(id: String = "1", streak: Int = 0, isDone: Bool? = false) -> Habit {
         Habit(
             id: id,
             name: "Drink Water",
@@ -46,7 +60,8 @@ final class WorkoutViewModelTests: XCTestCase {
             timeOfDay: "08:00",
             remindersEnabled: false,
             remindBeforeMinutes: 10,
-            streak: streak
+            streak: streak,
+            isDone: isDone
         )
     }
 
@@ -135,6 +150,61 @@ final class WorkoutViewModelTests: XCTestCase {
 
         XCTAssertEqual(healthRepository.requestedDates.count, 1)
         XCTAssertEqual(viewModel.dueHabits.count, 1)
+    }
+
+    // MARK: - Story 04-02: check off / un-check
+
+    @MainActor
+    func testTogglingANotDoneHabitMarksItDoneOptimisticallyAndCallsMarkDone() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertEqual(viewModel.dueHabits[0].isDone, true)
+        XCTAssertEqual(habitRepository.markedDone.map(\.id), ["1"])
+        XCTAssertTrue(habitRepository.unmarked.isEmpty)
+    }
+
+    @MainActor
+    func testTogglingADoneHabitUnmarksItAndCallsUnmark() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: true)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertEqual(viewModel.dueHabits[0].isDone, false)
+        XCTAssertEqual(habitRepository.unmarked.map(\.id), ["1"])
+        XCTAssertTrue(habitRepository.markedDone.isEmpty)
+    }
+
+    @MainActor
+    func testToggleSendsTheSelectedDateAsYearMonthDay() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertTrue(habitRepository.markedDone[0].date.matches(#"^\d{4}-\d{2}-\d{2}$"#))
+    }
+
+    @MainActor
+    func testToggleRevertsTheOptimisticUpdateOnFailure() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
+        habitRepository.shouldThrowOnToggle = true
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertEqual(viewModel.dueHabits[0].isDone, false)
     }
 }
 

@@ -12,6 +12,8 @@ Per `docs/spec/idea.md`: the Current Workout CTA card (photo banner, category ta
 * **Epic / Parent:** [Epic 06 — Workout Execution](../epics/epic-06-workout-execution.md)
 * **Depends On:** [Epic 05 — Weekly Exercise Planning](../epics/epic-05-weekly-exercise-planning.md) (today's card is derived from the Planner's entry for the current weekday)
 
+**Note:** a fully static placeholder of the Current Workout CTA card already exists in `WorkoutView` (built alongside Stories 04-01/04-02 against a user-supplied `docs/ui/dashboard.html` reference, see that pass's workflow log) — fixed "HEAVY PUSH DAY"/24-exercises content, `VIEW WORKOUTS` a no-op. None of this story's Criteria are satisfied by it; it's visual scaffolding only, to be wired to real data by this story.
+
 ---
 
 ### **Acceptance Criteria**

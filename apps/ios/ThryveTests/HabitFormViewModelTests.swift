@@ -34,6 +34,8 @@ final class HabitFormViewModelTests: XCTestCase {
         }
 
         func fetchDueHabits(date: String) async throws -> [Habit] { [] }
+        func markHabitDone(id: String, date: String) async throws {}
+        func unmarkHabitDone(id: String, date: String) async throws {}
     }
 
     private static func makeHabit(id: String = "1") -> Habit {
@@ -46,7 +48,8 @@ final class HabitFormViewModelTests: XCTestCase {
             timeOfDay: "08:00",
             remindersEnabled: false,
             remindBeforeMinutes: 10,
-            streak: 0
+            streak: 0,
+            isDone: nil
         )
     }
 
@@ -187,7 +190,8 @@ final class HabitFormViewModelTests: XCTestCase {
             timeOfDay: "06:30",
             remindersEnabled: true,
             remindBeforeMinutes: 30,
-            streak: 5
+            streak: 5,
+            isDone: nil
         )
         let viewModel = HabitFormViewModel(habitRepository: FakeHabitRepository(), existingHabit: existing)
 

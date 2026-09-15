@@ -12,6 +12,8 @@ Per `docs/spec/idea.md` and `docs/spec/spec.md#06--workout-tab-dashboard--todays
 * **Epic / Parent:** [Epic 08 — Dashboard Health & Progress Widgets](../epics/epic-08-dashboard-health-progress-widgets.md)
 * **Depends On:** [Story 01-03 — Health Sync Onboarding Step](./story-01-03-health-sync-onboarding-step.md)
 
+**Note:** `WorkoutView` already has real live current-day Steps/Calories values (Story 01-03's HealthKit integration) rendered in this story's card layout, ported from a user-supplied `docs/ui/dashboard.html` reference — but the 7-day sparklines are static placeholder bars (no history fetch exists) and the triple-ring bento is entirely static (fixed 75%/450 kcal/45 min — no configured daily goals exist). None of this story's Criteria are satisfied yet; this story's job is the sparkline history fetch, real goal-relative ring percentages, and Criterion 3's graceful-degradation handling.
+
 ---
 
 ### **Acceptance Criteria**

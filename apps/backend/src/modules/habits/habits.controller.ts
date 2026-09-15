@@ -2,11 +2,15 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } fr
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { GetDueHabitsQueryDto } from './dto/get-due-habits-query.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
+import { HabitCompletionsService } from './habit-completions.service';
 import { HabitsService } from './habits.service';
 
 @Controller('habits')
 export class HabitsController {
-  constructor(private readonly service: HabitsService) {}
+  constructor(
+    private readonly service: HabitsService,
+    private readonly completionsService: HabitCompletionsService,
+  ) {}
 
   @Post()
   @HttpCode(201)
@@ -43,5 +47,19 @@ export class HabitsController {
   @HttpCode(204)
   async remove(@Param('id') id: string): Promise<void> {
     await this.service.remove(id);
+  }
+
+  // MARK: Story 04-02 — check off / un-check for today
+
+  @Post(':id/completions/:date')
+  @HttpCode(201)
+  async markDone(@Param('id') id: string, @Param('date') date: string): Promise<void> {
+    await this.completionsService.markDone(id, date);
+  }
+
+  @Delete(':id/completions/:date')
+  @HttpCode(204)
+  async unmarkDone(@Param('id') id: string, @Param('date') date: string): Promise<void> {
+    await this.completionsService.unmark(id, date);
   }
 }

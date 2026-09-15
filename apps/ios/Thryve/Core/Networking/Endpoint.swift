@@ -73,4 +73,14 @@ struct Endpoint {
     static func dueHabits(date: String) -> Endpoint {
         Endpoint(path: "habits/due", method: .get, queryItems: [URLQueryItem(name: "date", value: date)])
     }
+
+    /// `date` must be today's "YYYY-MM-DD" — the backend rejects any other
+    /// date (Story 04-02, Criterion 4).
+    static func markHabitDone(id: String, date: String) -> Endpoint {
+        Endpoint(path: "habits/\(id)/completions/\(date)", method: .post)
+    }
+
+    static func unmarkHabitDone(id: String, date: String) -> Endpoint {
+        Endpoint(path: "habits/\(id)/completions/\(date)", method: .delete)
+    }
 }

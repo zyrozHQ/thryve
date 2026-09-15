@@ -12,6 +12,8 @@ Per `docs/spec/idea.md`: horizontal-scroll day chips (Mon–Sun); today scaled u
 * **Epic / Parent:** [Epic 08 — Dashboard Health & Progress Widgets](../epics/epic-08-dashboard-health-progress-widgets.md)
 * **Depends On:** [Story 06-05 — Complete a Workout & View Completion Summary](./story-06-05-complete-workout-summary.md) (needs logged sessions to reflect)
 
+**Note:** `WorkoutView` already renders the strip's layout with real current-week dates and a correctly-highlighted today (ported from a user-supplied `docs/ui/dashboard.html` reference) — but every day's status dot is the same static neutral placeholder, since no workout-log/rest-day data exists yet. None of this story's Criteria are satisfied by it; Criteria 2-3 (real logged/rest status) are entirely this story's job.
+
 ---
 
 ### **Acceptance Criteria**

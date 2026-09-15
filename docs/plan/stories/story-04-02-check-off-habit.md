@@ -16,10 +16,10 @@ Per `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: a database c
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping a due habit's toggle marks it done — writes a completion entry for that habit + today's date.
-- [ ] **Criterion 2:** Tapping the toggle again un-marks it (removes/invalidates the completion entry) — reversible any number of times, same day.
-- [ ] **Criterion 3:** No entry of any kind exists for a habit that's due but has never been toggled.
-- [ ] **Criterion 4:** Once the day rolls over, that date's habit states become fixed — no further toggling for that date.
+- [x] **Criterion 1:** Tapping a due habit's toggle marks it done — writes a completion entry for that habit + today's date.
+- [x] **Criterion 2:** Tapping the toggle again un-marks it (removes/invalidates the completion entry) — reversible any number of times, same day.
+- [x] **Criterion 3:** No entry of any kind exists for a habit that's due but has never been toggled.
+- [x] **Criterion 4:** Once the day rolls over, that date's habit states become fixed — no further toggling for that date. Enforced by construction (only `today` is ever accepted by these endpoints) rather than a separate sweep — the end-of-day "missed" finalization itself is Story 04-03's job.
 
 ---
 
@@ -33,10 +33,10 @@ Per `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: a database c
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Completion-entry schema (`habitId`, `date`, `status: done`), `POST`/`DELETE` endpoints scoped to today only (reject writes for past dates from this pair of endpoints — past-date immutability is enforced here, not just assumed).
-- [ ] **iOS Task:** Wire the Dashboard toggle to the check/uncheck endpoints, reflecting state instantly (optimistic UI acceptable).
-- [ ] **Testing Task:** Backend e2e tests: mark done, un-mark, re-mark (idempotent-safe), and a rejected write attempt against a past date.
-- [ ] **Migration/Seed Task:** First creation of the habit-completions collection.
+- [x] **Backend Task:** Completion-entry schema (`habitId`, `date`, `status: done`), `POST`/`DELETE` endpoints scoped to today only (reject writes for past dates from this pair of endpoints — past-date immutability is enforced here, not just assumed).
+- [x] **iOS Task:** Wire the Dashboard toggle to the check/uncheck endpoints, reflecting state instantly (optimistic UI acceptable).
+- [x] **Testing Task:** Backend e2e tests: mark done, un-mark, re-mark (idempotent-safe), and a rejected write attempt against a past date.
+- [x] **Migration/Seed Task:** First creation of the habit-completions collection.
 
 ---
 
