@@ -1,0 +1,226 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getConnectionToken } from '@nestjs/mongoose';
+import { ApiSuccess } from '@shared-types';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import { Connection } from 'mongoose';
+import request from 'supertest';
+
+interface HabitData {
+  id: string;
+  name: string;
+  icon: string;
+  repeat: 'daily' | 'specificDays';
+  selectedDays?: string[];
+  timeOfDay: string;
+  remindersEnabled: boolean;
+  remindBeforeMinutes: number;
+  streak: number;
+}
+
+const dailyHabit = {
+  name: 'Drink Water',
+  icon: 'waterDrop',
+  repeat: 'daily',
+  timeOfDay: '08:00',
+};
+
+const specificDaysHabit = {
+  name: 'Morning Run',
+  icon: 'dumbbell',
+  repeat: 'specificDays',
+  selectedDays: ['mon', 'wed', 'fri'],
+  timeOfDay: '06:30',
+};
+
+describe('Habits (e2e)', () => {
+  let app: INestApplication;
+  let mongod: MongoMemoryServer;
+  let connection: Connection;
+
+  beforeAll(async () => {
+    mongod = await MongoMemoryServer.create();
+    // See health.e2e-spec.ts for why env vars must be set — and AppModule
+    // imported — dynamically, before any static top-level import runs.
+    process.env.NODE_ENV = 'test';
+    process.env.MONGODB_URI = mongod.getUri('thryve_test');
+
+    const { AppModule } = await import('../src/app.module');
+    const { configureApp } = await import('../src/core/bootstrap');
+
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    configureApp(app);
+    await app.init();
+
+    connection = app.get<Connection>(getConnectionToken());
+    await connection.asPromise();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await mongod.stop();
+    delete process.env.MONGODB_URI;
+  });
+
+  afterEach(async () => {
+    await connection.collection('habits').deleteMany({});
+  });
+
+  it('POST /api/habits creates a Daily habit with no selectedDays in the response', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send(dailyHabit)
+      .expect(201)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.id).toBeDefined();
+        expect(body.data.name).toBe(dailyHabit.name);
+        expect(body.data.icon).toBe(dailyHabit.icon);
+        expect(body.data.repeat).toBe('daily');
+        expect(body.data.timeOfDay).toBe(dailyHabit.timeOfDay);
+        expect(body.data.remindersEnabled).toBe(false);
+        expect(body.data.remindBeforeMinutes).toBe(10);
+        expect(body.data.streak).toBe(0);
+        expect(body.data).not.toHaveProperty('selectedDays');
+      });
+  });
+
+  it('POST /api/habits creates a Specific Days habit with its selected days', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send(specificDaysHabit)
+      .expect(201)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.repeat).toBe('specificDays');
+        expect(body.data.selectedDays).toEqual(['mon', 'wed', 'fri']);
+      });
+  });
+
+  it('POST /api/habits accepts explicit remindersEnabled/remindBeforeMinutes', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...dailyHabit, remindersEnabled: true, remindBeforeMinutes: 30 })
+      .expect(201)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.remindersEnabled).toBe(true);
+        expect(body.data.remindBeforeMinutes).toBe(30);
+      });
+  });
+
+  it('POST /api/habits ignores a stray selectedDays sent alongside repeat=daily — never persisted or echoed back', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...dailyHabit, selectedDays: ['mon'] })
+      .expect(201)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data).not.toHaveProperty('selectedDays');
+      });
+  });
+
+  it('POST /api/habits rejects Specific Days with zero selected days (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...specificDaysHabit, selectedDays: [] })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects Specific Days with selectedDays entirely missing (RFC 9457)', () => {
+    const { selectedDays, ...withoutDays } = specificDaysHabit;
+    void selectedDays;
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send(withoutDays)
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects an invalid day value in selectedDays (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...specificDaysHabit, selectedDays: ['funday'] })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects an invalid icon (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...dailyHabit, icon: 'not-a-real-icon' })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects an invalid repeat value (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...dailyHabit, repeat: 'weekly' })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects a missing name (RFC 9457)', () => {
+    const { name, ...withoutName } = dailyHabit;
+    void name;
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send(withoutName)
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects a malformed timeOfDay (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...dailyHabit, timeOfDay: '8am' })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('POST /api/habits rejects an out-of-range remindBeforeMinutes (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ ...dailyHabit, remindBeforeMinutes: 7 })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  // Story 03-04's Backend Task, pulled forward — a habit tracker that
+  // doesn't survive an app relaunch isn't useful, so this landed alongside
+  // 03-01 rather than waiting.
+  it('GET /api/habits returns an empty array when no habits exist', () => {
+    return request(app.getHttpServer())
+      .get('/api/habits')
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        expect(body.data).toEqual([]);
+      });
+  });
+
+  it('GET /api/habits returns every created habit, each with a stubbed streak of 0', async () => {
+    await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    await request(app.getHttpServer()).post('/api/habits').send(specificDaysHabit).expect(201);
+
+    return request(app.getHttpServer())
+      .get('/api/habits')
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        expect(body.data).toHaveLength(2);
+        const names = body.data.map((habit) => habit.name);
+        expect(names).toContain(dailyHabit.name);
+        expect(names).toContain(specificDaysHabit.name);
+        for (const habit of body.data) {
+          expect(habit.streak).toBe(0);
+        }
+      });
+  });
+});

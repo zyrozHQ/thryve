@@ -11,6 +11,8 @@ struct AppRootNavigation: View {
     let healthMetricsRepository: HealthMetricsRepository
     /// Threaded down to the Library tab (Story 02-02).
     let exerciseRepository: ExerciseRepository
+    /// Threaded down to the Habits tab (Story 03-01).
+    let habitRepository: HabitRepository
 
     var body: some View {
         TabView {
@@ -26,7 +28,7 @@ struct AppRootNavigation: View {
     private func tabContent(for tab: AppTab) -> some View {
         switch tab {
         case .workout: WorkoutView(healthMetricsRepository: healthMetricsRepository)
-        case .habits: HabitsView()
+        case .habits: HabitsView(habitRepository: habitRepository)
         case .library: LibraryView(exerciseRepository: exerciseRepository)
         case .progress: ProgressTabView(onClearCache: onClearCache)
         }

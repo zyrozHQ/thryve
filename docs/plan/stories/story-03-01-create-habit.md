@@ -16,19 +16,19 @@ The Edit Existing form in create mode, per `docs/spec/idea.md` and `docs/spec/sp
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping the Habits list's **+** button opens a blank Edit Existing form (create mode).
-- [ ] **Criterion 2:** Icon picker offers exactly 6 options (incl. pill), single-select, explicit pick.
-- [ ] **Criterion 3:** Repeat offers Daily or Specific Days; Specific Days shows a day-of-week multi-select requiring ≥1 day before save.
-- [ ] **Criterion 4:** Time of Day is settable regardless of Repeat type.
-- [ ] **Criterion 5:** Reminders' "Remind Me Before" dropdown disables when Enable Notifications is off.
-- [ ] **Criterion 6:** DELETE HABIT does not render anywhere on this screen in create mode.
-- [ ] **Criterion 7:** Saving creates the habit and it immediately appears on the Habits list.
+- [x] **Criterion 1:** Tapping the Habits list's **+** button opens a blank Edit Existing form (create mode).
+- [x] **Criterion 2:** Icon picker offers exactly 6 options (incl. pill), single-select, explicit pick.
+- [x] **Criterion 3:** Repeat offers Daily or Specific Days; Specific Days shows a day-of-week multi-select requiring ≥1 day before save.
+- [x] **Criterion 4:** Time of Day is settable regardless of Repeat type.
+- [x] **Criterion 5:** Reminders' "Remind Me Before" dropdown disables when Enable Notifications is off.
+- [x] **Criterion 6:** DELETE HABIT does not render anywhere on this screen in create mode.
+- [x] **Criterion 7:** Saving creates the habit and it immediately appears on the Habits list. **Note:** verifying this live surfaced that a habit tracker needs to survive an app relaunch — `GET /habits` (originally Story 03-04's task) was pulled forward into this story so the list actually persists, not just appends in-memory for the session.
 
 ---
 
 ### **Technical Notes & Dependencies**
 
-* **API Endpoints:** `POST /habits`
+* **API Endpoints:** `POST /habits`, `GET /habits` (pulled forward from Story 03-04, see Criterion 7's note)
 * **Dependencies:** Story 00-02, Story 00-04.
 * **Security / Compliance:** N/A — no auth.
 
@@ -36,10 +36,10 @@ The Edit Existing form in create mode, per `docs/spec/idea.md` and `docs/spec/sp
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Habits module scaffold — schema (`name`, `icon` enum, `repeat` enum, `selectedDays[]`, `timeOfDay`, `remindersEnabled`, `remindBeforeMinutes`), repository/service/controller, `CreateHabitDto` with class-validator rules (≥1 selected day when `repeat === 'specificDays'`).
-- [ ] **iOS Task:** Edit Existing screen (create mode) — form fields, icon picker, day-chip multi-select, save action.
-- [ ] **Testing Task:** Backend e2e tests for `POST /habits` including the validation failure case (Specific Days with zero days selected).
-- [ ] **Migration/Seed Task:** First creation of the `habits` collection.
+- [x] **Backend Task:** Habits module scaffold — schema (`name`, `icon` enum, `repeat` enum, `selectedDays[]`, `timeOfDay`, `remindersEnabled`, `remindBeforeMinutes`), repository/service/controller, `CreateHabitDto` with class-validator rules (≥1 selected day when `repeat === 'specificDays'`). Also `GET /habits` (pulled forward — see Criterion 7).
+- [x] **iOS Task:** Edit Existing screen (create mode) — form fields, icon picker, day-chip multi-select, save action. Also the full Icon-Anchored List screen (row styling, empty state) redesigned live against a user-supplied `docs/ui/HabbitList.html` reference — pulled forward from Story 03-04.
+- [x] **Testing Task:** Backend e2e tests for `POST /habits` including the validation failure case (Specific Days with zero days selected). Also `GET /habits` (empty + populated cases).
+- [x] **Migration/Seed Task:** First creation of the `habits` collection.
 
 ---
 

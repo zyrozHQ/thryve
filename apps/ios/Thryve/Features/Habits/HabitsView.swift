@@ -1,9 +1,109 @@
 import SwiftUI
 
+/// Habits tab home screen — the Icon-Anchored List. Port of
+/// `docs/ui/HabbitList.html`'s full-bleed 180pt rows (`HabitRowCard`) and
+/// bottom-right floating **+** button — except the mockup's colored
+/// underline bar per row, deliberately dropped per
+/// `docs/spec/spec.md#08--habits-tab-gap-closing` (see `HabitRowCard`'s doc
+/// comment), and its header, which uses `LibraryView`'s plain wordmark-only
+/// treatment instead (no bell/border) for cross-tab consistency. Adds an
+/// empty state the mockup itself doesn't show, per that same spec
+/// section's Flow D.1.
+///
+/// Row tap → Edit Existing (pre-filled) isn't wired up yet — Story 03-02.
 struct HabitsView: View {
-    @State private var viewModel = HabitsViewModel()
+    let habitRepository: HabitRepository
+    @State private var viewModel: HabitsViewModel
+
+    init(habitRepository: HabitRepository) {
+        self.habitRepository = habitRepository
+        _viewModel = State(initialValue: HabitsViewModel(habitRepository: habitRepository))
+    }
 
     var body: some View {
-        PlaceholderScreen(title: viewModel.title)
+        NavigationStack {
+            ZStack(alignment: .bottomTrailing) {
+                VStack(spacing: 0) {
+                    header
+
+                    if viewModel.habits.isEmpty {
+                        emptyState
+                    } else {
+                        ScrollView {
+                            LazyVStack(spacing: 0) {
+                                ForEach(Array(viewModel.habits.enumerated()), id: \.element.id) { index, habit in
+                                    HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
+                                }
+                            }
+                        }
+                    }
+                }
+                .background(Color.thryveSurface)
+
+                floatingAddButton
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .task { await viewModel.onAppear() }
+            .navigationDestination(isPresented: $viewModel.isShowingCreateForm) {
+                HabitFormView(
+                    viewModel: HabitFormViewModel(habitRepository: habitRepository),
+                    onSaved: { habit in viewModel.habitCreated(habit) }
+                )
+            }
+        }
+    }
+
+    // MARK: - Sticky header — matches `LibraryView`'s `topBar` exactly for
+    // cross-tab consistency (no bell icon/border — despite both
+    // `docs/ui/HabbitList.html` and `docs/ui/library.html` showing one,
+    // `LibraryView` is this app's established header pattern and there's
+    // no notifications feature yet to back a bell either way).
+
+    private var header: some View {
+        Text("ThryvE")
+            .font(.thryveDisplayLarge)
+            .tracking(2)
+            .foregroundStyle(Color.thryvePrimaryFixedDim)
+            .frame(maxWidth: .infinity)
+            .frame(height: 64)
+            .background(Color.thryveSurface)
+    }
+
+    // MARK: - Criterion 4 (Story 03-04): empty state pointing at +
+
+    private var emptyState: some View {
+        VStack(spacing: Spacing.sm) {
+            Spacer()
+            Image(systemName: "checkmark.circle")
+                .font(.system(size: 40))
+                .foregroundStyle(Color.thryveOutline)
+            Text("No habits yet")
+                .font(.thryveHeadlineMedium)
+                .foregroundStyle(Color.thryveOnSurface)
+            Text("Tap + to create your first one")
+                .font(.thryveBodyMedium)
+                .foregroundStyle(Color.thryveOnSurfaceVariant)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - Criterion 1: the list's + button opens a blank create-mode form
+
+    private var floatingAddButton: some View {
+        Button {
+            viewModel.startCreatingHabit()
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Color.thryveOnPrimary)
+                .frame(width: 64, height: 64)
+                .background(Color.thryvePrimaryContainer)
+                .clipShape(Circle())
+                .shadow(color: Color.thryvePrimaryContainer.opacity(0.5), radius: 16, y: 8)
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, Spacing.lg)
+        .padding(.bottom, Spacing.xl)
     }
 }

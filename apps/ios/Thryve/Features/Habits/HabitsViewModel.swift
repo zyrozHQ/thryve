@@ -1,8 +1,38 @@
 import Foundation
 
-/// Empty placeholder for now — real state/intents land with Epic 03/04.
+/// The Icon-Anchored List (`docs/spec/idea.md`). Fetching/persisting the
+/// list (`GET /habits`) was pulled forward from Story 03-04 into 03-01
+/// itself — see `HabitRepository.fetchHabits`'s doc comment. The full row
+/// styling (icon-bleed, `STREAK: N DAYS`, empty state) also landed early,
+/// in `HabitsView`/`HabitRowCard`, per a user-supplied `docs/ui/HabbitList.html`
+/// redesign. Only Criterion 5 (row tap → Edit Existing pre-filled) remains
+/// Story 03-02's job.
 @Observable
 @MainActor
 final class HabitsViewModel {
-    let title = "Habits"
+    private let habitRepository: HabitRepository
+
+    private(set) var habits: [Habit] = []
+    var isShowingCreateForm = false
+
+    init(habitRepository: HabitRepository) {
+        self.habitRepository = habitRepository
+    }
+
+    func onAppear() async {
+        habits = (try? await habitRepository.fetchHabits()) ?? []
+    }
+
+    func startCreatingHabit() {
+        isShowingCreateForm = true
+    }
+
+    /// Appends immediately rather than re-fetching — the habit is already
+    /// persisted server-side by the time `HabitFormViewModel.save()`
+    /// returns, so a full re-fetch would just be a slower way to get the
+    /// same result.
+    func habitCreated(_ habit: Habit) {
+        habits.append(habit)
+        isShowingCreateForm = false
+    }
 }

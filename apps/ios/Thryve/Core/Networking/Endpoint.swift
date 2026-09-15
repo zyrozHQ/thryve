@@ -52,4 +52,11 @@ struct Endpoint {
     static func relatedExercises(id: String) -> Endpoint {
         Endpoint(path: "exercises/\(id)/related", method: .get)
     }
+
+    static func createHabit(_ request: CreateHabitRequest) throws -> Endpoint {
+        let body = try JSONEncoder().encode(request)
+        return Endpoint(path: "habits", method: .post, body: body)
+    }
+
+    static let habits = Endpoint(path: "habits", method: .get)
 }

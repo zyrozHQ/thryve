@@ -1,0 +1,115 @@
+import Foundation
+
+/// Mirrors backend `HabitIcon` — the 6-option picker confirmed in
+/// `docs/spec/spec.md#08--habits-tab-gap-closing`.
+enum HabitIcon: String, Codable, CaseIterable, Identifiable {
+    case waterDrop
+    case flame
+    case dumbbell
+    case meditation
+    case book
+    case pill
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .waterDrop: "Water Drop"
+        case .flame: "Flame"
+        case .dumbbell: "Dumbbell"
+        case .meditation: "Meditation"
+        case .book: "Book"
+        case .pill: "Pill"
+        }
+    }
+
+    var systemImageName: String {
+        switch self {
+        case .waterDrop: "drop.fill"
+        case .flame: "flame.fill"
+        case .dumbbell: "dumbbell.fill"
+        case .meditation: "figure.mind.and.body"
+        case .book: "book.fill"
+        case .pill: "pills.fill"
+        }
+    }
+}
+
+/// Mirrors backend `HabitRepeat` — Monthly was dropped from scope
+/// (`docs/spec/spec.md#07`).
+enum HabitRepeat: String, Codable, CaseIterable {
+    case daily
+    case specificDays
+}
+
+/// Mirrors backend `REMIND_BEFORE_MINUTES_OPTIONS` — the "Remind Me Before"
+/// dropdown's fixed option set (`docs/spec/idea.md`).
+let REMIND_BEFORE_MINUTES_OPTIONS = [5, 10, 15, 30, 60]
+
+/// Mirrors backend `DayOfWeek`. `allCases` is already Monday-first order,
+/// matching the M/T/W/T/F/S/S chip row in `docs/spec/idea.md`.
+enum DayOfWeek: String, Codable, CaseIterable, Identifiable {
+    case mon, tue, wed, thu, fri, sat, sun
+
+    var id: String { rawValue }
+
+    /// Single-letter chip label — same style as the Exercise Planner's
+    /// day-of-week chips per `docs/spec/idea.md`.
+    var shortLabel: String {
+        switch self {
+        case .mon: "M"
+        case .tue: "T"
+        case .wed: "W"
+        case .thu: "T"
+        case .fri: "F"
+        case .sat: "S"
+        case .sun: "S"
+        }
+    }
+
+    /// 3-letter form for a habit row's schedule line (`docs/spec/idea.md`'s
+    /// "MON/WED/FRI" example) — distinct from `shortLabel`, which is
+    /// ambiguous on its own (Tue/Thu both start with T).
+    var abbreviation: String {
+        switch self {
+        case .mon: "MON"
+        case .tue: "TUE"
+        case .wed: "WED"
+        case .thu: "THU"
+        case .fri: "FRI"
+        case .sat: "SAT"
+        case .sun: "SUN"
+        }
+    }
+}
+
+/// Mirrors backend `CreateHabitDto` — the write body for `POST /habits`.
+/// `selectedDays` is only encoded when non-nil; the service drops it
+/// server-side anyway for a Daily habit, but omitting it here keeps the
+/// wire payload honest about what a Daily habit actually needs.
+struct CreateHabitRequest: Encodable {
+    let name: String
+    let icon: HabitIcon
+    // Backtick-escaped — `repeat` is a Swift keyword, but escaping it keeps
+    // the property name a literal match for the JSON field, no custom
+    // `CodingKeys` needed.
+    let `repeat`: HabitRepeat
+    let selectedDays: [DayOfWeek]?
+    let timeOfDay: String
+    let remindersEnabled: Bool
+    let remindBeforeMinutes: Int
+}
+
+/// Mirrors backend `HabitResponseDto`. `streak` is always present but
+/// stubbed at 0 server-side until Epic 04 lands real per-day calculation.
+struct Habit: Decodable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let icon: HabitIcon
+    let `repeat`: HabitRepeat
+    let selectedDays: [DayOfWeek]?
+    let timeOfDay: String
+    let remindersEnabled: Bool
+    let remindBeforeMinutes: Int
+    let streak: Int
+}

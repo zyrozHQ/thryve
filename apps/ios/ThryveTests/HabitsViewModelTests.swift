@@ -1,0 +1,94 @@
+import XCTest
+@testable import Thryve
+
+/// Story 03-01's Criterion 7 (saving a new habit immediately appears on the
+/// list) plus `onAppear`'s fetch, pulled forward from Story 03-04.
+final class HabitsViewModelTests: XCTestCase {
+    private final class FakeHabitRepository: HabitRepository {
+        var habitsToReturn: [Habit] = []
+        var shouldThrowOnFetch = false
+
+        func createHabit(_ request: CreateHabitRequest) async throws -> Habit {
+            fatalError("not used by these tests")
+        }
+
+        func fetchHabits() async throws -> [Habit] {
+            if shouldThrowOnFetch { throw APIClientError.invalidResponse }
+            return habitsToReturn
+        }
+    }
+
+    private func makeHabit(id: String = "1") -> Habit {
+        Habit(
+            id: id,
+            name: "Drink Water",
+            icon: .waterDrop,
+            repeat: .daily,
+            selectedDays: nil,
+            timeOfDay: "08:00",
+            remindersEnabled: false,
+            remindBeforeMinutes: 10,
+            streak: 0
+        )
+    }
+
+    @MainActor
+    func testStartsWithNoHabitsAndCreateFormHidden() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+
+        XCTAssertTrue(viewModel.habits.isEmpty)
+        XCTAssertFalse(viewModel.isShowingCreateForm)
+    }
+
+    @MainActor
+    func testStartCreatingHabitShowsTheForm() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+
+        viewModel.startCreatingHabit()
+
+        XCTAssertTrue(viewModel.isShowingCreateForm)
+    }
+
+    @MainActor
+    func testHabitCreatedAppendsToTheListAndDismissesTheForm() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+        viewModel.startCreatingHabit()
+
+        viewModel.habitCreated(makeHabit())
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["1"])
+        XCTAssertFalse(viewModel.isShowingCreateForm)
+    }
+
+    @MainActor
+    func testMultipleCreatedHabitsAllAppear() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+
+        viewModel.habitCreated(makeHabit(id: "1"))
+        viewModel.habitCreated(makeHabit(id: "2"))
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["1", "2"])
+    }
+
+    @MainActor
+    func testOnAppearFetchesAndPopulatesHabits() async {
+        let repository = FakeHabitRepository()
+        repository.habitsToReturn = [makeHabit(id: "1"), makeHabit(id: "2")]
+        let viewModel = HabitsViewModel(habitRepository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["1", "2"])
+    }
+
+    @MainActor
+    func testOnAppearFailsSilentlyToAnEmptyList() async {
+        let repository = FakeHabitRepository()
+        repository.shouldThrowOnFetch = true
+        let viewModel = HabitsViewModel(habitRepository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertTrue(viewModel.habits.isEmpty)
+    }
+}

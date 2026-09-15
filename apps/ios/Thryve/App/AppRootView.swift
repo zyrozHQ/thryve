@@ -27,7 +27,8 @@ struct AppRootView: View {
                 AppRootNavigation(
                     onClearCache: viewModel.resetOnboarding,
                     healthMetricsRepository: appEnvironment.healthMetricsRepository,
-                    exerciseRepository: appEnvironment.exerciseRepository
+                    exerciseRepository: appEnvironment.exerciseRepository,
+                    habitRepository: appEnvironment.habitRepository
                 )
             }
         }
