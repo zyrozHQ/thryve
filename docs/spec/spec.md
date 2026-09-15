@@ -480,7 +480,7 @@ The Library/Exercise Video Demo spec in `idea.md` was written from the Stitch de
 2. **No filtering by `exercise_type`** — every exercise, regardless of type, remains equally browsable, searchable, and addable to the Exercise Planner. The Planner's Sets/Reps/Weight fields apply uniformly even to timed exercises; no special-casing.
 
 **G — Unused field**
-1. `related_exercises` (a list of related exercise IDs per record) exists in the dataset but has **no UI built against it** — left unused for now, available for a future "related exercises" feature if wanted.
+1. `related_exercises` (a list of related exercise IDs per record) exists in the dataset but has **no UI built against it** — left unused for now, available for a future "related exercises" feature if wanted. **Superseded by [Story 02-03](../plan/stories/story-02-03-view-exercise-detail.md):** a user follow-up during that story decided to surface it after all — `GET /exercises/:id/related` resolves the ids to full summaries, rendered as a "Related Exercises" section on Exercise Video Demo.
 
 ### UI states
 
@@ -500,11 +500,11 @@ The Library/Exercise Video Demo spec in `idea.md` was written from the Stitch de
 - [ ] Exercise Video Demo never renders Description, Instructions, or Key Tips sections.
 - [ ] Exercise Video Demo omits its video section when `video_url` is absent, and omits its Target Muscles card when `target_muscles` is absent — independently of each other.
 - [ ] No exercise is excluded from Library browse/search/filter or Planner-addability based on `exercise_type` or on missing video/target-muscles data.
-- [ ] `related_exercises` data is not surfaced anywhere in the UI.
+- [x] ~~`related_exercises` data is not surfaced anywhere in the UI.~~ **Reversed by Story 02-03** — now surfaced as a "Related Exercises" section.
 
 ### Out of scope / open questions
 
-- **`related_exercises`-powered UI** — deliberately left unused; revisit if a "related exercises" feature is wanted later.
+- **`related_exercises`-powered UI** — deliberately left unused; revisit if a "related exercises" feature is wanted later. ~~*(Reversed by Story 02-03 — see section G above.)*~~
 - **Reseed mechanism** — how/when a dataset refresh actually gets imported (manual script run, admin command, etc.) is a backend implementation detail, not decided here.
 - **Equipment field** (`equipments`, with its own `equipment.json` lookup table) — present in the dataset but not discussed this pass; no UI currently planned against it. Worth a future look if equipment-based filtering/display is wanted.
 - **`sortPriority`** — present in the dataset (a numeric field, source unclear) but not discussed; default list ordering behavior wasn't addressed this pass.

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 // Mongoose 9.x renamed `FilterQuery<T>` to `QueryFilter<T>`.
-import { Model, QueryFilter } from 'mongoose';
+import { Model, QueryFilter, Types } from 'mongoose';
 import { Exercise, ExerciseDocument } from './schemas/exercise.schema';
 
 export interface FindExercisesOptions {
@@ -43,5 +43,19 @@ export class ExercisesRepository {
     ]);
 
     return { items, total };
+  }
+
+  /** Returns `null` (never throws) for a malformed id — Mongoose would
+   * otherwise throw a `CastError` trying to query with an invalid ObjectId
+   * string, which the service would need to catch anyway; checking the
+   * format up front keeps "unknown id" and "malformed id" the same 404 path. */
+  async findById(id: string): Promise<ExerciseDocument | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    return this.model.findOne({ _id: id, deletedAt: null }).exec();
+  }
+
+  async findByIds(ids: Types.ObjectId[]): Promise<ExerciseDocument[]> {
+    if (ids.length === 0) return [];
+    return this.model.find({ _id: { $in: ids }, deletedAt: null }).exec();
   }
 }

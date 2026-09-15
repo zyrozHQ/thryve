@@ -9,11 +9,13 @@ import SwiftUI
 /// docs/spec/spec.md#09; likewise every tag renders in the same neutral
 /// style (never the mockup's per-category colored border) per Criterion 3.
 struct LibraryView: View {
+    private let exerciseRepository: ExerciseRepository
     @State private var viewModel: LibraryViewModel
     @State private var searchInput = ""
     @FocusState private var isSearchFocused: Bool
 
     init(exerciseRepository: ExerciseRepository) {
+        self.exerciseRepository = exerciseRepository
         _viewModel = State(initialValue: LibraryViewModel(exerciseRepository: exerciseRepository))
     }
 
@@ -35,6 +37,9 @@ struct LibraryView: View {
             }
             .background(Color.thryveSurface)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Exercise.self) { exercise in
+                ExerciseDetailView(exercise: exercise, exerciseRepository: exerciseRepository)
+            }
         }
         .task { await viewModel.onAppear() }
         .task(id: searchInput) {
@@ -115,10 +120,13 @@ struct LibraryView: View {
     private var exerciseRows: some View {
         LazyVStack(spacing: 0) {
             ForEach(Array(viewModel.exercises.enumerated()), id: \.element.id) { index, exercise in
-                ExerciseRow(exercise: exercise, alternate: index.isMultiple(of: 2))
-                    .task {
-                        await viewModel.loadNextPageIfNeeded(currentItem: exercise)
-                    }
+                NavigationLink(value: exercise) {
+                    ExerciseRowCard(exercise: exercise, alternate: index.isMultiple(of: 2))
+                }
+                .buttonStyle(.plain)
+                .task {
+                    await viewModel.loadNextPageIfNeeded(currentItem: exercise)
+                }
             }
 
             if viewModel.isLoading {
@@ -126,89 +134,6 @@ struct LibraryView: View {
                     .tint(Color.thryvePrimaryContainer)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Spacing.md)
-            }
-        }
-    }
-}
-
-/// A 180pt full-bleed row: a horizontal tonal gradient background, a faint
-/// screen-blended/grayscale image bleeding off the right edge and past the
-/// row's own top/bottom, the exercise name in 48pt Bebas Neue, and neutral
-/// tag badges underneath. Uses the exercise's own photo in place of the
-/// mockup's generic anatomy-diagram artwork (not part of the dataset).
-private struct ExerciseRow: View {
-    let exercise: Exercise
-    let alternate: Bool
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            LinearGradient(
-                colors: alternate
-                    ? [Color.thryveSurfaceContainerLowest, Color.thryveSurfaceContainerLow]
-                    : [Color.thryveSurfaceContainerLow, Color.thryveSurfaceContainerLowest],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-
-            backgroundImage
-
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(exercise.name.uppercased())
-                    .font(.thryveDisplayLarge)
-                    .tracking(-1.5)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.5)
-                tagRow
-            }
-            .padding(.horizontal, Spacing.containerMargin)
-        }
-        .frame(height: 180)
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.thryvePrimaryContainer.opacity(0.1)).frame(height: 1)
-        }
-        .clipped()
-    }
-
-    @ViewBuilder
-    private var backgroundImage: some View {
-        if let imageUrlString = exercise.imageUrl, let url = URL(string: imageUrlString) {
-            HStack {
-                Spacer()
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                        .grayscale(1)
-                        .opacity(0.1)
-                        .blendMode(.screen)
-                } placeholder: {
-                    Color.clear
-                }
-                // Fixed width AND height — `scaledToFit()` alone only
-                // guarantees the image stays within whatever box it's
-                // given; without an explicit width too, a source image
-                // with an unusually wide aspect ratio would size itself
-                // far wider than intended and spill across the row.
-                .frame(width: 140, height: 170)
-                .padding(5)
-            }
-            .frame(height: 180)
-            .allowsHitTesting(false)
-        }
-    }
-
-    private var tagRow: some View {
-        HStack(spacing: Spacing.xs) {
-            ForEach(exercise.bodyParts, id: \.self) { tag in
-                Text(tag.uppercased())
-                    .font(.thryveLabelCaps)
-                    .foregroundStyle(Color.thryveOnSurfaceVariant)
-                    .padding(.horizontal, Spacing.xs)
-                    .padding(.vertical, 2)
-                    .background(Color.thryveSurfaceContainerHigh)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
             }
         }
     }

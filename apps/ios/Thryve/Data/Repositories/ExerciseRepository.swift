@@ -6,6 +6,10 @@ protocol ExerciseRepository {
     /// ever omits pagination metadata — a paginated collection endpoint
     /// always includes it (see `docs/standards/api.md`).
     func fetchExercises(bodyPart: String?, search: String?, page: Int, limit: Int) async throws -> (items: [Exercise], pagination: APIPaginationMeta)
+
+    /// Resolves an exercise's `relatedExercises` ids to full summaries —
+    /// user follow-up on Story 02-03 (see `ExerciseDetailViewModel`).
+    func fetchRelatedExercises(id: String) async throws -> [Exercise]
 }
 
 struct APIExerciseRepository: ExerciseRepository {
@@ -18,5 +22,10 @@ struct APIExerciseRepository: ExerciseRepository {
             throw APIClientError.invalidResponse
         }
         return (response.data, pagination)
+    }
+
+    func fetchRelatedExercises(id: String) async throws -> [Exercise] {
+        let response: APIResponse<[Exercise]> = try await apiClient.send(.relatedExercises(id: id))
+        return response.data
     }
 }

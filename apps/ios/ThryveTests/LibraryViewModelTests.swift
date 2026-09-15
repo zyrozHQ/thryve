@@ -27,6 +27,8 @@ final class LibraryViewModelTests: XCTestCase {
             )
             return (items, pagination)
         }
+
+        func fetchRelatedExercises(id: String) async throws -> [Exercise] { [] }
     }
 
     private func makeExercise(id: String) -> Exercise {

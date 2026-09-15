@@ -169,4 +169,59 @@ describe('Exercises (e2e)', () => {
       expect(exercise).not.toHaveProperty('relatedExercises');
     }
   });
+
+  // Story 02-03
+  it('GET /api/exercises/:id returns the single exercise by its real id', () => {
+    return request(app.getHttpServer())
+      .get('/api/exercises/413c66431b0a3a9ea1b1c8c6')
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<ExerciseData> = res.body;
+        expect(body.data.id).toBe('413c66431b0a3a9ea1b1c8c6');
+        expect(body.data.name).toBe('Lying Neck Flexion');
+        expect(body.data).not.toHaveProperty('relatedExercises');
+      });
+  });
+
+  it('GET /api/exercises/:id returns 404 RFC 9457 Problem Details for a well-formed but unknown id', () => {
+    return request(app.getHttpServer())
+      .get('/api/exercises/000000000000000000000000')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('GET /api/exercises/:id returns 404 (not 500) RFC 9457 Problem Details for a malformed id', () => {
+    return request(app.getHttpServer())
+      .get('/api/exercises/not-a-valid-object-id')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  // Story 02-03 (user follow-up: surface related exercises on the detail
+  // screen after all — supersedes spec.md#09's original "left unused" note)
+  it('GET /api/exercises/:id/related resolves relatedExercises ids to full exercise summaries', () => {
+    return request(app.getHttpServer())
+      .get('/api/exercises/413c66431b0a3a9ea1b1c8c6/related')
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<ExerciseData[]> = res.body;
+        expect(body.data).toHaveLength(10);
+        const ids = body.data.map((exercise) => exercise.id);
+        expect(ids).toContain('2378468deeda1fac8f049703');
+        const weightedSideLyingRaise = body.data.find((exercise) => exercise.id === '2378468deeda1fac8f049703');
+        expect(weightedSideLyingRaise?.name).toBe('Weighted Side Lying Side Neck Raise');
+        // Still never surfaces the raw ObjectId list itself, only resolved
+        // summaries.
+        for (const exercise of body.data) {
+          expect(exercise).not.toHaveProperty('relatedExercises');
+        }
+      });
+  });
+
+  it('GET /api/exercises/:id/related returns 404 RFC 9457 Problem Details for an unknown id', () => {
+    return request(app.getHttpServer())
+      .get('/api/exercises/000000000000000000000000/related')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
 });

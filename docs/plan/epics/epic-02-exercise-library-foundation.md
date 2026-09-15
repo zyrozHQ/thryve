@@ -25,19 +25,20 @@ Covers `docs/spec/idea.md`'s "Immersive Exercise Library" and "Exercise Video De
 
 - [x] [STORY-02-01 — Exercise Dataset Seeded into MongoDB](../stories/story-02-01-exercise-dataset-seeded.md)
 - [x] [STORY-02-02 — Browse & Filter Exercise Library](../stories/story-02-02-browse-filter-exercise-library.md)
-- [ ] [STORY-02-03 — View Exercise Detail](../stories/story-02-03-view-exercise-detail.md)
+- [x] [STORY-02-03 — View Exercise Detail](../stories/story-02-03-view-exercise-detail.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] All 5,125 exercises are queryable via the backend, correctly reflecting missing-field cases (no video, no target muscles).
-- [ ] The Library screen is fully browsable/searchable/filterable on the live app, matching `docs/spec/spec.md#09`'s taxonomy exactly.
-- [ ] Every story above is complete per its own Acceptance Criteria.
+- [x] All 5,125 exercises are queryable via the backend, correctly reflecting missing-field cases (no video, no target muscles).
+- [x] The Library screen is fully browsable/searchable/filterable on the live app, matching `docs/spec/spec.md#09`'s taxonomy exactly.
+- [x] Every story above is complete per its own Acceptance Criteria.
 
 ---
 
 ### Out of Scope
 
 * Any create/edit/delete UI for exercises — the catalog is seed-only, reseeded via script when source data changes, not edited in-app.
-* `related_exercises`-powered UI, `equipments`-based filtering, custom `sortPriority` ordering — all deliberately unused per spec step 09's Out of Scope notes.
+* `equipments`-based filtering, custom `sortPriority` ordering — deliberately unused per spec step 09's Out of Scope notes.
+* ~~`related_exercises`-powered UI~~ — reversed by a user follow-up on Story 02-03: now surfaced as a "Related Exercises" section on Exercise Video Demo (see `docs/spec/spec.md#09` and the story's own file).

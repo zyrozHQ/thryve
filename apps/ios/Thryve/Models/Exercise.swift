@@ -3,7 +3,7 @@ import Foundation
 /// Mirrors backend `ExerciseResponseDto` — `relatedExercises` is
 /// deliberately never sent by the backend (Story 02-02's Criterion 6), so
 /// there's no field for it here either.
-struct Exercise: Decodable, Identifiable, Equatable {
+struct Exercise: Decodable, Identifiable, Hashable {
     let id: String
     let name: String
     let imageUrl: String?

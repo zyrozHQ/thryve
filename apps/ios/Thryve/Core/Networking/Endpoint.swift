@@ -48,4 +48,8 @@ struct Endpoint {
         }
         return Endpoint(path: "exercises", method: .get, queryItems: items)
     }
+
+    static func relatedExercises(id: String) -> Endpoint {
+        Endpoint(path: "exercises/\(id)/related", method: .get)
+    }
 }
