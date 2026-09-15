@@ -6,7 +6,7 @@ import Foundation
 /// Kept as plain data (not baked directly into `AppRootNavigation`'s view
 /// body) so the order/icons/titles can be unit-tested without a UI-testing
 /// framework — see ThryveTests/TabBarSmokeTests.swift.
-enum AppTab: CaseIterable {
+enum AppTab: CaseIterable, Hashable {
     case workout
     case habits
     case library

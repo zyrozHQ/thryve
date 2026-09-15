@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
+import { GetDueHabitsQueryDto } from './dto/get-due-habits-query.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitsService } from './habits.service';
 
@@ -18,6 +19,14 @@ export class HabitsController {
   @Get()
   async findAll(): Promise<HabitResponseDto[]> {
     return this.service.findAll();
+  }
+
+  // Declared before `:id` — Express/Nest matches routes in declaration
+  // order, so `due` would otherwise be swallowed as an `:id` value (same
+  // ordering concern as ExercisesController's `:id/related` vs `:id`).
+  @Get('due')
+  async findDue(@Query() query: GetDueHabitsQueryDto): Promise<HabitResponseDto[]> {
+    return this.service.findDue(query.date);
   }
 
   @Get(':id')

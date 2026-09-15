@@ -6,22 +6,45 @@ import Foundation
 /// builds the real health stat cards), added ad hoc so live HealthKit
 /// values — for today or any prior day — can be eyeballed without a
 /// separate debug screen.
+///
+/// The Daily Habits preview (Story 04-01) IS part of the real product spec
+/// (`docs/spec/spec.md#07`) — it lands on this placeholder screen now since
+/// this is where the Dashboard's content actually lives today; it'll move
+/// with the rest of this screen's content once Epic 06 builds the real one.
 @Observable
 @MainActor
 final class WorkoutViewModel {
     let title = "Workout"
 
     private let healthMetricsRepository: HealthMetricsRepository
+    private let habitRepository: HabitRepository
     private(set) var healthMetrics: HealthMetrics?
     private(set) var isLoadingHealthMetrics = false
     private(set) var selectedDate: Date = Calendar.current.startOfDay(for: Date())
+    private(set) var dueHabits: [Habit] = []
+    private(set) var isLoadingDueHabits = false
 
-    init(healthMetricsRepository: HealthMetricsRepository) {
+    init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository) {
         self.healthMetricsRepository = healthMetricsRepository
+        self.habitRepository = habitRepository
     }
+
+    private static let dueDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        return formatter
+    }()
 
     var isViewingToday: Bool {
         Calendar.current.isDateInToday(selectedDate)
+    }
+
+    func onAppear() async {
+        async let health: Void = loadHealthMetrics()
+        async let due: Void = loadDueHabits()
+        _ = await (health, due)
     }
 
     /// Requesting authorization again here is a harmless no-op if it was
@@ -34,13 +57,23 @@ final class WorkoutViewModel {
         isLoadingHealthMetrics = false
     }
 
+    // MARK: - Criteria 1-2/5 (04-01): today's due habits, computed fresh
+    // on every load — never cached from a prior fetch.
+
+    func loadDueHabits() async {
+        isLoadingDueHabits = true
+        let dateString = Self.dueDateFormatter.string(from: selectedDate)
+        dueHabits = (try? await habitRepository.fetchDueHabits(date: dateString)) ?? []
+        isLoadingDueHabits = false
+    }
+
     func goToPreviousDay() async {
         selectedDate = Calendar.current.date(byAdding: .day, value: -1, to: selectedDate) ?? selectedDate
-        await loadHealthMetrics()
+        await onAppear()
     }
 
     func goToToday() async {
         selectedDate = Calendar.current.startOfDay(for: Date())
-        await loadHealthMetrics()
+        await onAppear()
     }
 }

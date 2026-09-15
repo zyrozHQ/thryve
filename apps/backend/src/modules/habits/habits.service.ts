@@ -1,8 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitsRepository } from './habits.repository';
-import { Habit, HabitRepeat } from './schemas/habit.schema';
+import { DayOfWeek, Habit, HabitRepeat } from './schemas/habit.schema';
+
+// `Date.prototype.getDay()`'s 0-indexed-from-Sunday order.
+const JS_DAY_TO_DAY_OF_WEEK: readonly DayOfWeek[] = [
+  DayOfWeek.Sun,
+  DayOfWeek.Mon,
+  DayOfWeek.Tue,
+  DayOfWeek.Wed,
+  DayOfWeek.Thu,
+  DayOfWeek.Fri,
+  DayOfWeek.Sat,
+];
 
 @Injectable()
 export class HabitsService {
@@ -67,5 +78,34 @@ export class HabitsService {
   async remove(id: string): Promise<void> {
     const deleted = await this.repository.delete(id);
     if (!deleted) throw new NotFoundException(`Habit ${id} not found`);
+  }
+
+  /**
+   * Story 04-01: every habit due on `dateStr` — Daily habits always,
+   * Specific Days habits only when `dateStr`'s weekday is one of their
+   * `selectedDays`. Computed fresh from each habit's config on every call
+   * (spec step 07, Flow B.1) — never pre-materialized or cached.
+   *
+   * Deliberately does NOT use `new Date('YYYY-MM-DD')` — that string form
+   * parses as UTC midnight, so `.getDay()` (which reads the server's local
+   * time zone) can report the *previous* day in any negative-UTC-offset
+   * zone. Splitting the string and constructing via `new Date(y, m, d)`
+   * builds a local-time date for the calendar day the caller actually
+   * meant, independent of server time zone.
+   */
+  async findDue(dateStr: string): Promise<HabitResponseDto[]> {
+    const parts = dateStr.split('-').map(Number);
+    const [year, month, day] = parts;
+    const date = new Date(year, month - 1, day);
+    // `Date`'s constructor silently rolls over an invalid day (e.g. Feb 30
+    // → Mar 2) rather than erroring — round-trip-check it so a malformed
+    // date is a real 400, not a silently-wrong due-list.
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      throw new BadRequestException(`${dateStr} is not a valid calendar date`);
+    }
+
+    const dayOfWeek = JS_DAY_TO_DAY_OF_WEEK[date.getDay()];
+    const habits = await this.repository.findDueOn(dayOfWeek);
+    return habits.map(HabitResponseDto.from);
   }
 }

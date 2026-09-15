@@ -32,6 +32,8 @@ final class HabitFormViewModelTests: XCTestCase {
             deletedIds.append(id)
             if shouldThrow { throw APIClientError.invalidResponse }
         }
+
+        func fetchDueHabits(date: String) async throws -> [Habit] { [] }
     }
 
     private static func makeHabit(id: String = "1") -> Habit {

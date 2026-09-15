@@ -68,4 +68,9 @@ struct Endpoint {
     static func deleteHabit(id: String) -> Endpoint {
         Endpoint(path: "habits/\(id)", method: .delete)
     }
+
+    /// `date` must already be "YYYY-MM-DD" — see `HabitRepository.fetchDueHabits`.
+    static func dueHabits(date: String) -> Endpoint {
+        Endpoint(path: "habits/due", method: .get, queryItems: [URLQueryItem(name: "date", value: date)])
+    }
 }

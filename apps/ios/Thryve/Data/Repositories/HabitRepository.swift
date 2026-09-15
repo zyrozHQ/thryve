@@ -15,6 +15,10 @@ protocol HabitRepository {
     /// Story 03-03 — irreversible; the confirmation step lives in
     /// `HabitFormView`, not here.
     func deleteHabit(id: String) async throws
+
+    /// Story 04-01 — `date` must be "YYYY-MM-DD" (the caller's local
+    /// calendar day, formatted via `WorkoutViewModel`'s formatter).
+    func fetchDueHabits(date: String) async throws -> [Habit]
 }
 
 struct APIHabitRepository: HabitRepository {
@@ -39,5 +43,10 @@ struct APIHabitRepository: HabitRepository {
 
     func deleteHabit(id: String) async throws {
         try await apiClient.sendNoContent(.deleteHabit(id: id))
+    }
+
+    func fetchDueHabits(date: String) async throws -> [Habit] {
+        let response: APIResponse<[Habit]> = try await apiClient.send(.dueHabits(date: date))
+        return response.data
     }
 }

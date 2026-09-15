@@ -367,4 +367,78 @@ describe('Habits (e2e)', () => {
     const ids = (list.body as ApiSuccess<HabitData[]>).data.map((habit) => habit.id);
     expect(ids).toEqual([secondId]);
   });
+
+  // Story 04-01 — 2026-09-14 is a Monday, 2026-09-16 a Wednesday,
+  // 2026-09-20 a Sunday (verified independently, not just asserted here).
+  it('GET /api/habits/due?date= returns Daily habits and Specific Days habits due that weekday', async () => {
+    await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    await request(app.getHttpServer()).post('/api/habits').send(specificDaysHabit).expect(201); // mon/wed/fri
+    await request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ name: 'Team Standup', icon: 'flame', repeat: 'specificDays', selectedDays: ['tue', 'thu'], timeOfDay: '09:00' })
+      .expect(201);
+
+    return request(app.getHttpServer())
+      .get('/api/habits/due')
+      .query({ date: '2026-09-14' }) // Monday
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        const names = body.data.map((habit) => habit.name);
+        expect(names).toContain(dailyHabit.name);
+        expect(names).toContain(specificDaysHabit.name);
+        expect(names).not.toContain('Team Standup');
+      });
+  });
+
+  it('GET /api/habits/due?date= excludes a Specific Days habit on a day it is not scheduled', async () => {
+    await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    await request(app.getHttpServer()).post('/api/habits').send(specificDaysHabit).expect(201); // mon/wed/fri
+
+    return request(app.getHttpServer())
+      .get('/api/habits/due')
+      .query({ date: '2026-09-20' }) // Sunday — not in mon/wed/fri
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        expect(body.data).toHaveLength(1);
+        expect(body.data[0].name).toBe(dailyHabit.name);
+      });
+  });
+
+  it('GET /api/habits/due?date= returns an empty array when nothing is due that day', async () => {
+    await request(app.getHttpServer())
+      .post('/api/habits')
+      .send({ name: 'Team Standup', icon: 'flame', repeat: 'specificDays', selectedDays: ['tue', 'thu'], timeOfDay: '09:00' })
+      .expect(201);
+
+    return request(app.getHttpServer())
+      .get('/api/habits/due')
+      .query({ date: '2026-09-14' }) // Monday — not tue/thu
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData[]> = res.body;
+        expect(body.data).toEqual([]);
+      });
+  });
+
+  it('GET /api/habits/due rejects a missing date (RFC 9457)', () => {
+    return request(app.getHttpServer()).get('/api/habits/due').expect(400).expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('GET /api/habits/due rejects a malformed date format (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .get('/api/habits/due')
+      .query({ date: '09/14/2026' })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('GET /api/habits/due rejects a well-formed but nonexistent calendar date (RFC 9457)', () => {
+    return request(app.getHttpServer())
+      .get('/api/habits/due')
+      .query({ date: '2026-02-30' })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
 });

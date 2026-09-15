@@ -16,11 +16,11 @@ The Dashboard's Daily Habits preview, per `docs/spec/spec.md#07--habit-schedulin
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The Dashboard shows every habit due today — Daily habits always, Specific Days habits only on their selected weekday(s).
-- [ ] **Criterion 2:** The list can render 0, 2, or N rows with no fixed cap.
-- [ ] **Criterion 3:** Each row shows streak, name/subtitle, and a circular toggle (empty ring = not done, filled check = done).
-- [ ] **Criterion 4:** With zero due habits, a tappable empty-state link to the Habits tab renders instead.
-- [ ] **Criterion 5:** The due-list is computed fresh on each Dashboard load for today (and would be correct for any future date, though only today is shown here) — never a stale/cached snapshot from creation time.
+- [x] **Criterion 1:** The Dashboard shows every habit due today — Daily habits always, Specific Days habits only on their selected weekday(s).
+- [x] **Criterion 2:** The list can render 0, 2, or N rows with no fixed cap.
+- [x] **Criterion 3:** Each row shows streak, name/subtitle, and a circular toggle (empty ring = not done, filled check = done). **Note:** the toggle is a static empty ring for now — it's non-interactive until Story 04-02 adds actual check-off.
+- [x] **Criterion 4:** With zero due habits, a tappable empty-state link to the Habits tab renders instead.
+- [x] **Criterion 5:** The due-list is computed fresh on each Dashboard load for today (and would be correct for any future date, though only today is shown here) — never a stale/cached snapshot from creation time.
 
 ---
 
@@ -34,10 +34,10 @@ The Dashboard's Daily Habits preview, per `docs/spec/spec.md#07--habit-schedulin
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Habit-tracking service method computing "due today" by evaluating each habit's `repeat`/`selectedDays` against the requested date; `GET /habits/due?date=` endpoint.
-- [ ] **iOS Task:** Dashboard's Daily Habits preview section — dynamic row list, empty-state link to Habits tab.
-- [ ] **Testing Task:** Backend e2e tests covering Daily (always due), Specific Days (due only on selected weekdays), and the zero-habits case.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** Habit-tracking service method computing "due today" by evaluating each habit's `repeat`/`selectedDays` against the requested date; `GET /habits/due?date=` endpoint.
+- [x] **iOS Task:** Dashboard's Daily Habits preview section — dynamic row list, empty-state link to Habits tab. Lives on the placeholder `WorkoutView` for now (the real Dashboard doesn't exist until Epic 06/08) — see that view model's doc comment.
+- [x] **Testing Task:** Backend e2e tests covering Daily (always due), Specific Days (due only on selected weekdays), and the zero-habits case.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

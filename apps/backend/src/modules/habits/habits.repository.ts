@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Habit, HabitDocument } from './schemas/habit.schema';
+import { DayOfWeek, Habit, HabitDocument, HabitRepeat } from './schemas/habit.schema';
 
 @Injectable()
 export class HabitsRepository {
@@ -62,5 +62,15 @@ export class HabitsRepository {
     if (!Types.ObjectId.isValid(id)) return false;
     const result = await this.model.deleteOne({ _id: id }).exec();
     return result.deletedCount > 0;
+  }
+
+  /** Every Daily habit, plus every Specific Days habit whose
+   * `selectedDays` includes `dayOfWeek` — Story 04-01's due-today query. */
+  async findDueOn(dayOfWeek: DayOfWeek): Promise<HabitDocument[]> {
+    return this.model
+      .find({
+        $or: [{ repeat: HabitRepeat.Daily }, { repeat: HabitRepeat.SpecificDays, selectedDays: dayOfWeek }],
+      })
+      .exec();
   }
 }

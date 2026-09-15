@@ -24,6 +24,10 @@ final class HabitsViewModelTests: XCTestCase {
         func deleteHabit(id: String) async throws {
             fatalError("not used by these tests")
         }
+
+        func fetchDueHabits(date: String) async throws -> [Habit] {
+            fatalError("not used by these tests")
+        }
     }
 
     private func makeHabit(id: String = "1") -> Habit {
