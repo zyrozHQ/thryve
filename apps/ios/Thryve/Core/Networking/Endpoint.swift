@@ -59,4 +59,9 @@ struct Endpoint {
     }
 
     static let habits = Endpoint(path: "habits", method: .get)
+
+    static func updateHabit(id: String, _ request: CreateHabitRequest) throws -> Endpoint {
+        let body = try JSONEncoder().encode(request)
+        return Endpoint(path: "habits/\(id)", method: .patch, body: body)
+    }
 }

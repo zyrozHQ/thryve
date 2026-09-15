@@ -1,3 +1,4 @@
+import { PartialType } from '@nestjs/mapped-types';
 import {
   ArrayMinSize,
   IsArray,
@@ -46,3 +47,14 @@ export class CreateHabitDto {
   @IsIn(REMIND_BEFORE_MINUTES_OPTIONS)
   remindBeforeMinutes? = 10;
 }
+
+/**
+ * `PartialType` makes every field optional for `PATCH /habits/:id` — but
+ * note `selectedDays`'s `@ValidateIf` still only fires when `repeat` is
+ * present AND `specificDays` in the *same request body*. Our own iOS
+ * client always resends the full current form state on save (never a
+ * sparse patch), so this holds in practice; a genuinely partial PATCH that
+ * changes `selectedDays` alone without resending `repeat` would bypass the
+ * ≥1-day validation. Acceptable for this single-user app with one client.
+ */
+export class UpdateHabitDto extends PartialType(CreateHabitDto) {}

@@ -1,30 +1,54 @@
 import Foundation
 
-/// The Edit Existing form (`docs/spec/idea.md`) — **create mode only** for
-/// now (Story 03-01). Story 03-02 will extend this same view/view model to
-/// also pre-fill from and `PATCH` an existing habit; nothing here is named
-/// "Create"-specific so that extension doesn't require a rename.
+/// The Edit Existing form (`docs/spec/idea.md`) — shared by create mode
+/// (Story 03-01) and edit mode (Story 03-02, `existingHabit` non-nil,
+/// pre-filled, saves via `PATCH` instead of `POST`).
 @Observable
 @MainActor
 final class HabitFormViewModel {
     private let habitRepository: HabitRepository
+    private let existingHabit: Habit?
 
-    var name = ""
+    var name: String
     // Criterion 2: single-select, explicit pick — pre-selecting the first
-    // option (rather than requiring an initial empty state) matches how
-    // `repeat`/`icon` are both backend-required enums with no "unset" value.
-    var icon: HabitIcon = .waterDrop
-    var repeatOption: HabitRepeat = .daily
-    var selectedDays: Set<DayOfWeek> = []
-    var timeOfDay = HabitFormViewModel.defaultTimeOfDay
-    var remindersEnabled = false
-    var remindBeforeMinutes = 10
+    // option in create mode (rather than requiring an initial empty state)
+    // matches how `repeat`/`icon` are both backend-required enums with no
+    // "unset" value.
+    var icon: HabitIcon
+    var repeatOption: HabitRepeat
+    var selectedDays: Set<DayOfWeek>
+    var timeOfDay: Date
+    var remindersEnabled: Bool
+    var remindBeforeMinutes: Int
 
     private(set) var isSaving = false
     private(set) var saveErrorMessage: String?
 
-    init(habitRepository: HabitRepository) {
+    /// Story 03-02, Criterion 1: nil → blank create-mode form; non-nil →
+    /// pre-filled edit-mode form.
+    var isEditMode: Bool { existingHabit != nil }
+
+    init(habitRepository: HabitRepository, existingHabit: Habit? = nil) {
         self.habitRepository = habitRepository
+        self.existingHabit = existingHabit
+
+        if let habit = existingHabit {
+            name = habit.name
+            icon = habit.icon
+            repeatOption = habit.repeat
+            selectedDays = Set(habit.selectedDays ?? [])
+            timeOfDay = Self.timeOfDayFormatter.date(from: habit.timeOfDay) ?? Self.defaultTimeOfDay
+            remindersEnabled = habit.remindersEnabled
+            remindBeforeMinutes = habit.remindBeforeMinutes
+        } else {
+            name = ""
+            icon = .waterDrop
+            repeatOption = .daily
+            selectedDays = []
+            timeOfDay = HabitFormViewModel.defaultTimeOfDay
+            remindersEnabled = false
+            remindBeforeMinutes = 10
+        }
     }
 
     private static var defaultTimeOfDay: Date {
@@ -39,7 +63,7 @@ final class HabitFormViewModel {
         return formatter
     }()
 
-    // MARK: - Criterion 3: Specific Days needs ≥1 day before save
+    // MARK: - Criterion 3 (03-01) / Criterion 2 (03-02): Specific Days needs ≥1 day before save
 
     var canSave: Bool {
         let hasName = !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -47,7 +71,7 @@ final class HabitFormViewModel {
         return hasName && hasValidSchedule
     }
 
-    // MARK: - Criterion 5: Remind Me Before disables when notifications are off
+    // MARK: - Criterion 5 (03-01): Remind Me Before disables when notifications are off
 
     var isRemindBeforeEnabled: Bool { remindersEnabled }
 
@@ -59,7 +83,7 @@ final class HabitFormViewModel {
         }
     }
 
-    // MARK: - Criterion 7: create + save
+    // MARK: - Criterion 7 (03-01) / Criteria 2-3 (03-02): create or update + save
 
     func save() async -> Habit? {
         guard canSave else { return nil }
@@ -84,7 +108,11 @@ final class HabitFormViewModel {
         )
 
         do {
-            return try await habitRepository.createHabit(request)
+            if let existingHabit {
+                return try await habitRepository.updateHabit(id: existingHabit.id, request)
+            } else {
+                return try await habitRepository.createHabit(request)
+            }
         } catch {
             saveErrorMessage = (error as? LocalizedError)?.errorDescription ?? "Failed to save this habit."
             return nil

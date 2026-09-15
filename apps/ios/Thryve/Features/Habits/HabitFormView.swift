@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Edit Existing (`docs/spec/idea.md`) — **create mode**. Story 03-02 will
-/// extend this same view for edit mode (pre-filled, `existingHabit` param,
-/// DELETE HABIT shown) — nothing here assumes create-only beyond the
-/// literal absence of a delete button (Criterion 6).
+/// Edit Existing (`docs/spec/idea.md`) — shared by create mode (Story
+/// 03-01) and edit mode (Story 03-02, `viewModel.isEditMode`). DELETE
+/// HABIT is Story 03-03's scope — still absent here even in edit mode
+/// until that story adds it.
 struct HabitFormView: View {
     @Bindable var viewModel: HabitFormViewModel
     let onSaved: (Habit) -> Void
@@ -25,13 +25,15 @@ struct HabitFormView: View {
                 }
 
                 saveButton
-                // Criterion 6: DELETE HABIT never renders in create mode —
-                // there's simply no such view here at all, not a hidden one.
+                // Criterion 6 (03-01): DELETE HABIT never renders in create
+                // mode. Story 03-03's scope covers edit mode's DELETE
+                // HABIT — not added yet, so there's simply no such view
+                // here at all in either mode for now.
             }
             .padding(Spacing.containerMargin)
         }
         .background(Color.thryveSurface)
-        .navigationTitle("New Habit")
+        .navigationTitle(viewModel.isEditMode ? "Edit Habit" : "New Habit")
         .navigationBarTitleDisplayMode(.inline)
     }
 

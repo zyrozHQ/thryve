@@ -4,9 +4,11 @@ import XCTest
 /// Story 03-01's Testing Task: the create-mode Edit Existing form —
 /// validation (Criterion 3), Reminders disable (Criterion 5), and save
 /// (Criterion 7), including that a Daily habit never sends `selectedDays`.
+/// Story 03-02 adds edit-mode pre-fill and `updateHabit` (PATCH) coverage.
 final class HabitFormViewModelTests: XCTestCase {
     private final class FakeHabitRepository: HabitRepository {
         private(set) var createdRequests: [CreateHabitRequest] = []
+        private(set) var updatedRequests: [(id: String, request: CreateHabitRequest)] = []
         var habitToReturn = HabitFormViewModelTests.makeHabit()
         var shouldThrow = false
 
@@ -17,6 +19,12 @@ final class HabitFormViewModelTests: XCTestCase {
         }
 
         func fetchHabits() async throws -> [Habit] { [] }
+
+        func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit {
+            updatedRequests.append((id: id, request: request))
+            if shouldThrow { throw APIClientError.invalidResponse }
+            return habitToReturn
+        }
     }
 
     private static func makeHabit(id: String = "1") -> Habit {
@@ -155,5 +163,66 @@ final class HabitFormViewModelTests: XCTestCase {
 
         XCTAssertNil(habit)
         XCTAssertTrue(repository.createdRequests.isEmpty)
+    }
+
+    // MARK: - Story 03-02: edit mode
+
+    @MainActor
+    func testEditModePreFillsAllFieldsFromTheExistingHabit() {
+        let existing = Habit(
+            id: "9",
+            name: "Morning Run",
+            icon: .dumbbell,
+            repeat: .specificDays,
+            selectedDays: [.mon, .wed, .fri],
+            timeOfDay: "06:30",
+            remindersEnabled: true,
+            remindBeforeMinutes: 30,
+            streak: 5
+        )
+        let viewModel = HabitFormViewModel(habitRepository: FakeHabitRepository(), existingHabit: existing)
+
+        XCTAssertTrue(viewModel.isEditMode)
+        XCTAssertEqual(viewModel.name, "Morning Run")
+        XCTAssertEqual(viewModel.icon, .dumbbell)
+        XCTAssertEqual(viewModel.repeatOption, .specificDays)
+        XCTAssertEqual(viewModel.selectedDays, [.mon, .wed, .fri])
+        XCTAssertTrue(viewModel.remindersEnabled)
+        XCTAssertEqual(viewModel.remindBeforeMinutes, 30)
+    }
+
+    @MainActor
+    func testCreateModeIsNotEditMode() {
+        let viewModel = HabitFormViewModel(habitRepository: FakeHabitRepository())
+
+        XCTAssertFalse(viewModel.isEditMode)
+    }
+
+    @MainActor
+    func testSaveInEditModeCallsUpdateNotCreate() async {
+        let repository = FakeHabitRepository()
+        let existing = Self.makeHabit(id: "9")
+        let viewModel = HabitFormViewModel(habitRepository: repository, existingHabit: existing)
+        viewModel.name = "Drink More Water"
+
+        _ = await viewModel.save()
+
+        XCTAssertTrue(repository.createdRequests.isEmpty)
+        XCTAssertEqual(repository.updatedRequests.count, 1)
+        XCTAssertEqual(repository.updatedRequests[0].id, "9")
+        XCTAssertEqual(repository.updatedRequests[0].request.name, "Drink More Water")
+    }
+
+    @MainActor
+    func testSaveInEditModeReturnsNilAndSetsErrorOnFailure() async {
+        let repository = FakeHabitRepository()
+        repository.shouldThrow = true
+        let existing = Self.makeHabit(id: "9")
+        let viewModel = HabitFormViewModel(habitRepository: repository, existingHabit: existing)
+
+        let habit = await viewModel.save()
+
+        XCTAssertNil(habit)
+        XCTAssertNotNil(viewModel.saveErrorMessage)
     }
 }

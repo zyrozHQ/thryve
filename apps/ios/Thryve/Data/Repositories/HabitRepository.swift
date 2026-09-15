@@ -6,6 +6,11 @@ protocol HabitRepository {
     /// Pulled forward from Story 03-04's scope — a habit list that doesn't
     /// survive an app relaunch isn't useful, so this landed alongside 03-01.
     func fetchHabits() async throws -> [Habit]
+
+    /// Story 03-02 — always sends the full current form state (never a
+    /// sparse patch), matching backend `UpdateHabitDto`'s doc comment on
+    /// why that's required for `selectedDays` validation to hold.
+    func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit
 }
 
 struct APIHabitRepository: HabitRepository {
@@ -19,6 +24,12 @@ struct APIHabitRepository: HabitRepository {
 
     func fetchHabits() async throws -> [Habit] {
         let response: APIResponse<[Habit]> = try await apiClient.send(.habits)
+        return response.data
+    }
+
+    func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit {
+        let endpoint = try Endpoint.updateHabit(id: id, request)
+        let response: APIResponse<Habit> = try await apiClient.send(endpoint)
         return response.data
     }
 }

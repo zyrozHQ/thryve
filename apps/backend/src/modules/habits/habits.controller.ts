@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { CreateHabitDto } from './dto/create-habit.dto';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitsService } from './habits.service';
 
@@ -18,5 +18,15 @@ export class HabitsController {
   @Get()
   async findAll(): Promise<HabitResponseDto[]> {
     return this.service.findAll();
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string): Promise<HabitResponseDto> {
+    return this.service.findById(id);
+  }
+
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() dto: UpdateHabitDto): Promise<HabitResponseDto> {
+    return this.service.update(id, dto);
   }
 }

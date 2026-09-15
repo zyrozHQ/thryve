@@ -35,4 +35,13 @@ final class HabitsViewModel {
         habits.append(habit)
         isShowingCreateForm = false
     }
+
+    /// Story 03-02, Criterion 3: replaces in place (by id) — no need to
+    /// dismiss anything here since edit mode is reached via
+    /// `navigationDestination(for: Habit.self)`, which pops on its own via
+    /// `HabitFormView`'s `dismiss()` call after a successful save.
+    func habitUpdated(_ habit: Habit) {
+        guard let index = habits.firstIndex(where: { $0.id == habit.id }) else { return }
+        habits[index] = habit
+    }
 }

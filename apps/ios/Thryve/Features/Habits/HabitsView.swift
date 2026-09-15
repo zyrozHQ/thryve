@@ -10,7 +10,7 @@ import SwiftUI
 /// empty state the mockup itself doesn't show, per that same spec
 /// section's Flow D.1.
 ///
-/// Row tap → Edit Existing (pre-filled) isn't wired up yet — Story 03-02.
+/// Row tap → Edit Existing (pre-filled) — Story 03-02.
 struct HabitsView: View {
     let habitRepository: HabitRepository
     @State private var viewModel: HabitsViewModel
@@ -32,7 +32,12 @@ struct HabitsView: View {
                         ScrollView {
                             LazyVStack(spacing: 0) {
                                 ForEach(Array(viewModel.habits.enumerated()), id: \.element.id) { index, habit in
-                                    HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
+                                    // Criterion 1: tapping a row opens Edit
+                                    // Existing pre-filled.
+                                    NavigationLink(value: habit) {
+                                        HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }
@@ -48,6 +53,12 @@ struct HabitsView: View {
                 HabitFormView(
                     viewModel: HabitFormViewModel(habitRepository: habitRepository),
                     onSaved: { habit in viewModel.habitCreated(habit) }
+                )
+            }
+            .navigationDestination(for: Habit.self) { habit in
+                HabitFormView(
+                    viewModel: HabitFormViewModel(habitRepository: habitRepository, existingHabit: habit),
+                    onSaved: { updated in viewModel.habitUpdated(updated) }
                 )
             }
         }

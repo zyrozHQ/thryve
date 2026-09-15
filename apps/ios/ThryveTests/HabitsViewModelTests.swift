@@ -16,6 +16,10 @@ final class HabitsViewModelTests: XCTestCase {
             if shouldThrowOnFetch { throw APIClientError.invalidResponse }
             return habitsToReturn
         }
+
+        func updateHabit(id: String, _ request: CreateHabitRequest) async throws -> Habit {
+            fatalError("not used by these tests")
+        }
     }
 
     private func makeHabit(id: String = "1") -> Habit {
@@ -90,5 +94,40 @@ final class HabitsViewModelTests: XCTestCase {
         await viewModel.onAppear()
 
         XCTAssertTrue(viewModel.habits.isEmpty)
+    }
+
+    // MARK: - Story 03-02, Criterion 3: edit reflects immediately
+
+    @MainActor
+    func testHabitUpdatedReplacesTheMatchingHabitInPlace() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+        viewModel.habitCreated(makeHabit(id: "1"))
+        viewModel.habitCreated(makeHabit(id: "2"))
+
+        let updated = Habit(
+            id: "1",
+            name: "Renamed",
+            icon: .flame,
+            repeat: .daily,
+            selectedDays: nil,
+            timeOfDay: "09:00",
+            remindersEnabled: false,
+            remindBeforeMinutes: 10,
+            streak: 0
+        )
+        viewModel.habitUpdated(updated)
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["1", "2"])
+        XCTAssertEqual(viewModel.habits[0].name, "Renamed")
+    }
+
+    @MainActor
+    func testHabitUpdatedForAnUnknownIdDoesNothing() {
+        let viewModel = HabitsViewModel(habitRepository: FakeHabitRepository())
+        viewModel.habitCreated(makeHabit(id: "1"))
+
+        viewModel.habitUpdated(makeHabit(id: "unknown"))
+
+        XCTAssertEqual(viewModel.habits.map(\.id), ["1"])
     }
 }

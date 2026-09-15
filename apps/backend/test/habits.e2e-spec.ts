@@ -223,4 +223,107 @@ describe('Habits (e2e)', () => {
         }
       });
   });
+
+  // Story 03-02
+  it('GET /api/habits/:id returns the single habit by its id', async () => {
+    const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const id = (created.body as ApiSuccess<HabitData>).data.id;
+
+    return request(app.getHttpServer())
+      .get(`/api/habits/${id}`)
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.id).toBe(id);
+        expect(body.data.name).toBe(dailyHabit.name);
+      });
+  });
+
+  it('GET /api/habits/:id returns 404 RFC 9457 Problem Details for a well-formed but unknown id', () => {
+    return request(app.getHttpServer())
+      .get('/api/habits/000000000000000000000000')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('GET /api/habits/:id returns 404 (not 500) RFC 9457 Problem Details for a malformed id', () => {
+    return request(app.getHttpServer())
+      .get('/api/habits/not-a-valid-object-id')
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('PATCH /api/habits/:id updates only the fields sent, leaving the rest untouched', async () => {
+    const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const id = (created.body as ApiSuccess<HabitData>).data.id;
+
+    return request(app.getHttpServer())
+      .patch(`/api/habits/${id}`)
+      .send({ name: 'Drink More Water' })
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.name).toBe('Drink More Water');
+        expect(body.data.icon).toBe(dailyHabit.icon);
+        expect(body.data.repeat).toBe('daily');
+        expect(body.data.timeOfDay).toBe(dailyHabit.timeOfDay);
+      });
+  });
+
+  it('PATCH /api/habits/:id switches Daily to Specific Days and stores the selected days', async () => {
+    const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const id = (created.body as ApiSuccess<HabitData>).data.id;
+
+    return request(app.getHttpServer())
+      .patch(`/api/habits/${id}`)
+      .send({ repeat: 'specificDays', selectedDays: ['tue', 'thu'] })
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.repeat).toBe('specificDays');
+        expect(body.data.selectedDays).toEqual(['tue', 'thu']);
+      });
+  });
+
+  it('PATCH /api/habits/:id switching Specific Days back to Daily actually clears selectedDays (not just ignores it)', async () => {
+    const created = await request(app.getHttpServer()).post('/api/habits').send(specificDaysHabit).expect(201);
+    const id = (created.body as ApiSuccess<HabitData>).data.id;
+
+    return request(app.getHttpServer())
+      .patch(`/api/habits/${id}`)
+      .send({ repeat: 'daily' })
+      .expect(200)
+      .expect((res) => {
+        const body: ApiSuccess<HabitData> = res.body;
+        expect(body.data.repeat).toBe('daily');
+        expect(body.data).not.toHaveProperty('selectedDays');
+      });
+  });
+
+  it('PATCH /api/habits/:id rejects switching to Specific Days with zero selected days (RFC 9457)', async () => {
+    const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+    const id = (created.body as ApiSuccess<HabitData>).data.id;
+
+    return request(app.getHttpServer())
+      .patch(`/api/habits/${id}`)
+      .send({ repeat: 'specificDays', selectedDays: [] })
+      .expect(400)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('PATCH /api/habits/:id returns 404 RFC 9457 Problem Details for an unknown id', () => {
+    return request(app.getHttpServer())
+      .patch('/api/habits/000000000000000000000000')
+      .send({ name: 'Anything' })
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
+
+  it('PATCH /api/habits/:id returns 404 (not 500) RFC 9457 Problem Details for a malformed id', () => {
+    return request(app.getHttpServer())
+      .patch('/api/habits/not-a-valid-object-id')
+      .send({ name: 'Anything' })
+      .expect(404)
+      .expect('Content-Type', /application\/problem\+json/);
+  });
 });

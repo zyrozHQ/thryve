@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Habit, HabitDocument } from './schemas/habit.schema';
 
 @Injectable()
@@ -15,5 +15,35 @@ export class HabitsRepository {
   // habits are hard-deleted, unlike this repo's usual convention.
   async findAll(): Promise<HabitDocument[]> {
     return this.model.find().exec();
+  }
+
+  /** Returns `null` (never throws) for a malformed id — same convention as
+   * `ExercisesRepository.findById`. */
+  async findById(id: string): Promise<HabitDocument | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    return this.model.findOne({ _id: id }).exec();
+  }
+
+  /**
+   * `data.selectedDays === undefined` must actively `$unset` the field in
+   * Mongo, not just get silently dropped — Mongoose's default `$set`-only
+   * update ignores undefined-valued keys instead of removing them, which
+   * would leave a stale `selectedDays` array on a habit switched from
+   * Specific Days back to Daily. The service always assigns
+   * `data.selectedDays` explicitly (even to `undefined`) so this check
+   * reliably distinguishes "clear it" from "field not part of this update".
+   */
+  async update(id: string, data: Partial<Habit>): Promise<HabitDocument | null> {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const { selectedDays, ...rest } = data;
+    const update: Record<string, unknown> = { $set: rest };
+    if ('selectedDays' in data) {
+      if (selectedDays === undefined) {
+        update.$unset = { selectedDays: '' };
+      } else {
+        (update.$set as Record<string, unknown>).selectedDays = selectedDays;
+      }
+    }
+    return this.model.findOneAndUpdate({ _id: id }, update, { returnDocument: 'after' }).exec();
   }
 }
