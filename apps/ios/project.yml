@@ -79,6 +79,14 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: "YES"
+        # Pinned explicitly (not just inherited from the project-level
+        # `settings.base` above) — Xcode's own live "Automatic" signing
+        # resolution has silently swapped this target onto a different,
+        # personal team on open, independent of what project.yml/xcodegen
+        # generated, since a test bundle needs no special capability and so
+        # has no strong reason to prefer Pulse. Keeping both targets on the
+        # same explicit team avoids that per-target drift.
+        DEVELOPMENT_TEAM: PLV3CNX63U
     dependencies:
       - target: Thryve
 schemes:

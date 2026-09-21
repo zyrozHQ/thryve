@@ -440,6 +440,7 @@ struct WorkoutView: View {
 
     private func dailyHabitRow(_ habit: Habit) -> some View {
         let isDone = habit.isDone ?? false
+        let isToggling = viewModel.togglingHabitIds.contains(habit.id)
         return HStack(spacing: Spacing.md) {
             Text("\(habit.streak)")
                 .font(.thryveStatValue)
@@ -463,18 +464,28 @@ struct WorkoutView: View {
             Button {
                 Task { await viewModel.toggleHabit(habit) }
             } label: {
-                Image(systemName: isDone ? "checkmark" : habit.icon.systemImageName)
-                    .font(.system(size: 20))
-                    .foregroundStyle(isDone ? Color.thryveTertiaryFixedDim : Color.thryveOnSurfaceVariant)
-                    .frame(width: 56, height: 56)
-                    .background(isDone ? Color.thryveTertiaryFixedDim.opacity(0.2) : Color.clear)
-                    .clipShape(Circle())
-                    .overlay {
-                        Circle().strokeBorder(isDone ? Color.thryveTertiaryFixedDim : Color.thryveOutline.opacity(0.5), lineWidth: 2)
+                Group {
+                    // A request for this exact habit is in flight — show a
+                    // spinner in place of the icon and block further taps,
+                    // rather than letting a double-tap or monkey-testing
+                    // fire a second, racing mark/unmark call.
+                    if isToggling {
+                        ProgressView().tint(Color.thryveOnSurfaceVariant)
+                    } else {
+                        Image(systemName: isDone ? "checkmark" : habit.icon.systemImageName)
+                            .font(.system(size: 20))
+                            .foregroundStyle(isDone ? Color.thryveTertiaryFixedDim : Color.thryveOnSurfaceVariant)
                     }
+                }
+                .frame(width: 56, height: 56)
+                .background(isDone ? Color.thryveTertiaryFixedDim.opacity(0.2) : Color.clear)
+                .clipShape(Circle())
+                .overlay {
+                    Circle().strokeBorder(isDone ? Color.thryveTertiaryFixedDim : Color.thryveOutline.opacity(0.5), lineWidth: 2)
+                }
             }
             .buttonStyle(.plain)
-            .disabled(!viewModel.isViewingToday)
+            .disabled(!viewModel.isViewingToday || isToggling)
         }
         .padding(Spacing.md)
         .background(Color(hex: 0x1E2126))

@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { HabitCompletionsRepository } from './habit-completions.repository';
 import { HabitCompletionsService } from './habit-completions.service';
+import { HabitStreakService } from './habit-streak.service';
+import { HabitSweepService } from './habit-sweep.service';
 import { HabitsController } from './habits.controller';
 import { HabitsRepository } from './habits.repository';
 import { HabitsService } from './habits.service';
@@ -16,7 +18,14 @@ import { Habit, HabitSchema } from './schemas/habit.schema';
     ]),
   ],
   controllers: [HabitsController],
-  providers: [HabitsService, HabitsRepository, HabitCompletionsService, HabitCompletionsRepository],
-  exports: [MongooseModule],
+  providers: [
+    HabitsService,
+    HabitsRepository,
+    HabitCompletionsService,
+    HabitCompletionsRepository,
+    HabitStreakService,
+    HabitSweepService,
+  ],
+  exports: [MongooseModule, HabitSweepService],
 })
 export class HabitsModule {}

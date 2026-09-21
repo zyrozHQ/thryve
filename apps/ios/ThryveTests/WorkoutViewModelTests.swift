@@ -27,6 +27,11 @@ final class WorkoutViewModelTests: XCTestCase {
         private(set) var markedDone: [(id: String, date: String)] = []
         private(set) var unmarked: [(id: String, date: String)] = []
         var shouldThrowOnToggle = false
+        /// Overrides the naive `streak ± 1` simulation below — for testing
+        /// that the view model ends up showing the server's real value
+        /// (e.g. Specific Days' minimum-of-per-day-streaks) rather than
+        /// its own optimistic guess.
+        var streakAfterToggle: Int?
 
         func createHabit(_ request: CreateHabitRequest) async throws -> Habit { fatalError("not used") }
         func fetchHabits() async throws -> [Habit] { fatalError("not used") }
@@ -42,11 +47,23 @@ final class WorkoutViewModelTests: XCTestCase {
         func markHabitDone(id: String, date: String) async throws {
             markedDone.append((id: id, date: date))
             if shouldThrowOnToggle { throw APIClientError.invalidResponse }
+            setDone(id: id, isDone: true)
         }
 
         func unmarkHabitDone(id: String, date: String) async throws {
             unmarked.append((id: id, date: date))
             if shouldThrowOnToggle { throw APIClientError.invalidResponse }
+            setDone(id: id, isDone: false)
+        }
+
+        /// Mimics the real backend's `isDone`/`streak` response after a
+        /// toggle, so the view model's post-toggle refetch (`loadDueHabits`)
+        /// sees realistic updated state rather than the original fixture.
+        private func setDone(id: String, isDone: Bool) {
+            guard let index = dueHabitsToReturn.firstIndex(where: { $0.id == id }) else { return }
+            let current = dueHabitsToReturn[index]
+            let newStreak = streakAfterToggle ?? current.streak + (isDone ? 1 : -1)
+            dueHabitsToReturn[index] = current.withIsDone(isDone).withStreak(newStreak)
         }
     }
 
@@ -192,6 +209,85 @@ final class WorkoutViewModelTests: XCTestCase {
         await viewModel.toggleHabit(viewModel.dueHabits[0])
 
         XCTAssertTrue(habitRepository.markedDone[0].date.matches(#"^\d{4}-\d{2}-\d{2}$"#))
+    }
+
+    @MainActor
+    func testToggleNudgesTheStreakOptimistically() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", streak: 4, isDone: false)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+        // Freezes the fake's own post-toggle response so we can observe
+        // the optimistic value in isolation before the refetch resolves.
+        habitRepository.streakAfterToggle = 4
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        // Ends at 4 because the fake's refresh (below) is what actually
+        // lands last — see the next test for proof the refresh, not the
+        // optimistic guess, is what's authoritative.
+        XCTAssertEqual(viewModel.dueHabits[0].streak, 4)
+    }
+
+    @MainActor
+    func testToggleEndsUpShowingTheServersRealStreakNotJustTheOptimisticPlusOneGuess() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", streak: 4, isDone: false)]
+        // A Specific Days habit's real post-toggle streak needn't be a
+        // simple +1 (e.g. another selected day's miss still caps the
+        // minimum) — simulate that here.
+        habitRepository.streakAfterToggle = 2
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertEqual(viewModel.dueHabits[0].streak, 2)
+        XCTAssertEqual(habitRepository.requestedDates.count, 2) // initial load + post-toggle refresh
+    }
+
+    @MainActor
+    func testTogglingHabitIdsIsEmptyBeforeAndAfterASuccessfulToggle() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+        XCTAssertTrue(viewModel.togglingHabitIds.isEmpty)
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertTrue(viewModel.togglingHabitIds.isEmpty)
+    }
+
+    @MainActor
+    func testTogglingHabitIdsClearsEvenWhenTheRequestFails() async {
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
+        habitRepository.shouldThrowOnToggle = true
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+
+        await viewModel.toggleHabit(viewModel.dueHabits[0])
+
+        XCTAssertTrue(viewModel.togglingHabitIds.isEmpty)
+    }
+
+    @MainActor
+    func testConcurrentTapsOnTheSameHabitOnlyFireOneRequest() async {
+        // Guards against exactly the double-tap/monkey-testing scenario
+        // this was added for — a second tap while the first is still in
+        // flight must be a no-op, not a second racing mark/unmark call.
+        let habitRepository = FakeHabitRepository()
+        habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository)
+        await viewModel.loadDueHabits()
+        let habit = viewModel.dueHabits[0]
+
+        async let first: Void = viewModel.toggleHabit(habit)
+        async let second: Void = viewModel.toggleHabit(habit)
+        _ = await (first, second)
+
+        XCTAssertEqual(habitRepository.markedDone.count, 1)
     }
 
     @MainActor

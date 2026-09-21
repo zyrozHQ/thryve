@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import configuration from './core/config/configuration';
 import { validationSchema } from './core/config/validation.schema';
 import { DatabaseModule } from './core/database/database.module';
@@ -17,6 +18,9 @@ import { HabitsModule } from './modules/habits/habits.module';
       validationSchema,
       envFilePath: process.env.NODE_ENV === 'test' ? 'apps/backend/.env.test' : 'apps/backend/.env',
     }),
+    // Powers `HabitSweepService`'s end-of-day `@Cron` job (Story 04-03) —
+    // registered once here, not per-feature-module, per NestJS convention.
+    ScheduleModule.forRoot(),
     DatabaseModule,
     HealthModule,
     ProfileModule,

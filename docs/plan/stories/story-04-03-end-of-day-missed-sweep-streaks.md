@@ -16,11 +16,11 @@ The core of `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: an e
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** At end of day, every due-but-incomplete habit gets a "missed" entry written automatically.
-- [ ] **Criterion 2:** A past date's habit state is always read from stored entries (done/missed), never recomputed from the habit's current config — editing a schedule later doesn't rewrite history.
-- [ ] **Criterion 3:** For a Specific Days habit, each selected day's streak increments/resets independently of the others.
-- [ ] **Criterion 4:** The Habits list's displayed `STREAK: N DAYS` is the minimum of the active per-day streaks for that habit.
-- [ ] **Criterion 5:** A Daily habit has one streak that increments on completion and resets on a missed day.
+- [x] **Criterion 1:** At end of day, every due-but-incomplete habit gets a "missed" entry written automatically.
+- [x] **Criterion 2:** A past date's habit state is always read from stored entries (done/missed), never recomputed from the habit's current config — editing a schedule later doesn't rewrite history.
+- [x] **Criterion 3:** For a Specific Days habit, each selected day's streak increments/resets independently of the others.
+- [x] **Criterion 4:** The Habits list's displayed `STREAK: N DAYS` is the minimum of the active per-day streaks for that habit.
+- [x] **Criterion 5:** A Daily habit has one streak that increments on completion and resets on a missed day.
 
 ---
 
@@ -34,10 +34,10 @@ The core of `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: an e
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Scheduled cron job (end-of-day boundary — confirm local-device-midnight vs. server timezone at implementation time, per spec step 06/07's flagged open question) sweeping all habits' due dates and writing `missed` entries where no completion exists; streak-calculation service, per-day-of-week for Specific Days habits, wired into `GET /habits`'s response.
-- [ ] **iOS Task:** No new UI — this story makes Story 03-04's streak display accurate rather than stubbed.
-- [ ] **Testing Task:** Backend unit tests for the streak-calculation logic (consecutive completions, a miss resetting only its own day, minimum-of-streaks aggregation) and an e2e/integration test for the sweep job itself.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** Scheduled cron job (end-of-day boundary — confirm local-device-midnight vs. server timezone at implementation time, per spec step 06/07's flagged open question) sweeping all habits' due dates and writing `missed` entries where no completion exists; streak-calculation service, per-day-of-week for Specific Days habits, wired into `GET /habits`'s response.
+- [x] **iOS Task:** No new UI — this story makes Story 03-04's streak display accurate rather than stubbed. (Also picked up an optimistic ±1 streak nudge + a toggle-in-flight guard on `WorkoutViewModel.toggleHabit`, beyond the story's own minimum scope.)
+- [x] **Testing Task:** Backend unit tests for the streak-calculation logic (consecutive completions, a miss resetting only its own day, minimum-of-streaks aggregation) and an e2e/integration test for the sweep job itself.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

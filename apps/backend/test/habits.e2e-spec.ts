@@ -5,6 +5,7 @@ import { ApiSuccess } from '@shared-types';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
+import type { HabitSweepService } from '../src/modules/habits/habit-sweep.service';
 
 interface HabitData {
   id: string;
@@ -48,15 +49,20 @@ function todayString(): string {
 }
 
 function yesterdayString(): string {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  return dateString(yesterday);
+  return dateOffsetString(1);
+}
+
+function dateOffsetString(daysAgo: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  return dateString(date);
 }
 
 describe('Habits (e2e)', () => {
   let app: INestApplication;
   let mongod: MongoMemoryServer;
   let connection: Connection;
+  let sweepService: HabitSweepService;
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
@@ -67,6 +73,7 @@ describe('Habits (e2e)', () => {
 
     const { AppModule } = await import('../src/app.module');
     const { configureApp } = await import('../src/core/bootstrap');
+    const habitSweepModule = await import('../src/modules/habits/habit-sweep.service');
 
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
@@ -75,6 +82,8 @@ describe('Habits (e2e)', () => {
     app = moduleFixture.createNestApplication();
     configureApp(app);
     await app.init();
+
+    sweepService = app.get(habitSweepModule.HabitSweepService);
 
     connection = app.get<Connection>(getConnectionToken());
     await connection.asPromise();
@@ -623,6 +632,176 @@ describe('Habits (e2e)', () => {
       const entry = await connection.collection('habit_completions').findOne({ date: pastDate });
       expect(entry).not.toBeNull();
       expect(entry?.status).toBe('done');
+    });
+  });
+
+  // Story 04-03
+  describe('streaks', () => {
+    /**
+     * A habit created "just now" via the API has a `createdAt` of today —
+     * `computeStreak` deliberately never looks earlier than that (no
+     * fabricated pre-history), so any test seeding *past* completion
+     * dates has to backdate the habit's own `createdAt` first, or those
+     * seeded dates fall outside the real streak window and get silently
+     * ignored. Real habits never need this — their `createdAt` is always
+     * genuinely in the past by the time they have history.
+     */
+    async function backdateHabitCreatedAt(habitId: string, daysAgo: number): Promise<void> {
+      const createdAt = new Date();
+      createdAt.setDate(createdAt.getDate() - daysAgo);
+      await connection.collection('habits').updateOne({ _id: Types.ObjectId.createFromHexString(habitId) }, { $set: { createdAt } });
+    }
+
+    it('Criterion 5: a Daily habit streak increments as soon as today is marked done', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${todayString()}`).expect(201);
+
+      const response = await request(app.getHttpServer()).get(`/api/habits/${habitId}`).expect(200);
+      expect((response.body as ApiSuccess<HabitData>).data.streak).toBe(1);
+    });
+
+    it('a Daily habit streak counts real consecutive past done days', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+      await backdateHabitCreatedAt(habitId, 30);
+      const objectId = Types.ObjectId.createFromHexString(habitId);
+      await connection.collection('habit_completions').insertMany([
+        { habitId: objectId, date: dateOffsetString(1), status: 'done' },
+        { habitId: objectId, date: dateOffsetString(2), status: 'done' },
+        { habitId: objectId, date: dateOffsetString(3), status: 'done' },
+      ]);
+
+      const response = await request(app.getHttpServer()).get(`/api/habits/${habitId}`).expect(200);
+      expect((response.body as ApiSuccess<HabitData>).data.streak).toBe(3);
+    });
+
+    it('Criterion 2: a missed entry in the past correctly caps the streak, without rewriting anything', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+      await backdateHabitCreatedAt(habitId, 30);
+      const objectId = Types.ObjectId.createFromHexString(habitId);
+      await connection.collection('habit_completions').insertMany([
+        { habitId: objectId, date: dateOffsetString(1), status: 'done' },
+        { habitId: objectId, date: dateOffsetString(2), status: 'missed' },
+        { habitId: objectId, date: dateOffsetString(3), status: 'done' },
+      ]);
+
+      const response = await request(app.getHttpServer()).get(`/api/habits/${habitId}`).expect(200);
+      expect((response.body as ApiSuccess<HabitData>).data.streak).toBe(1);
+    });
+
+    it('Criteria 3-4: a Specific Days habit displays the minimum of its independent per-day streaks', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(specificDaysHabit).expect(201); // mon/wed/fri
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+      await backdateHabitCreatedAt(habitId, 60);
+      const objectId = Types.ObjectId.createFromHexString(habitId);
+
+      // Find the most recent Monday, Wednesday, and Friday on/before today.
+      const mostRecent = (targetDay: number): Date => {
+        const date = new Date();
+        while (date.getDay() !== targetDay) date.setDate(date.getDate() - 1);
+        return date;
+      };
+      const lastMonday = mostRecent(1);
+      const lastWednesday = mostRecent(3);
+      const priorWednesday = new Date(lastWednesday);
+      priorWednesday.setDate(priorWednesday.getDate() - 7);
+      const lastFriday = mostRecent(5);
+      const priorFriday = new Date(lastFriday);
+      priorFriday.setDate(priorFriday.getDate() - 7);
+
+      await connection.collection('habit_completions').insertMany([
+        { habitId: objectId, date: dateString(lastMonday), status: 'done' },
+        { habitId: objectId, date: dateString(lastWednesday), status: 'missed' }, // breaks Wednesday's streak
+        { habitId: objectId, date: dateString(priorWednesday), status: 'done' },
+        { habitId: objectId, date: dateString(lastFriday), status: 'done' },
+        { habitId: objectId, date: dateString(priorFriday), status: 'done' },
+      ]);
+
+      const response = await request(app.getHttpServer()).get(`/api/habits/${habitId}`).expect(200);
+      // Monday streak ≥1, Friday streak = 2, Wednesday streak = 0 (missed) → minimum = 0.
+      expect((response.body as ApiSuccess<HabitData>).data.streak).toBe(0);
+    });
+
+    it('a freshly created habit with no completions has a streak of 0', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      expect((created.body as ApiSuccess<HabitData>).data.streak).toBe(0);
+    });
+  });
+
+  // Story 04-03
+  describe('end-of-day sweep', () => {
+    function tomorrow(): Date {
+      const date = new Date();
+      date.setDate(date.getDate() + 1);
+      return date;
+    }
+
+    it('Criterion 1: writes a missed entry for a due habit with no completion', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+
+      // Sweeping "tomorrow" finalizes today, per `HabitSweepService.runSweep`'s
+      // own "day that ended" = referenceDate - 1 day.
+      await sweepService.runSweep(tomorrow());
+
+      const entry = await connection.collection('habit_completions').findOne({
+        habitId: Types.ObjectId.createFromHexString(habitId),
+        date: todayString(),
+      });
+      expect(entry?.status).toBe('missed');
+    });
+
+    it('never overwrites an existing done entry', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+      await request(app.getHttpServer()).post(`/api/habits/${habitId}/completions/${todayString()}`).expect(201);
+
+      await sweepService.runSweep(tomorrow());
+
+      const entry = await connection.collection('habit_completions').findOne({
+        habitId: Types.ObjectId.createFromHexString(habitId),
+        date: todayString(),
+      });
+      expect(entry?.status).toBe('done');
+    });
+
+    it('is idempotent — running twice for the same day writes exactly one entry', async () => {
+      const created = await request(app.getHttpServer()).post('/api/habits').send(dailyHabit).expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+
+      await sweepService.runSweep(tomorrow());
+      await sweepService.runSweep(tomorrow());
+
+      const count = await connection.collection('habit_completions').countDocuments({
+        habitId: Types.ObjectId.createFromHexString(habitId),
+        date: todayString(),
+      });
+      expect(count).toBe(1);
+    });
+
+    it('never writes an entry for a habit not due on the swept date', async () => {
+      // Pick whichever single weekday today is NOT, so this Specific Days
+      // habit is guaranteed not due today.
+      const notToday = Object.values({ sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 }).find(
+        (value) => value !== new Date().getDay(),
+      ) as number;
+      const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const created = await request(app.getHttpServer())
+        .post('/api/habits')
+        .send({ ...specificDaysHabit, selectedDays: [dayNames[notToday]] })
+        .expect(201);
+      const habitId = (created.body as ApiSuccess<HabitData>).data.id;
+
+      await sweepService.runSweep(tomorrow());
+
+      const entry = await connection.collection('habit_completions').findOne({
+        habitId: Types.ObjectId.createFromHexString(habitId),
+        date: todayString(),
+      });
+      expect(entry).toBeNull();
     });
   });
 });

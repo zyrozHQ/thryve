@@ -71,6 +71,14 @@ export class Habit {
 
   @Prop({ default: 10 })
   remindBeforeMinutes!: number;
+
+  // Not `@Prop()`-decorated — `timestamps: true` above already makes
+  // Mongoose populate these at runtime; declaring them as plain class
+  // fields just gives TypeScript the type (`HabitStreakService` reads
+  // `createdAt` as a streak's backward-walk boundary — a habit has no
+  // history before it existed).
+  createdAt!: Date;
+  updatedAt!: Date;
 }
 
 export type HabitDocument = HydratedDocument<Habit>;

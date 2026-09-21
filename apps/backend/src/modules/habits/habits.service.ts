@@ -2,8 +2,9 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitCompletionsRepository } from './habit-completions.repository';
+import { HabitStreakService } from './habit-streak.service';
 import { HabitsRepository } from './habits.repository';
-import { DayOfWeek, Habit, HabitRepeat } from './schemas/habit.schema';
+import { DayOfWeek, Habit, HabitDocument, HabitRepeat } from './schemas/habit.schema';
 
 // `Date.prototype.getDay()`'s 0-indexed-from-Sunday order.
 const JS_DAY_TO_DAY_OF_WEEK: readonly DayOfWeek[] = [
@@ -21,6 +22,7 @@ export class HabitsService {
   constructor(
     private readonly repository: HabitsRepository,
     private readonly completionsRepository: HabitCompletionsRepository,
+    private readonly streakService: HabitStreakService,
   ) {}
 
   async create(dto: CreateHabitDto): Promise<HabitResponseDto> {
@@ -37,18 +39,18 @@ export class HabitsService {
       remindBeforeMinutes: dto.remindBeforeMinutes ?? 10,
     };
     const habit = await this.repository.create(data);
-    return HabitResponseDto.from(habit);
+    return this.toResponseDto(habit);
   }
 
   async findAll(): Promise<HabitResponseDto[]> {
     const habits = await this.repository.findAll();
-    return habits.map(HabitResponseDto.from);
+    return Promise.all(habits.map((habit) => this.toResponseDto(habit)));
   }
 
   async findById(id: string): Promise<HabitResponseDto> {
     const habit = await this.repository.findById(id);
     if (!habit) throw new NotFoundException(`Habit ${id} not found`);
-    return HabitResponseDto.from(habit);
+    return this.toResponseDto(habit);
   }
 
   async update(id: string, dto: UpdateHabitDto): Promise<HabitResponseDto> {
@@ -76,7 +78,7 @@ export class HabitsService {
 
     const updated = await this.repository.update(id, data);
     if (!updated) throw new NotFoundException(`Habit ${id} not found`);
-    return HabitResponseDto.from(updated);
+    return this.toResponseDto(updated);
   }
 
   async remove(id: string): Promise<void> {
@@ -116,10 +118,21 @@ export class HabitsService {
       this.repository.findDueOn(dayOfWeek),
       this.completionsRepository.findDoneHabitIds(dateStr),
     ]);
-    return habits.map((habit) => {
-      const dto = HabitResponseDto.from(habit);
-      dto.isDone = doneHabitIds.has(habit._id.toString());
-      return dto;
-    });
+    return Promise.all(
+      habits.map(async (habit) => {
+        const dto = await this.toResponseDto(habit, date);
+        dto.isDone = doneHabitIds.has(habit._id.toString());
+        return dto;
+      }),
+    );
+  }
+
+  /** Story 04-03: every `HabitResponseDto` gets its real streak, computed
+   * as of `asOf` (defaults to now — `findDue` passes the *requested* date
+   * instead, so a habit's streak reads correctly as of that date too, not
+   * always today's). */
+  private async toResponseDto(habit: HabitDocument, asOf?: Date): Promise<HabitResponseDto> {
+    const streak = await this.streakService.computeStreakFor(habit, asOf);
+    return HabitResponseDto.from(habit, streak);
   }
 }

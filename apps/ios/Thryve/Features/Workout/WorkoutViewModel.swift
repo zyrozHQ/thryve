@@ -23,6 +23,12 @@ final class WorkoutViewModel {
     private(set) var selectedDate: Date = Calendar.current.startOfDay(for: Date())
     private(set) var dueHabits: [Habit] = []
     private(set) var isLoadingDueHabits = false
+    /// Habit ids with a mark/unmark request currently in flight — drives
+    /// `WorkoutView`'s per-row loading state so a tap while one is already
+    /// pending is a no-op rather than firing a second, racing request
+    /// (the kind of thing a user double-tapping or monkey-testing would
+    /// otherwise trigger).
+    private(set) var togglingHabitIds: Set<String> = []
 
     init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository) {
         self.healthMetricsRepository = healthMetricsRepository
@@ -70,19 +76,37 @@ final class WorkoutViewModel {
     // MARK: - Story 04-02, Criteria 1-2: check off / un-check, optimistic UI
 
     func toggleHabit(_ habit: Habit) async {
+        // Ignore a tap while this exact habit already has a request in
+        // flight — a double-tap or monkey-testing shouldn't fire a second,
+        // racing mark/unmark call. Other habits' rows stay fully
+        // independent, so this never blocks toggling a different one.
+        guard !togglingHabitIds.contains(habit.id) else { return }
+        guard dueHabits.firstIndex(where: { $0.id == habit.id }) != nil else { return }
+        togglingHabitIds.insert(habit.id)
+        defer { togglingHabitIds.remove(habit.id) }
+
         guard let index = dueHabits.firstIndex(where: { $0.id == habit.id }) else { return }
         let wasDone = habit.isDone ?? false
         let dateString = Self.dueDateFormatter.string(from: selectedDate)
 
-        // Optimistic — flips immediately, reverted below only if the
-        // request actually fails.
-        dueHabits[index] = habit.withIsDone(!wasDone)
+        // Optimistic — flips the ring and nudges the streak by ±1
+        // immediately, so the tap feels instant rather than waiting on a
+        // round trip. This is a best-effort guess, not the source of
+        // truth: it's exactly right for a Daily habit, and close enough
+        // for a Specific Days habit until the follow-up refresh below
+        // replaces it with the server's real minimum-of-per-day-streaks
+        // value a moment later.
+        dueHabits[index] = habit.withIsDone(!wasDone).withStreak(habit.streak + (wasDone ? -1 : 1))
         do {
             if wasDone {
                 try await habitRepository.unmarkHabitDone(id: habit.id, date: dateString)
             } else {
                 try await habitRepository.markHabitDone(id: habit.id, date: dateString)
             }
+            // Refresh from the server so the real streak (and any other
+            // habit's state) is correct within one round trip, instead of
+            // only updating on the next time this tab is opened.
+            await loadDueHabits()
         } catch {
             dueHabits[index] = habit
         }

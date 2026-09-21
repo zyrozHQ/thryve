@@ -15,16 +15,17 @@ export class HabitResponseDto {
   timeOfDay!: string;
   remindersEnabled!: boolean;
   remindBeforeMinutes!: number;
-  // Stubbed at 0 — real per-day streak calculation is Epic 04's job
-  // (docs/spec/spec.md#07); Story 03-04's own Technical Notes explicitly
-  // allow shipping with this always 0 until then.
+  // Real per-day streak, computed by `HabitStreakService` (Story 04-03) —
+  // `from()` requires the caller to supply it explicitly rather than
+  // silently defaulting, so every call site has to think about where its
+  // value actually comes from.
   streak!: number;
   // Only ever set by `HabitsService.findDue` — "done" is meaningless
   // without a specific date, so every other endpoint (create/list/get/
   // update) leaves this genuinely absent rather than `false`.
   isDone?: boolean;
 
-  static from(doc: HabitDocument): HabitResponseDto {
+  static from(doc: HabitDocument, streak: number): HabitResponseDto {
     const dto = new HabitResponseDto();
     dto.id = doc._id.toString();
     dto.name = doc.name;
@@ -33,7 +34,7 @@ export class HabitResponseDto {
     dto.timeOfDay = doc.timeOfDay;
     dto.remindersEnabled = doc.remindersEnabled;
     dto.remindBeforeMinutes = doc.remindBeforeMinutes;
-    dto.streak = 0;
+    dto.streak = streak;
     if (doc.selectedDays?.length) dto.selectedDays = doc.selectedDays;
     return dto;
   }

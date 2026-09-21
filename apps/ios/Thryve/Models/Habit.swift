@@ -100,11 +100,10 @@ struct CreateHabitRequest: Encodable {
     let remindBeforeMinutes: Int
 }
 
-/// Mirrors backend `HabitResponseDto`. `streak` is always present but
-/// stubbed at 0 server-side until Epic 04's Story 04-03 lands real per-day
-/// calculation. `isDone` is only ever set by `fetchDueHabits` — "done" is
-/// meaningless without a specific date, so every other fetch leaves it nil
-/// rather than `false`.
+/// Mirrors backend `HabitResponseDto`. `streak` is the real per-day-aware
+/// calculation (Story 04-03), computed fresh on every fetch. `isDone` is
+/// only ever set by `fetchDueHabits` — "done" is meaningless without a
+/// specific date, so every other fetch leaves it nil rather than `false`.
 struct Habit: Decodable, Identifiable, Hashable {
     let id: String
     let name: String
@@ -117,9 +116,9 @@ struct Habit: Decodable, Identifiable, Hashable {
     let streak: Int
     let isDone: Bool?
 
-    /// Story 04-02: `WorkoutViewModel.toggleHabit`'s optimistic-update
-    /// helper — `Habit`'s fields are all `let`, so flipping just `isDone`
-    /// needs a full copy rather than a mutation.
+    /// Story 04-02/04-03: `WorkoutViewModel.toggleHabit`'s optimistic-update
+    /// helpers — `Habit`'s fields are all `let`, so flipping `isDone` or
+    /// nudging `streak` needs a full copy rather than a mutation.
     func withIsDone(_ isDone: Bool) -> Habit {
         Habit(
             id: id,
@@ -131,6 +130,21 @@ struct Habit: Decodable, Identifiable, Hashable {
             remindersEnabled: remindersEnabled,
             remindBeforeMinutes: remindBeforeMinutes,
             streak: streak,
+            isDone: isDone
+        )
+    }
+
+    func withStreak(_ streak: Int) -> Habit {
+        Habit(
+            id: id,
+            name: name,
+            icon: icon,
+            repeat: `repeat`,
+            selectedDays: selectedDays,
+            timeOfDay: timeOfDay,
+            remindersEnabled: remindersEnabled,
+            remindBeforeMinutes: remindBeforeMinutes,
+            streak: max(0, streak),
             isDone: isDone
         )
     }

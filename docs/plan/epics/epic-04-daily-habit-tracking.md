@@ -25,8 +25,8 @@ Implements the full model from `docs/spec/spec.md#07--habit-scheduling--daily-tr
 ### Stories in this Epic
 
 - [x] [STORY-04-01 — View Today's Due Habits on Dashboard](../stories/story-04-01-view-todays-due-habits.md)
-- [ ] [STORY-04-02 — Check Off / Un-check a Habit for Today](../stories/story-04-02-check-off-habit.md)
-- [ ] [STORY-04-03 — End-of-Day Missed Habit Sweep & Streak Calculation](../stories/story-04-03-end-of-day-missed-sweep-streaks.md)
+- [x] [STORY-04-02 — Check Off / Un-check a Habit for Today](../stories/story-04-02-check-off-habit.md)
+- [x] [STORY-04-03 — End-of-Day Missed Habit Sweep & Streak Calculation](../stories/story-04-03-end-of-day-missed-sweep-streaks.md)
 
 ---
 

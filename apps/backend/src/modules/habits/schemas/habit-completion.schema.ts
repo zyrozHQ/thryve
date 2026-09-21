@@ -1,19 +1,23 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 
-/** `Missed` is Story 04-03's job (the end-of-day sweep) — not written by
- * anything in this story. */
 export enum CompletionStatus {
   Done = 'done',
+  // Written only by `HabitSweepService`'s end-of-day sweep (Story 04-03) —
+  // never by the check-off/uncheck endpoints (Story 04-02), which only
+  // ever write `Done` or delete the row entirely.
+  Missed = 'missed',
 }
 
 /**
- * One row per habit + calendar day it was actually completed — per
- * `docs/spec/spec.md#07`, Flow C.1: written **only on actual completion**,
- * never merely for being due/pending (Story 04-02, Criterion 3). Un-
- * checking (Criterion 2) deletes the row entirely rather than flipping a
- * flag, so "no entry of any kind" is a real, checkable state, not just a
- * status value.
+ * One row per habit + calendar day it was actually completed **or**
+ * confirmed missed — per `docs/spec/spec.md#07`, Flow C.1/D.1: a `Done`
+ * entry is written only on actual completion (Story 04-02, Criterion 3);
+ * a `Missed` entry is written only by the end-of-day sweep, once that day
+ * has fully passed with no completion. Un-checking a same-day completion
+ * (Story 04-02, Criterion 2) deletes the row entirely rather than
+ * flipping a flag — "no entry of any kind" is a real, checkable state for
+ * today, not just a status value; it's only ever `Missed` for a past day.
  */
 @Schema({ collection: 'habit_completions', timestamps: true })
 export class HabitCompletion {
