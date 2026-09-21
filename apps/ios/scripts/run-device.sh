@@ -18,7 +18,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # This script lives at ios/scripts/run-device.sh — one level up is ios/.
 cd "$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-BUNDLE_ID="com.dtskill.thryve.habbit"
+# Kept in sync with the Thryve-CLI scheme/config's PRODUCT_BUNDLE_IDENTIFIER
+# in apps/ios/project.yml — this script always builds/launches that scheme,
+# never Thryve-Dev or Thryve-Prod, so its own install never fights a
+# manually-run Xcode debug build over the same bundle id/device trust.
+BUNDLE_ID="com.dtskill.thryve.habbit2"
 DERIVED_DATA="build"
 DEVICE_NAME="${IOS_DEVICE_NAME:-}"
 
@@ -54,8 +58,8 @@ xcodegen generate
 echo "==> Building for ${DEVICE_NAME}"
 xcodebuild build \
   -project Thryve.xcodeproj \
-  -scheme Thryve \
-  -configuration Debug \
+  -scheme Thryve-CLI \
+  -configuration Debug-CLI \
   -destination "platform=iOS,name=${DEVICE_NAME}" \
   -derivedDataPath "${DERIVED_DATA}" \
   -allowProvisioningUpdates

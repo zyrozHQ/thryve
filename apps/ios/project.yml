@@ -4,9 +4,20 @@ options:
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
+# Three build configs back the three schemes below instead of the default
+# Debug/Release pair — each one is a distinct app install (own bundle id,
+# own provisioning profile) so switching between manual Xcode runs, the CLI
+# (`pnpm run ios:run`), and a future release build never fights over the
+# same installed app / device-trust state. See AGENTS.md's iOS gotchas for
+# why the profile-trust dance has to be repeated per bundle id.
+configs:
+  Debug-Dev: debug
+  Debug-CLI: debug
+  Release-Prod: release
 configFiles:
-  Debug: Config/Debug.xcconfig
-  Release: Config/Debug.xcconfig
+  Debug-Dev: Config/Debug-Dev.xcconfig
+  Debug-CLI: Config/Debug-CLI.xcconfig
+  Release-Prod: Config/Release-Prod.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -23,7 +34,8 @@ settings:
     # account, fix it once in Xcode's Signing & Capabilities tab (Automatic
     # signing, pick your team), or update this value directly (Xcode's own
     # active account is the one that actually works — see AGENTS.md's iOS
-    # gotchas).
+    # gotchas). Same team across all three configs below — HealthKit needs
+    # it regardless of which app variant is running.
     DEVELOPMENT_TEAM: PLV3CNX63U
 targets:
   Thryve:
@@ -33,27 +45,59 @@ targets:
       - path: Thryve
     settings:
       base:
-        # Explicit App ID under the "Pulse" paid team (com.thryve.habbit's
-        # wildcard-derived id didn't carry over when switching teams in
-        # Xcode) — registered fresh under Pulse so the HealthKit-capable App
-        # ID actually exists there. com.dtskill.thryve.poc was tried first
-        # but was already registered to a different Apple account (bundle
-        # IDs are globally unique across all accounts, not just this team).
-        PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         CODE_SIGN_ENTITLEMENTS: Thryve/Thryve.entitlements
+      # Each config is a separate explicit App ID under Pulse — bundle IDs
+      # are globally unique across all Apple accounts (not just this team)
+      # and have gone stale/"not available" more than once already (see the
+      # history below), so don't assume any of these three stay valid
+      # forever without checking the Apple Developer portal first.
+      configs:
+        # Manual "Run" from Xcode's own scheme picker. History: com.thryve.
+        # habbit's wildcard-derived id didn't carry over when switching teams
+        # in Xcode; com.dtskill.thryve.poc was already registered to a
+        # different Apple account entirely; com.dtskill.thryve.habbit worked
+        # for a while but came back "not available" for this same team
+        # (confirmed twice — via `pnpm run ios:run` and again via a manual
+        # Xcode run — so it's genuinely stuck, not a fluke), which is also
+        # what pushed the CLI scheme onto habbit2 below. Moved to habbit.dev.
+        Debug-Dev:
+          PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit.dev
+          APP_DISPLAY_NAME: Thryve Dev
+        # `pnpm run ios:run` (apps/ios/scripts/run-device.sh) — kept separate
+        # from Dev so a headless CLI install never evicts/re-trust-breaks a
+        # manually-run Xcode debug build of the same app, and vice versa.
+        Debug-CLI:
+          PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit2
+          APP_DISPLAY_NAME: Thryve CLI
+        # Release build — not yet used for real distribution (no production
+        # backend is deployed; see Config/Release-Prod.xcconfig's
+        # API_BASE_URL placeholder and README's Tech Stack). Registered as
+        # its own explicit App ID so a future TestFlight/App Store archive
+        # doesn't collide with either dev-install id above.
+        Release-Prod:
+          PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit.prod
+          APP_DISPLAY_NAME: Thryve
     info:
       path: Generated/Info.plist
       properties:
         API_BASE_URL: $(API_BASE_URL)
+        # Per-config home-screen label (Thryve Dev / Thryve CLI / Thryve) so
+        # all three installs are distinguishable on the device — each also
+        # has its own bundle id above, but that's invisible on the home
+        # screen. See the APP_DISPLAY_NAME setting on each config below.
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIRequiresFullScreen: true
         # Local dev only — the backend runs on plain HTTP at a LAN IP (see
-        # Config/Debug.xcconfig). Tighten/remove once there's a real HTTPS
-        # endpoint to point at (see README's Tech Stack: self-hosted VPS).
+        # Config/Debug-Dev.xcconfig / Config/Debug-CLI.xcconfig). Tighten/
+        # remove once there's a real HTTPS endpoint to point at (see
+        # README's Tech Stack: self-hosted VPS) — including for
+        # Release-Prod, which still allows arbitrary loads until that
+        # exists.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         # Story 01-03's Health Sync screen reads (never writes) Resting HR/
@@ -90,14 +134,33 @@ targets:
     dependencies:
       - target: Thryve
 schemes:
-  Thryve:
+  Thryve-Dev:
     build:
       targets:
         Thryve: all
         ThryveTests: [test]
     run:
-      config: Debug
+      config: Debug-Dev
     test:
-      config: Debug
+      config: Debug-Dev
       targets:
         - ThryveTests
+  Thryve-CLI:
+    build:
+      targets:
+        Thryve: all
+        ThryveTests: [test]
+    run:
+      config: Debug-CLI
+    test:
+      config: Debug-CLI
+      targets:
+        - ThryveTests
+  Thryve-Prod:
+    build:
+      targets:
+        Thryve: all
+    run:
+      config: Release-Prod
+    archive:
+      config: Release-Prod

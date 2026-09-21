@@ -61,12 +61,17 @@ vitest.config.*.timestamp*
 /blob-report
 
 # iOS — Xcode project is generated from apps/ios/project.yml via xcodegen
-# (`pnpm run ios:generate`), never hand-edited or committed. Config/Debug.xcconfig
-# is likewise generated from apps/ios/.env by scripts/sync-env.sh.
+# (`pnpm run ios:generate`), never hand-edited or committed.
+# Config/Debug-Dev.xcconfig and Config/Debug-CLI.xcconfig (Thryve-Dev/
+# Thryve-CLI schemes) are likewise generated from apps/ios/.env by
+# scripts/sync-env.sh. Config/Release-Prod.xcconfig (Thryve-Prod scheme) is
+# NOT generated — it's checked in with a placeholder API_BASE_URL until a
+# real production backend exists.
 /apps/ios/*.xcodeproj
 /apps/ios/Generated
 /apps/ios/build
 /apps/ios/DerivedData
-/apps/ios/Config/Debug.xcconfig
+/apps/ios/Config/Debug-Dev.xcconfig
+/apps/ios/Config/Debug-CLI.xcconfig
 xcuserdata/
 *.xcuserstate

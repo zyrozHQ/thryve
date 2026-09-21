@@ -1,0 +1,7 @@
+// Checked into git (unlike Debug-Dev.xcconfig / Debug-CLI.xcconfig, which
+// are generated from apps/ios/.env and gitignored) — there is no per-
+// developer local value here, only a placeholder until a real production
+// backend exists. See README's Tech Stack (self-hosted VPS, not yet
+// deployed). Update this in place once that endpoint is live; keep the
+// trailing slash — APIClient resolves endpoint paths against it.
+API_BASE_URL = https://TODO-production-backend-not-deployed-yet.example.com/api/
