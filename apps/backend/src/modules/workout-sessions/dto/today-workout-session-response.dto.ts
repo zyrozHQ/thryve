@@ -1,0 +1,38 @@
+import { DayOfWeek } from '../../habits/schemas/habit.schema';
+import { PlannerEntryResponseDto } from '../../planner/dto/planner-day-response.dto';
+
+/**
+ * `docs/spec/idea.md`'s Current Workout CTA card also describes a
+ * per-workout "name" (e.g. "HEAVY PUSH DAY") and "category tag" (e.g.
+ * "STRENGTH") — both pure Stitch-mockup flavor text with no backing data
+ * anywhere in this app's model (the Planner has no name/category concept
+ * for a day's plan, only an ordered exercise list). Dropped here rather
+ * than fabricated, the same call already made for the Workout Ledger's
+ * unsupported Duration/Total Weight Moved fields (`docs/spec/spec.md`'s
+ * step-03 scope decision) — see Story 06-01's workflow log for the full
+ * reasoning and the flag for product to weigh in on.
+ */
+export class TodayWorkoutExerciseResponseDto extends PlannerEntryResponseDto {
+  isDone!: boolean;
+
+  static fromEntry(entry: PlannerEntryResponseDto, isDone: boolean): TodayWorkoutExerciseResponseDto {
+    const dto = new TodayWorkoutExerciseResponseDto();
+    Object.assign(dto, entry);
+    dto.isDone = isDone;
+    return dto;
+  }
+}
+
+export class TodayWorkoutSessionResponseDto {
+  day!: DayOfWeek;
+  isRestDay!: boolean;
+  exercises!: TodayWorkoutExerciseResponseDto[];
+
+  static from(day: DayOfWeek, exercises: TodayWorkoutExerciseResponseDto[]): TodayWorkoutSessionResponseDto {
+    const dto = new TodayWorkoutSessionResponseDto();
+    dto.day = day;
+    dto.isRestDay = exercises.length === 0;
+    dto.exercises = exercises;
+    return dto;
+  }
+}

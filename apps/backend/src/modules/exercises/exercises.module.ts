@@ -9,6 +9,6 @@ import { ExercisesRepository } from './exercises.repository';
   imports: [MongooseModule.forFeature([{ name: Exercise.name, schema: ExerciseSchema }])],
   controllers: [ExercisesController],
   providers: [ExercisesService, ExercisesRepository],
-  exports: [MongooseModule],
+  exports: [MongooseModule, ExercisesRepository],
 })
 export class ExercisesModule {}

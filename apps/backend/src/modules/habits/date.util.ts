@@ -1,3 +1,5 @@
+import { DayOfWeek } from './schemas/habit.schema';
+
 /**
  * Formats `date` as "YYYY-MM-DD" using its own local-time components —
  * deliberately NOT `date.toISOString().slice(0, 10)`, which reads UTC and
@@ -27,4 +29,23 @@ export function startOfDay(date: Date): Date {
  * incorrectly the way naively adding `86400000` ms could. */
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+// `Date.prototype.getDay()`'s 0-indexed-from-Sunday order.
+const JS_DAY_TO_DAY_OF_WEEK: readonly DayOfWeek[] = [
+  DayOfWeek.Sun,
+  DayOfWeek.Mon,
+  DayOfWeek.Tue,
+  DayOfWeek.Wed,
+  DayOfWeek.Thu,
+  DayOfWeek.Fri,
+  DayOfWeek.Sat,
+];
+
+/** `date`'s local-calendar weekday — shared by `HabitsService.findDue` and
+ * `WorkoutSessionsService` (Story 06-01), both of which need "today's
+ * weekday" in the same local-time-safe sense as every other date helper
+ * here. */
+export function dayOfWeekFor(date: Date): DayOfWeek {
+  return JS_DAY_TO_DAY_OF_WEEK[date.getDay()];
 }

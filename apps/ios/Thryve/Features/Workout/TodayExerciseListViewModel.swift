@@ -1,0 +1,117 @@
+import Foundation
+
+/// Today's Exercise List (`docs/spec/idea.md`) — Story 06-01 built this as
+/// a screen shell; Story 06-02 wires the real DONE/MARK AS DONE toggle;
+/// Story 06-05 adds the COMPLETE WORKOUT gate + Completion Summary.
+/// Uses `WorkoutSessionRepository` exclusively (not `PlannerRepository`)
+/// since `GET /workout-sessions/today` already returns today's Planner
+/// entries fully resolved *and* merged with today's completion state —
+/// this list's content genuinely is that response, just rendered as a
+/// different screen than the Dashboard card.
+@Observable
+@MainActor
+final class TodayExerciseListViewModel {
+    private let workoutSessionRepository: WorkoutSessionRepository
+    private let exerciseRepository: ExerciseRepository
+    /// Always the device's real current weekday — known immediately,
+    /// without waiting on the network fetch, since "today" is deterministic
+    /// client-side (same `DayOfWeek.today` the Planner already uses).
+    let day: DayOfWeek
+
+    private(set) var exercises: [TodayWorkoutExercise] = []
+    private(set) var isLoading = false
+    /// Exercise ids with a done/un-done request currently in flight —
+    /// mirrors `WorkoutViewModel.togglingHabitIds`' same guard against a
+    /// double-tap firing a second, racing request.
+    private(set) var togglingExerciseIds: Set<String> = []
+    /// Story 06-03: the full catalog `Exercise` for whichever row was
+    /// tapped (outside its DONE pill) — `TodayWorkoutExercise` only carries
+    /// the sparse Planner-derived shape, not everything `ExerciseDetailView`
+    /// needs, so this is fetched on demand rather than reused directly.
+    /// Drives `TodayExerciseListView`'s `navigationDestination(item:)`.
+    private(set) var selectedExercise: Exercise?
+    /// The one row (by `exerciseId`) currently fetching its detail, if any
+    /// — lets the row show a brief loading state instead of a dead tap.
+    private(set) var loadingDetailExerciseId: String?
+    /// Story 06-05: set once `POST .../complete` succeeds — drives
+    /// `TodayExerciseListView`'s push to Completion Summary.
+    private(set) var completionSummary: WorkoutCompletionSummary?
+    private(set) var isCompleting = false
+    private(set) var completionErrorMessage: String?
+
+    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, day: DayOfWeek = .today) {
+        self.workoutSessionRepository = workoutSessionRepository
+        self.exerciseRepository = exerciseRepository
+        self.day = day
+    }
+
+    func onAppear() async {
+        isLoading = true
+        defer { isLoading = false }
+        exercises = (try? await workoutSessionRepository.fetchToday())?.exercises ?? []
+    }
+
+    /// Criterion 1: reversible any number of times, same day. Criterion 2:
+    /// only ever replaces the one matching array element, by `exerciseId`
+    /// — every other card's state is untouched.
+    func toggleDone(_ exercise: TodayWorkoutExercise) async {
+        guard !togglingExerciseIds.contains(exercise.exerciseId) else { return }
+        togglingExerciseIds.insert(exercise.exerciseId)
+        defer { togglingExerciseIds.remove(exercise.exerciseId) }
+
+        guard let index = exercises.firstIndex(where: { $0.exerciseId == exercise.exerciseId }) else { return }
+        do {
+            let updated = try await workoutSessionRepository.setExerciseDone(exerciseId: exercise.exerciseId, isDone: !exercise.isDone)
+            exercises[index] = updated
+        } catch {
+            // Leave the card in its prior state — see WorkoutViewModel's
+            // `toggleHabit` for the same "revert/leave-as-is on failure"
+            // reasoning applied to habits.
+        }
+    }
+
+    /// Criterion 1 (06-03): the non-DONE-pill tap zone. Fails silently
+    /// (stays on the list) rather than surfacing an error — a missing
+    /// exercise detail isn't worth a dedicated error UI for this entry point.
+    func selectExercise(_ exercise: TodayWorkoutExercise) async {
+        guard loadingDetailExerciseId == nil else { return }
+        loadingDetailExerciseId = exercise.exerciseId
+        defer { loadingDetailExerciseId = nil }
+        selectedExercise = try? await exerciseRepository.fetchExercise(id: exercise.exerciseId)
+    }
+
+    /// Called once the pushed detail screen is dismissed — otherwise the
+    /// same exercise couldn't be re-selected (`navigationDestination(item:)`
+    /// only fires on a nil→non-nil transition).
+    func clearSelectedExercise() {
+        selectedExercise = nil
+    }
+
+    /// Criterion 1/2 (06-05): enabled only while every one of today's
+    /// planned exercises is currently DONE — recomputed live from
+    /// `exercises` on every access, never cached, so un-marking one
+    /// immediately re-disables it.
+    var canComplete: Bool {
+        !exercises.isEmpty && exercises.allSatisfy(\.isDone)
+    }
+
+    /// Criterion 3: opens Completion Summary on success. The server
+    /// re-validates "all done" itself (never trusts `canComplete` alone),
+    /// so a stale local state still fails safely with a 409, surfaced here
+    /// as `completionErrorMessage`.
+    func completeWorkout() async {
+        guard canComplete, !isCompleting else { return }
+        isCompleting = true
+        defer { isCompleting = false }
+        do {
+            completionSummary = try await workoutSessionRepository.completeToday()
+            completionErrorMessage = nil
+        } catch {
+            completionErrorMessage = "Couldn't complete the workout. Try again."
+        }
+    }
+
+    func clearCompletionSummary() {
+        completionSummary = nil
+    }
+}

@@ -28,7 +28,9 @@ struct AppRootView: View {
                     onClearCache: viewModel.resetOnboarding,
                     healthMetricsRepository: appEnvironment.healthMetricsRepository,
                     exerciseRepository: appEnvironment.exerciseRepository,
-                    habitRepository: appEnvironment.habitRepository
+                    habitRepository: appEnvironment.habitRepository,
+                    plannerRepository: appEnvironment.plannerRepository,
+                    workoutSessionRepository: appEnvironment.workoutSessionRepository
                 )
             }
         }

@@ -81,6 +81,36 @@ enum DayOfWeek: String, Codable, CaseIterable, Identifiable {
         case .sun: "SUN"
         }
     }
+
+    /// Full name, e.g. "FRIDAY" — the Planner add-exercise flow's CTA copy
+    /// (Story 05-02, `docs/spec/spec.md#04`: "ADD TO FRIDAY'S PLAN"), which
+    /// spells the day out in full rather than using `abbreviation`.
+    var fullName: String {
+        switch self {
+        case .mon: "MONDAY"
+        case .tue: "TUESDAY"
+        case .wed: "WEDNESDAY"
+        case .thu: "THURSDAY"
+        case .fri: "FRIDAY"
+        case .sat: "SATURDAY"
+        case .sun: "SUNDAY"
+        }
+    }
+
+    /// Today's day-of-week in the device's current calendar — the Exercise
+    /// Planner's (Story 05-01) default selected day when it first opens.
+    static var today: DayOfWeek {
+        // Calendar's `.weekday` component is 1 = Sunday ... 7 = Saturday.
+        switch Calendar.current.component(.weekday, from: Date()) {
+        case 1: .sun
+        case 2: .mon
+        case 3: .tue
+        case 4: .wed
+        case 5: .thu
+        case 6: .fri
+        default: .sat
+        }
+    }
 }
 
 /// Mirrors backend `CreateHabitDto` — the write body for `POST /habits`.

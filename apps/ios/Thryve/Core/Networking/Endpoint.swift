@@ -53,6 +53,10 @@ struct Endpoint {
         Endpoint(path: "exercises/\(id)/related", method: .get)
     }
 
+    static func exercise(id: String) -> Endpoint {
+        Endpoint(path: "exercises/\(id)", method: .get)
+    }
+
     static func createHabit(_ request: CreateHabitRequest) throws -> Endpoint {
         let body = try JSONEncoder().encode(request)
         return Endpoint(path: "habits", method: .post, body: body)
@@ -83,4 +87,31 @@ struct Endpoint {
     static func unmarkHabitDone(id: String, date: String) -> Endpoint {
         Endpoint(path: "habits/\(id)/completions/\(date)", method: .delete)
     }
+
+    static func planner(day: DayOfWeek) -> Endpoint {
+        Endpoint(path: "planner/\(day.rawValue)", method: .get)
+    }
+
+    static func addPlannerExercise(day: DayOfWeek, exerciseId: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(AddPlannerExerciseRequest(exerciseId: exerciseId))
+        return Endpoint(path: "planner/\(day.rawValue)/exercises", method: .post, body: body)
+    }
+
+    static func updatePlannerExercise(day: DayOfWeek, entryId: String, sets: Int, reps: Int, weight: Double?) throws -> Endpoint {
+        let body = try JSONEncoder().encode(UpdatePlannerExerciseRequest(sets: sets, reps: reps, weight: weight))
+        return Endpoint(path: "planner/\(day.rawValue)/exercises/\(entryId)", method: .patch, body: body)
+    }
+
+    static func deletePlannerExercise(day: DayOfWeek, entryId: String) -> Endpoint {
+        Endpoint(path: "planner/\(day.rawValue)/exercises/\(entryId)", method: .delete)
+    }
+
+    static let todayWorkoutSession = Endpoint(path: "workout-sessions/today", method: .get)
+
+    static func setWorkoutExerciseDone(exerciseId: String, isDone: Bool) throws -> Endpoint {
+        let body = try JSONEncoder().encode(SetWorkoutExerciseDoneRequest(isDone: isDone))
+        return Endpoint(path: "workout-sessions/today/exercises/\(exerciseId)", method: .patch, body: body)
+    }
+
+    static let completeTodayWorkoutSession = Endpoint(path: "workout-sessions/today/complete", method: .post)
 }

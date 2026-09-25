@@ -13,9 +13,12 @@ struct ExerciseDetailView: View {
     // stops looping (and can be deallocated mid-playback) the moment
     // nothing holds a strong reference to it.
     @State private var playerLooper: AVPlayerLooper?
+    // Story 05-02, spec step 7: a successful add-to-plan pops back to the
+    // Library list, not out to the Planner.
+    @Environment(\.dismiss) private var dismiss
 
-    init(exercise: Exercise, exerciseRepository: ExerciseRepository) {
-        _viewModel = State(initialValue: ExerciseDetailViewModel(exercise: exercise, exerciseRepository: exerciseRepository))
+    init(exercise: Exercise, exerciseRepository: ExerciseRepository, context: ExerciseDetailContext = .libraryTab) {
+        _viewModel = State(initialValue: ExerciseDetailViewModel(exercise: exercise, exerciseRepository: exerciseRepository, context: context))
     }
 
     var body: some View {
@@ -46,7 +49,12 @@ struct ExerciseDetailView: View {
                     // conditionally omit, since this app never modeled
                     // those fields at all.
 
-                    addToWorkoutButton
+                    // Story 06-03, Criterion 2: suppressed entirely (not
+                    // rendered at all) when reached from Today's Exercise
+                    // List — the exercise is already part of today's workout.
+                    if viewModel.showsAddCTA {
+                        addToWorkoutButton
+                    }
                 }
                 .padding(.horizontal, Spacing.containerMargin)
                 .padding(.top, Spacing.containerMargin)
@@ -184,24 +192,43 @@ struct ExerciseDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    // MARK: - Criterion 5: correctly labeled for the Library entry point
-    //
-    // Real add-to-workout semantics land with Epic 06 (Workout Execution) —
-    // this story only needs the CTA present and correctly labeled.
+    // MARK: - Criterion 5 (02-03) / Criteria 2-5 (05-02): context-sensitive
+    // add CTA. `.libraryTab` stays an intentional no-op — real add-to-
+    // current-workout semantics land with Epic 06. `.plannerDay` performs
+    // the real `POST` and pops back to the Library list on success.
 
     private var addToWorkoutButton: some View {
-        Button {
-            // Intentional no-op — see comment above.
-        } label: {
-            Text("ADD TO CURRENT WORKOUT")
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Button {
+                Task {
+                    if await viewModel.addToPlan() {
+                        dismiss()
+                    }
+                }
+            } label: {
+                Group {
+                    if viewModel.isAdding {
+                        ProgressView().tint(Color.thryveOnPrimary)
+                    } else {
+                        Text(viewModel.ctaTitle)
+                    }
+                }
                 .font(.thryveHeadlineMedium)
                 .tracking(1)
-                .foregroundStyle(Color.thryveOnPrimary)
+                .foregroundStyle(viewModel.isCTADisabled ? Color.thryveOnSurfaceVariant : Color.thryveOnPrimary)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Color.thryvePrimaryContainer)
+                .background(viewModel.isCTADisabled ? Color.thryveSurfaceContainerHigh : Color.thryvePrimaryContainer)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            .buttonStyle(.plain)
+            .disabled(viewModel.isCTADisabled)
+
+            if let error = viewModel.addErrorMessage {
+                Text(error)
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(.red)
+            }
         }
-        .buttonStyle(.plain)
     }
 }
 

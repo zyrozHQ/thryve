@@ -29,6 +29,7 @@ final class LibraryViewModelTests: XCTestCase {
         }
 
         func fetchRelatedExercises(id: String) async throws -> [Exercise] { [] }
+        func fetchExercise(id: String) async throws -> Exercise { fatalError("not used") }
     }
 
     private func makeExercise(id: String) -> Exercise {

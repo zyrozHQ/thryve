@@ -14,6 +14,11 @@ struct AppRootNavigation: View {
     /// Threaded down to the Habits tab (Story 03-01) and the Workout tab's
     /// Daily Habits preview (Story 04-01).
     let habitRepository: HabitRepository
+    /// Threaded down to the Progress tab's Exercise Planner row (Story 05-01).
+    let plannerRepository: PlannerRepository
+    /// Threaded down to the Workout tab's Current Workout CTA card and
+    /// Today's Exercise List (Stories 06-01/06-02).
+    let workoutSessionRepository: WorkoutSessionRepository
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -38,11 +43,17 @@ struct AppRootNavigation: View {
             WorkoutView(
                 healthMetricsRepository: healthMetricsRepository,
                 habitRepository: habitRepository,
+                workoutSessionRepository: workoutSessionRepository,
+                exerciseRepository: exerciseRepository,
                 onNavigateToHabits: { selectedTab = .habits }
             )
         case .habits: HabitsView(habitRepository: habitRepository)
-        case .library: LibraryView(exerciseRepository: exerciseRepository)
-        case .progress: ProgressTabView(onClearCache: onClearCache)
+        // `LibraryView` no longer owns its own `NavigationStack` (Story
+        // 05-02) — it's provided here so the tab root still gets one, while
+        // the Planner's own push of `LibraryView` reuses its stack instead.
+        case .library: NavigationStack { LibraryView(exerciseRepository: exerciseRepository) }
+        case .progress:
+            ProgressTabView(onClearCache: onClearCache, plannerRepository: plannerRepository, exerciseRepository: exerciseRepository)
         }
     }
 }

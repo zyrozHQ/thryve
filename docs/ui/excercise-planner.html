@@ -1,0 +1,330 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "outline": "#849495",
+                "on-primary-fixed": "#002022",
+                "error": "#ffb4ab",
+                "primary": "#dbfcff",
+                "inverse-surface": "#e2e2e6",
+                "on-primary": "#00363a",
+                "surface-container-high": "#282a2d",
+                "on-secondary": "#283500",
+                "surface": "#111316",
+                "on-surface": "#e2e2e6",
+                "tertiary": "#fff3f4",
+                "on-primary-container": "#006970",
+                "secondary-fixed-dim": "#abd600",
+                "secondary": "#ffffff",
+                "on-tertiary-fixed-variant": "#90003b",
+                "surface-container-low": "#1a1c1f",
+                "on-primary-fixed-variant": "#004f54",
+                "surface-dim": "#111316",
+                "tertiary-fixed": "#ffd9de",
+                "tertiary-fixed-dim": "#ffb2bf",
+                "surface-bright": "#37393d",
+                "on-background": "#e2e2e6",
+                "on-secondary-fixed": "#161e00",
+                "on-secondary-container": "#556d00",
+                "on-tertiary-container": "#ba0f50",
+                "on-error": "#690005",
+                "surface-variant": "#333538",
+                "secondary-container": "#c3f400",
+                "error-container": "#93000a",
+                "on-surface-variant": "#b9cacb",
+                "surface-tint": "#00dbe9",
+                "primary-fixed-dim": "#00dbe9",
+                "outline-variant": "#3b494b",
+                "on-error-container": "#ffdad6",
+                "surface-container-highest": "#333538",
+                "background": "#111316",
+                "primary-fixed": "#7df4ff",
+                "tertiary-container": "#ffcdd4",
+                "primary-container": "#00f0ff",
+                "on-secondary-fixed-variant": "#3c4d00",
+                "inverse-primary": "#006970",
+                "inverse-on-surface": "#2f3034",
+                "surface-container": "#1e2023",
+                "on-tertiary-fixed": "#3f0016",
+                "secondary-fixed": "#c3f400",
+                "on-tertiary": "#660027",
+                "surface-container-lowest": "#0c0e11"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "unit": "4px",
+                "xl": "40px",
+                "gutter": "12px",
+                "xs": "4px",
+                "container-margin": "20px",
+                "lg": "24px",
+                "sm": "8px",
+                "md": "16px"
+        },
+        "fontFamily": {
+                "headline-md": [
+                        "Bebas Neue"
+                ],
+                "display-lg": [
+                        "Bebas Neue"
+                ],
+                "headline-lg": [
+                        "Bebas Neue"
+                ],
+                "body-md": [
+                        "Hanken Grotesk"
+                ],
+                "body-lg": [
+                        "Hanken Grotesk"
+                ],
+                "stat-value": [
+                        "Bebas Neue"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ]
+        },
+        "fontSize": {
+                "headline-md": [
+                        "24px",
+                        {
+                                "lineHeight": "28px",
+                                "letterSpacing": "0.03em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "display-lg": [
+                        "48px",
+                        {
+                                "lineHeight": "48px",
+                                "letterSpacing": "0.02em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "36px",
+                                "letterSpacing": "0.03em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-lg": [
+                        "18px",
+                        {
+                                "lineHeight": "26px",
+                                "fontWeight": "500"
+                        }
+                ],
+                "stat-value": [
+                        "40px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "fontWeight": "700"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        .inner-stroke {
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        .monolith-bleed { font-size: clamp(80px, 15vw, 200px); letter-spacing: -0.05em; line-height: 0.8; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #000; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #00dbe9; }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen pb-24 md:pb-0 overflow-x-hidden selection:bg-primary-container selection:text-surface">
+<!-- Main Container -->
+<div class="relative flex min-h-screen w-full flex-col bg-background">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky bg-background border-b border-surface-container-highest z-40">
+<div class="flex justify-between items-center px-container-margin h-16 w-full">
+<div class="flex items-center gap-sm cursor-pointer hover:opacity-80 transition-opacity">
+<button class="text-on-background hover:text-primary-fixed-dim transition-colors"><span class="material-symbols-outlined !text-headline-lg">arrow_back</span></button>
+</div>
+<h1 class="font-headline-md text-headline-md text-primary-fixed-dim uppercase tracking-wider">KINETIC PULSE</h1>
+<div class="flex items-center cursor-pointer hover:opacity-80 transition-opacity text-primary-fixed-dim">
+<span class="inline-block bg-surface-container px-sm py-xs rounded-full font-label-caps text-label-caps text-primary-fixed-dim border border-primary-fixed-dim/30">PLAN_MODE</span>
+</div>
+</div>
+</header>
+<!-- Weekly Calendar Section -->
+<nav class="w-full flex overflow-x-auto hide-scrollbar gap-sm py-lg px-container-margin snap-x snap-mandatory bg-background">
+<button class="flex flex-col items-center justify-center min-w-[72px] rounded-xl flex-shrink-0 snap-start hover:scale-105 transition-transform active bg-primary-container inner-stroke h-20 py-md"><span class="font-label-caps text-label-caps text-secondary">M</span></button>
+<button class="flex flex-col items-center justify-center min-w-[72px] rounded-xl flex-shrink-0 snap-start hover:opacity-100 transition-opacity bg-surface-container opacity-60 h-20 py-md"><span class="font-label-caps text-label-caps text-on-surface-variant">T</span></button>
+<button class="flex flex-col items-center justify-center min-w-[72px] bg-surface-container rounded-xl flex-shrink-0 snap-start opacity-60 hover:opacity-100 transition-opacity h-20 py-md"><span class="font-label-caps text-label-caps text-on-surface-variant">W</span></button>
+<button class="flex flex-col items-center justify-center min-w-[72px] bg-surface-container rounded-xl flex-shrink-0 snap-start opacity-60 hover:opacity-100 transition-opacity h-20 py-md"><span class="font-label-caps text-label-caps text-on-surface-variant">T</span></button>
+<button class="flex flex-col items-center justify-center min-w-[72px] bg-surface-container rounded-xl flex-shrink-0 snap-start opacity-60 hover:opacity-100 transition-opacity h-20 py-md"><span class="font-label-caps text-label-caps text-on-surface-variant">F</span></button>
+<button class="flex flex-col items-center justify-center min-w-[72px] bg-surface-container rounded-xl flex-shrink-0 snap-start opacity-60 hover:opacity-100 transition-opacity h-20 py-md"><span class="font-label-caps text-label-caps text-on-surface-variant">S</span></button>
+<button class="flex flex-col items-center justify-center min-w-[72px] bg-surface-container rounded-xl flex-shrink-0 snap-start opacity-60 hover:opacity-100 transition-opacity h-20 py-md"><span class="font-label-caps text-label-caps text-on-surface-variant">S</span></button>
+</nav>
+<!-- Main Content -->
+<main class="px-container-margin py-lg flex flex-col gap-xl max-w-4xl mx-auto flex-1 w-full">
+<!-- Exercise Section: SQUAT_MAX -->
+<section class="flex flex-col gap-md">
+<div class="bg-[#2C3036] rounded-xl overflow-hidden inner-stroke">
+<div class="h-64 w-full relative" data-alt="A high-contrast, black and white gritty anatomical study of human leg musculature during a heavy squat. The image uses a stark halftone dot pattern and glitch aesthetics, with sharp cyan digital artifacts. Minimalist brutalist style, harsh shadows, clinical yet aggressive atmosphere." style="background-image: url(&quot;https://apilyfta.com/static/GymvisualPNG/18311101-Rotating-Neck-Stretch_Neck_small.png&quot;); background-size: contain; background-position: right center; background-repeat: no-repeat;">
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-80"></div>
+<div class="absolute bottom-md left-md">
+<span class="inline-block bg-surface-container px-sm py-xs rounded-full font-label-caps text-label-caps text-primary-fixed-dim border border-primary-fixed-dim/30 mb-sm">Ex 01</span>
+<h3 class="font-headline-lg text-display-lg text-on-surface leading-none">SQUAT<br>MAX_EFFORT</h3>
+</div>
+</div>
+<div class="p-md bg-[#1E2126] flex flex-col gap-md">
+<div class="grid grid-cols-3 gap-sm">
+<div class="bg-surface-container rounded-lg p-sm inner-stroke flex flex-col items-center justify-center">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">SETS</p>
+<p class="font-stat-value text-stat-value text-primary-fixed-dim">05</p>
+</div>
+<div class="bg-surface-container rounded-lg p-sm inner-stroke flex flex-col items-center justify-center">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">REPS</p>
+<p class="font-stat-value text-stat-value text-primary-fixed-dim">03</p>
+</div>
+<div class="bg-surface-container rounded-lg p-sm inner-stroke flex flex-col items-center justify-center">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">Weight</p>
+<p class="font-stat-value text-stat-value text-primary-fixed-dim">09</p>
+</div>
+</div>
+<button class="w-full bg-surface-container hover:bg-surface-variant text-on-surface font-headline-md text-headline-md py-sm rounded-lg transition-colors border border-outline-variant">
+                            DELETE
+                        </button>
+</div>
+</div>
+</section>
+<!-- Exercise Section: DEADLIFT_PROTO -->
+<section class="flex flex-col gap-md">
+<div class="bg-[#2C3036] rounded-xl overflow-hidden inner-stroke">
+<div class="h-64 w-full relative" data-alt="A stark, high-contrast black and white photography of a massive steel barbell resting on a textured concrete floor. Sharp overhead lighting creates long, aggressive shadows. The aesthetic is brutalist and industrial, with cyan digital data overlays and glitch patterns." style="background-image: url(&quot;https://apilyfta.com/static/GymvisualPNG/44301101-Weighted-Side-Lying-Side-Neck-Raise_Neck_small.png&quot;); background-size: contain; background-position: center center; background-repeat: no-repeat;">
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-80"></div>
+<div class="absolute bottom-md left-md">
+<span class="inline-block bg-surface-container px-sm py-xs rounded-full font-label-caps text-label-caps text-primary-fixed-dim border border-primary-fixed-dim/30 mb-sm">Ex 02</span>
+<h3 class="font-headline-lg text-display-lg text-on-surface leading-none">POSTERIOR<br>CHAIN_X</h3>
+</div>
+</div>
+<div class="p-md bg-[#1E2126] flex flex-col gap-md">
+<div class="grid grid-cols-3 gap-sm">
+<div class="bg-surface-container rounded-lg p-sm inner-stroke flex flex-col items-center justify-center">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">TARGET_LOAD</p>
+<p class="font-headline-md text-headline-md text-primary-fixed-dim">525 LB</p>
+</div>
+<div class="bg-surface-container rounded-lg p-sm inner-stroke flex flex-col items-center justify-center">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">REST</p>
+<p class="font-headline-md text-headline-md text-primary-fixed-dim">180s</p>
+</div>
+<div class="bg-surface-container rounded-lg p-sm inner-stroke flex flex-col items-center justify-center">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">TEMPO</p>
+<p class="font-headline-md text-headline-md text-primary-fixed-dim">20X1</p>
+</div>
+</div>
+<button class="w-full bg-surface-container hover:bg-surface-variant text-on-surface font-headline-md text-headline-md py-sm rounded-lg transition-colors border border-outline-variant">
+                            DELETE
+                        </button>
+</div>
+</div>
+</section>
+<!-- Atmospheric Text (Optional/Kept for content parity) -->
+<section class="py-lg flex flex-col items-center justify-center opacity-40">
+
+
+<p class="font-display-lg text-headline-lg text-on-surface-variant">ZERO_FAILURE</p>
+</section>
+<button class="fixed bottom-24 right-6 w-16 h-16 rounded-full bg-primary-container flex items-center justify-center text-on-primary shadow-[0_10px_30px_rgba(0,240,255,0.5)] z-50">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button></main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-2 bg-surface-container-lowest border-t border-outline-variant z-50 pb-safe">
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">fitness_center</span>
+<span class="font-label-caps text-label-caps mt-xs">Workout</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">check_circle</span>
+<span class="font-label-caps text-label-caps mt-xs">Habits</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu_book</span>
+<span class="font-label-caps text-label-caps mt-xs">Library</span>
+</div>
+<div class="flex flex-col items-center justify-center rounded-xl px-4 py-1 hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200 text-secondary-fixed bg-secondary-container/10">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">insights</span>
+<span class="font-label-caps text-label-caps mt-xs">Progress</span>
+</div>
+</nav>
+</div>
+<script>
+        const dayButtons = document.querySelectorAll('nav button');
+        dayButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                dayButtons.forEach(b => {
+                    b.classList.remove('bg-[#2C3036]', 'inner-stroke');
+                    b.classList.add('bg-surface-container', 'opacity-60');
+                    b.querySelector('.text-primary-fixed-dim')?.classList.replace('text-primary-fixed-dim', 'text-on-surface-variant');
+                    b.querySelectorAll('.text-primary-fixed-dim')[1]?.classList.replace('text-primary-fixed-dim', 'text-on-background');
+                    b.querySelector('.bg-primary-fixed-dim')?.classList.replace('bg-primary-fixed-dim', 'bg-surface-variant');
+                });
+                
+                btn.classList.add('bg-[#2C3036]', 'inner-stroke');
+                btn.classList.remove('bg-surface-container', 'opacity-60');
+                
+                const labels = btn.querySelectorAll('span');
+                if(labels.length > 0) {
+                    labels[0].classList.replace('text-on-surface-variant', 'text-primary-fixed-dim');
+                    labels[1].classList.replace('text-on-background', 'text-primary-fixed-dim');
+                }
+                const dot = btn.querySelector('div');
+                if(dot) dot.classList.replace('bg-surface-variant', 'bg-primary-fixed-dim');
+                
+                btn.classList.add('scale-105');
+                setTimeout(() => btn.classList.remove('scale-105'), 150);
+            });
+        });
+    </script>
+
+
+</body></html>

@@ -64,7 +64,7 @@ xcodebuild build \
   -derivedDataPath "${DERIVED_DATA}" \
   -allowProvisioningUpdates
 
-APP_PATH="${DERIVED_DATA}/Build/Products/Debug-iphoneos/Thryve.app"
+APP_PATH="${DERIVED_DATA}/Build/Products/Debug-CLI-iphoneos/Thryve.app"
 if [ ! -d "${APP_PATH}" ]; then
   echo "error: build succeeded but ${APP_PATH} wasn't found." >&2
   exit 1

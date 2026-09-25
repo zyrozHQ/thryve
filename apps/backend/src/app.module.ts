@@ -9,6 +9,8 @@ import { HealthModule } from './modules/health/health.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
 import { HabitsModule } from './modules/habits/habits.module';
+import { PlannerModule } from './modules/planner/planner.module';
+import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessions.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { HabitsModule } from './modules/habits/habits.module';
     ProfileModule,
     ExercisesModule,
     HabitsModule,
+    PlannerModule,
+    WorkoutSessionsModule,
   ],
 })
 export class AppModule implements NestModule {

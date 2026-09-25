@@ -1,21 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { dayOfWeekFor } from './date.util';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitCompletionsRepository } from './habit-completions.repository';
 import { HabitStreakService } from './habit-streak.service';
 import { HabitsRepository } from './habits.repository';
-import { DayOfWeek, Habit, HabitDocument, HabitRepeat } from './schemas/habit.schema';
-
-// `Date.prototype.getDay()`'s 0-indexed-from-Sunday order.
-const JS_DAY_TO_DAY_OF_WEEK: readonly DayOfWeek[] = [
-  DayOfWeek.Sun,
-  DayOfWeek.Mon,
-  DayOfWeek.Tue,
-  DayOfWeek.Wed,
-  DayOfWeek.Thu,
-  DayOfWeek.Fri,
-  DayOfWeek.Sat,
-];
+import { Habit, HabitDocument, HabitRepeat } from './schemas/habit.schema';
 
 @Injectable()
 export class HabitsService {
@@ -113,7 +103,7 @@ export class HabitsService {
       throw new BadRequestException(`${dateStr} is not a valid calendar date`);
     }
 
-    const dayOfWeek = JS_DAY_TO_DAY_OF_WEEK[date.getDay()];
+    const dayOfWeek = dayOfWeekFor(date);
     const [habits, doneHabitIds] = await Promise.all([
       this.repository.findDueOn(dayOfWeek),
       this.completionsRepository.findDoneHabitIds(dateStr),

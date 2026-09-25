@@ -11,9 +11,27 @@ import UIKit
 struct ProgressTabView: View {
     @State private var viewModel: ProgressTabViewModel
     @State private var showClearCacheConfirmation = false
+    let plannerRepository: PlannerRepository
+    let exerciseRepository: ExerciseRepository
 
-    init(onClearCache: @escaping () -> Void) {
+    /// SwiftUI's `NavigationStack` requires *one consistent* navigation
+    /// mechanism all the way down a given push chain — mixing the classic
+    /// `NavigationLink(destination:)` API with the value-based
+    /// `NavigationLink(value:)` + `navigationDestination(for:)` API across
+    /// different levels of nesting causes deeper `navigationDestination`
+    /// registrations to silently fail (confirmed live: Planner's + →
+    /// Library → tap-a-row chain didn't reach Exercise Video Demo until
+    /// *every* level, starting here at the stack's own root, used the
+    /// value-based style). `PlannerView`'s own further push to `LibraryView`
+    /// follows the same rule for the same reason.
+    private enum Route: Hashable {
+        case planner
+    }
+
+    init(onClearCache: @escaping () -> Void, plannerRepository: PlannerRepository, exerciseRepository: ExerciseRepository) {
         _viewModel = State(initialValue: ProgressTabViewModel(onClearCache: onClearCache))
+        self.plannerRepository = plannerRepository
+        self.exerciseRepository = exerciseRepository
     }
 
     var body: some View {
@@ -32,6 +50,12 @@ struct ProgressTabView: View {
                     .fill(Color.thryveOutline.opacity(0.2))
                     .frame(height: 1)
 
+                toolsSection
+
+                Rectangle()
+                    .fill(Color.thryveOutline.opacity(0.2))
+                    .frame(height: 1)
+
                 developerSection
 
                 Spacer()
@@ -40,12 +64,29 @@ struct ProgressTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color.thryveSurface)
             .navigationTitle(viewModel.title)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .planner:
+                    PlannerView(plannerRepository: plannerRepository, exerciseRepository: exerciseRepository)
+                }
+            }
         }
         .alert("Cache Cleared", isPresented: $showClearCacheConfirmation) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Local app data was reset — onboarding will show again. iOS doesn't let apps revoke permissions already granted (Health included); reset those yourself via Settings if needed.")
         }
+    }
+
+    // MARK: - Story 05-01: reaches the Planner as a pushed screen, not a
+    // tab switch — `docs/spec/idea.md`'s "unlabeled tools group".
+
+    private var toolsSection: some View {
+        NavigationLink(value: Route.planner) {
+            row(title: "Exercise Planner", systemImage: "chevron.right")
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
     }
 
     private var developerSection: some View {

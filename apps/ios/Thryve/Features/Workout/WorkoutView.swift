@@ -12,21 +12,46 @@ import SwiftUI
 /// data models that don't exist until later epics:
 ///
 /// - **Real:** Apple Health current-day steps/calories (`HealthMetrics`,
-///   Story 01-03's live HealthKit integration), the day navigator, and the
-///   Daily Habits section (Stories 04-01/04-02's real due-habits + toggle).
+///   Story 01-03's live HealthKit integration), the day navigator, the
+///   Daily Habits section (Stories 04-01/04-02's real due-habits + toggle),
+///   and the Current Workout CTA card (Story 06-01's real Planner-derived
+///   session — see `TodayWorkoutSession`'s doc comment for what's
+///   deliberately *not* modeled, though).
 /// - **Static placeholder:** the 7-day sparklines (no history fetch exists
-///   yet), the greeting headline (no scheduled-workout data — Epic 05), the
-///   weekly calendar's per-day status dots (no workout-log data — Epic 06/
-///   07), the progress bento's ring percentages/stat tiles (no configured
-///   goals — Epic 08's Story 08-01), and the Current Workout CTA card (no
-///   workout data model at all yet — Epic 06). Each is commented at its
-///   own definition below.
+///   yet), the greeting headline (still generic — Epic 06/08's scheduled-
+///   workout-aware copy hasn't landed here), the weekly calendar's per-day
+///   status dots (no workout-log data — Epic 06/07), and the progress
+///   bento's ring percentages/stat tiles (no configured goals — Epic 08's
+///   Story 08-01). Each is commented at its own definition below.
 struct WorkoutView: View {
     @State private var viewModel: WorkoutViewModel
     let onNavigateToHabits: () -> Void
+    private let workoutSessionRepository: WorkoutSessionRepository
+    private let exerciseRepository: ExerciseRepository
 
-    init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository, onNavigateToHabits: @escaping () -> Void) {
-        _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository))
+    /// Value-based push — `TodayExerciseListView` declares its own further
+    /// `navigationDestination(item:)` calls one level deeper (Exercise
+    /// Video Demo, Completion Summary), and SwiftUI requires one consistent
+    /// navigation mechanism (classic `NavigationLink(destination:)` vs.
+    /// value-based) all the way down a push chain from the stack's root —
+    /// mixing styles across nesting levels causes the deeper
+    /// `navigationDestination` to silently fail to register. Confirmed live
+    /// via the identical bug in `PlannerView`'s Library push — see
+    /// `ProgressTabView.Route`'s doc comment for the full story.
+    private enum Route: Hashable {
+        case todaysExerciseList
+    }
+
+    init(
+        healthMetricsRepository: HealthMetricsRepository,
+        habitRepository: HabitRepository,
+        workoutSessionRepository: WorkoutSessionRepository,
+        exerciseRepository: ExerciseRepository,
+        onNavigateToHabits: @escaping () -> Void
+    ) {
+        _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository))
+        self.workoutSessionRepository = workoutSessionRepository
+        self.exerciseRepository = exerciseRepository
         self.onNavigateToHabits = onNavigateToHabits
     }
 
@@ -50,6 +75,12 @@ struct WorkoutView: View {
             }
             .background(Color.thryveSurface)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .todaysExerciseList:
+                    TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository)
+                }
+            }
         }
         .task {
             await viewModel.onAppear()
@@ -330,11 +361,13 @@ struct WorkoutView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    // MARK: - Current Workout CTA — fully static; no workout/exercise-
-    // session data model exists at all yet (Epic 06). The banner uses a
-    // plain gradient rather than hotlinking the mockup's external image
-    // URL — a real hero photo is Epic 06's job. VIEW WORKOUTS is a no-op
-    // for the same reason (Today's Exercise List doesn't exist yet).
+    // MARK: - Story 06-01: Current Workout CTA card — real Planner-derived
+    // data (`WorkoutViewModel.todayWorkoutSession`). No category tag/
+    // per-day workout name ("STRENGTH"/"HEAVY PUSH DAY" in the mockup) —
+    // neither has any real backing data anywhere in this app's model, so
+    // both are dropped rather than fabricated (see `TodayWorkoutSession`'s
+    // doc comment). VIEW WORKOUTS is hidden entirely on a rest day
+    // (Criterion 4) — there's nothing to view.
 
     private var workoutCTASection: some View {
         VStack(spacing: 0) {
@@ -346,23 +379,10 @@ struct WorkoutView: View {
                 )
                 .frame(height: 180)
 
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("STRENGTH")
-                        .font(.thryveLabelCaps)
-                        .tracking(1)
-                        .foregroundStyle(Color.thryvePrimaryFixedDim)
-                        .padding(.horizontal, Spacing.sm)
-                        .padding(.vertical, 4)
-                        .background(Color.thryveSurfaceContainer)
-                        .clipShape(Capsule())
-                        .overlay {
-                            Capsule().strokeBorder(Color.thryvePrimaryFixedDim.opacity(0.3), lineWidth: 1)
-                        }
-                    Text("HEAVY PUSH DAY")
-                        .font(.thryveHeadlineLarge)
-                        .foregroundStyle(Color.thryveOnSurface)
-                }
-                .padding(Spacing.md)
+                Text(isRestDay ? "REST DAY" : "TODAY'S WORKOUT")
+                    .font(.thryveHeadlineLarge)
+                    .foregroundStyle(Color.thryveOnSurface)
+                    .padding(Spacing.md)
             }
 
             HStack {
@@ -370,29 +390,40 @@ struct WorkoutView: View {
                     Text("EXERCISES TODAY")
                         .font(.thryveLabelCaps)
                         .foregroundStyle(Color.thryveOnSurfaceVariant)
-                    Text("24")
+                    Text("\(viewModel.todayWorkoutSession?.exercises.count ?? 0)")
                         .font(.thryveBodyLarge)
                         .foregroundStyle(Color.thryveOnSurface)
                 }
                 Spacer()
-                Button {
-                    // Intentional no-op — Today's Exercise List is Epic 06's scope.
-                } label: {
-                    Text("VIEW WORKOUTS")
-                        .font(.thryveHeadlineMedium)
-                        .tracking(0.5)
-                        .foregroundStyle(Color.thryveOnPrimary)
-                        .padding(.horizontal, Spacing.md)
-                        .frame(height: 48)
-                        .background(Color.thryvePrimaryFixedDim)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                // Criterion 2: the *only* way into Today's Exercise List —
+                // and only present at all on a scheduled day (Criterion 4).
+                if !isRestDay {
+                    NavigationLink(value: Route.todaysExerciseList) {
+                        Text("VIEW WORKOUTS")
+                            .font(.thryveHeadlineMedium)
+                            .tracking(0.5)
+                            .foregroundStyle(Color.thryveOnPrimary)
+                            .padding(.horizontal, Spacing.md)
+                            .frame(height: 48)
+                            .background(Color.thryvePrimaryFixedDim)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
             .padding(Spacing.md)
             .background(Color(hex: 0x1E2126))
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// `false` (not resting) while the session hasn't loaded yet — VIEW
+    /// WORKOUTS can briefly show during that initial fetch on a day that
+    /// turns out to be a rest day; tapping it in that narrow window still
+    /// lands safely on Today's Exercise List's own correct rest-day empty
+    /// state (it re-fetches independently), not a broken screen.
+    private var isRestDay: Bool {
+        viewModel.todayWorkoutSession?.isRestDay ?? false
     }
 
     // MARK: - Story 04-01/04-02: Daily Habits preview — real due-habits +

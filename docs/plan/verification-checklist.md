@@ -1,0 +1,102 @@
+# Manual Verification Checklist — Stories 05-01 through 06-05
+
+One session's worth of work (Epic 05 fully, Epic 06 except the blocked 06-04), all backend-tested (123/123 e2e + 10/10 unit) and iOS compile-checked, but **never run on-device or approved live**. This is the walkthrough to do that — story by story, in the order they were built (each depends on the previous, so testing in order gives you working data to test the next one with).
+
+**How to use this:** check a box `[x]` when that behavior works as expected on your phone. Leave it unchecked and add a `→ note: ...` line under it if something's broken or looks wrong — that's the signal for what needs a fix before the story gets checked off in `docs/plan/todo.md`.
+
+**Before you start:** run `pnpm run ios:run` (or open Xcode and run the `Thryve-Dev` scheme) with the backend up (`nx serve backend`). You'll want at least one day's Planner populated with 2+ exercises to test most of this — Story 05-02's checklist is how you'll add them, so start there even if today's weekday plan is currently empty.
+
+---
+
+## Two decisions that need your actual answer, not just a pass/fail
+
+These aren't bugs to check off — they're places I made a judgment call while you were unreachable, and they need your explicit direction.
+
+- [x] **Dashboard workout card content (Story 06-01).** The original mockup showed a category tag ("STRENGTH") and a per-day workout name ("HEAVY PUSH DAY"). Neither has any real data behind it anywhere in the app — the Planner has no name/category concept, just a list of exercises. I dropped both and show a generic "TODAY'S WORKOUT" label instead, with a real day-aware subtitle on the list screen ("It's Friday — 3 exercises on deck"). **Decide:** is generic-label-only fine, or do you want a real name/category concept designed (e.g., user-entered per-day name, or auto-derived from the day's exercises' body parts)? See `docs/workflow/06-01-dashboard-workout-card-todays-list.md` for the full reasoning.
+- [ ] **Completion Summary's "Done" destination (Story 06-05).** Spec says it should navigate to the Workout Ledger — that screen doesn't exist yet (Epic 07). Right now "Done" just pops back to Today's Exercise List instead. **Decide:** is that an acceptable placeholder until Epic 07, or do you want something else in the meantime (e.g., back to the Dashboard)? See `docs/workflow/06-05-complete-workout-summary.md`.
+
+---
+
+## Story 05-01 — View & Select a Day on the Exercise Planner
+
+Progress tab → **Exercise Planner** row.
+
+- [ ] Tapping "Exercise Planner" from the Progress tab opens the Planner, and the **Progress** tab stays highlighted in the bottom bar (it's a pushed screen, not a tab switch).
+- [ ] The M/T/W/T/F/S/S day selector is visible; today's day is highlighted by default.
+- [ ] Tapping a different day chip highlights that chip and swaps the exercise list below it.
+- [ ] A day with exercises (you'll have some after testing 05-02 below) shows cards with a photo (or placeholder), an "EX 01"/"EX 02" badge, the exercise name, and a Sets/Reps/Weight stat row.
+- [ ] A day with **no** exercises shows an empty-state message ("No exercises planned for [Day]") — not a blank or broken layout.
+
+## Story 05-02 — Add an Exercise to a Day's Plan
+
+From the Planner, tap the floating **+** button.
+
+- [x] Tapping **+** pushes the Exercise Library on top of the Planner (not a tab switch — Progress still shows active in the bottom bar).
+- [x] The Library screen reached this way shows a **back chevron** next to the "ThryvE" wordmark (the tab-root Library doesn't have this — it's how you know you're in this flow).
+- [ ] Tapping an exercise opens Exercise Video Demo, and its button reads **"ADD TO [DAY]'S PLAN"** — matching whichever day is selected back on the Planner (e.g. "ADD TO FRIDAY'S PLAN").
+- [ ] Tapping that button returns you to the **Library list** (not back to the Planner) — check you can immediately search/tap another exercise to add more in the same visit.
+- [ ] Re-opening the **same** exercise you just added now shows **"ALREADY IN [DAY]'S PLAN"**, greyed out / not tappable.
+- [ ] Tapping the Library's back chevron returns you to the Planner, and every exercise you added this visit now appears in that day's list, in the order you added them, each with placeholder **3 sets / 10 reps / —** (dash) for weight.
+- [ ] Try adding an exercise from a non-strength category (e.g. something under "Cardio") — confirm it's addable just like any other exercise (no type filtering).
+
+## Story 05-03 — Edit Sets/Reps/Weight Inline
+
+On the Planner, with a day that has at least one exercise.
+
+- [ ] Tapping a card's stat grid (the Sets/Reps/Weight numbers) switches it to editable text fields in place, with a "DONE" button — no separate screen opens.
+- [ ] Changing the values and tapping "DONE" returns to the normal card view showing the new numbers.
+- [ ] Switch to a different day and back (or leave the Planner and return) — the edited values are still there (confirms it's really saved, not just local).
+- [ ] With 2+ exercises on the same day, editing one card's values leaves every other card untouched.
+- [ ] Try clearing a field to blank and tapping "DONE" — it should fall back to the previous value rather than showing 0 or crashing.
+
+## Story 05-04 — Delete an Exercise from a Day's Plan
+
+On the Planner, with a day that has 2+ exercises.
+
+- [ ] Tapping the trash icon on a card removes it immediately — **no confirmation prompt** (this was a deliberate call, flag it here if it feels like it should ask first).
+- [ ] The remaining card(s) keep the correct order and their "EX 0N" badges renumber correctly (no gaps).
+- [ ] Go back to the Library and re-add the exercise you just deleted to the same day — it should go through cleanly (not blocked as a duplicate).
+
+## Story 06-01 — Dashboard Workout Card & Today's Exercise List
+
+Make sure **today's actual weekday** has 2+ exercises planned (use the Planner to add some for today specifically if needed) before testing this one.
+
+- [ ] Workout tab (Dashboard): the Current Workout CTA card shows **"TODAY'S WORKOUT"** and the real exercise count under "EXERCISES TODAY" (see the flagged decision above re: no category tag/per-day name).
+- [ ] Tapping anywhere on the card **except** the VIEW WORKOUTS button does nothing.
+- [ ] Tapping **VIEW WORKOUTS** opens Today's Exercise List, showing "TODAY'S WORKOUT" plus a subtitle like *"It's Friday — 3 exercises on deck."*
+- [ ] **Rest-day check:** temporarily clear today's Planner day (delete its exercises), reload the Dashboard — the card should say **"REST DAY"** and the VIEW WORKOUTS button should be **gone entirely** (not just greyed out). Re-add the exercises afterward so you can keep testing the stories below.
+
+## Story 06-02 — Mark an Exercise Done / Undone
+
+On Today's Exercise List.
+
+- [ ] Tapping "MARK AS DONE" on a card flips it to an outlined "DONE" pill with a checkmark.
+- [ ] Tapping "DONE" again flips it back to "MARK AS DONE" — repeat a few times to confirm it's fully reversible.
+- [ ] With 2+ exercises, toggling one leaves every other card's state untouched.
+- [ ] Leave the screen (go back to Dashboard) and return via VIEW WORKOUTS — the done/pending states you left are still there (confirms it's really saved server-side).
+
+## Story 06-03 — View Exercise Detail from Today's List
+
+On Today's Exercise List.
+
+- [ ] Tapping a card's **thumbnail or name** (not the DONE pill) opens Exercise Video Demo for that exercise.
+- [ ] Scroll through that screen — there should be **no "ADD TO..." button anywhere** on it.
+- [ ] Go back — you're on Today's List again with every card's DONE/pending state exactly as you left it.
+
+## Story 06-05 — Complete a Workout & View Completion Summary
+
+On Today's Exercise List, same day you've been testing.
+
+- [ ] With at least one exercise still pending, the **COMPLETE WORKOUT** button at the bottom is visible but disabled/greyed out.
+- [ ] Mark every exercise DONE — the button becomes enabled (solid color).
+- [ ] Un-mark just one exercise — the button **immediately** disables again.
+- [ ] Re-mark it, then tap **COMPLETE WORKOUT** — the Completion Summary screen opens showing the correct exercise count, and no selfie section at all (expected — Story 06-04 is blocked, no selfie capability exists yet).
+- [ ] Tapping **Done** on the Completion Summary returns you to Today's Exercise List (see the flagged decision above re: this should eventually go to a Workout Ledger screen that doesn't exist yet).
+- [ ] Un-mark → re-mark → tap COMPLETE WORKOUT a **second** time — it should succeed again without error (this is what "updates the same entry, never duplicates" looks like from the outside; there's no visible Ledger yet to double check the "never duplicates" part directly).
+
+---
+
+## Not covered here
+
+- **Story 06-04 (Capture a Workout Selfie)** — not implemented at all, blocked on you providing real Cloudflare R2 credentials. Nothing to test.
+- Once everything above is checked off (or you've told me what's broken), I'll check the corresponding boxes in `docs/plan/todo.md` and each story's own file, and this work is ready to commit whenever you say so.

@@ -18,6 +18,7 @@ final class WorkoutViewModel {
 
     private let healthMetricsRepository: HealthMetricsRepository
     private let habitRepository: HabitRepository
+    private let workoutSessionRepository: WorkoutSessionRepository
     private(set) var healthMetrics: HealthMetrics?
     private(set) var isLoadingHealthMetrics = false
     private(set) var selectedDate: Date = Calendar.current.startOfDay(for: Date())
@@ -29,10 +30,15 @@ final class WorkoutViewModel {
     /// (the kind of thing a user double-tapping or monkey-testing would
     /// otherwise trigger).
     private(set) var togglingHabitIds: Set<String> = []
+    /// Story 06-01: today's real Planner-derived scheduled workout for the
+    /// Dashboard's Current Workout CTA card. `nil` only on a fetch failure
+    /// — not the same as a rest day, which is `isRestDay == true`.
+    private(set) var todayWorkoutSession: TodayWorkoutSession?
 
-    init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository) {
+    init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository, workoutSessionRepository: WorkoutSessionRepository) {
         self.healthMetricsRepository = healthMetricsRepository
         self.habitRepository = habitRepository
+        self.workoutSessionRepository = workoutSessionRepository
     }
 
     private static let dueDateFormatter: DateFormatter = {
@@ -50,7 +56,14 @@ final class WorkoutViewModel {
     func onAppear() async {
         async let health: Void = loadHealthMetrics()
         async let due: Void = loadDueHabits()
-        _ = await (health, due)
+        async let workout: Void = loadTodayWorkoutSession()
+        _ = await (health, due, workout)
+    }
+
+    // MARK: - Story 06-01: Current Workout CTA card
+
+    func loadTodayWorkoutSession() async {
+        todayWorkoutSession = try? await workoutSessionRepository.fetchToday()
     }
 
     /// Requesting authorization again here is a harmless no-op if it was

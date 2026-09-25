@@ -10,36 +10,44 @@ import SwiftUI
 /// style (never the mockup's per-category colored border) per Criterion 3.
 struct LibraryView: View {
     private let exerciseRepository: ExerciseRepository
+    // Story 05-02: when reached via the Planner's + button rather than the
+    // Library tab root, forwarded to `ExerciseDetailView` for its
+    // context-sensitive add CTA. Its own `NavigationStack` was pulled out
+    // to this view's caller (see `AppRootNavigation`) specifically so this
+    // screen can also be pushed directly onto an existing stack (the
+    // Planner's) — SwiftUI navigation breaks if a `NavigationStack` is
+    // nested inside another one.
+    private let context: ExerciseDetailContext
     @State private var viewModel: LibraryViewModel
     @State private var searchInput = ""
     @FocusState private var isSearchFocused: Bool
+    @Environment(\.dismiss) private var dismiss
 
-    init(exerciseRepository: ExerciseRepository) {
+    init(exerciseRepository: ExerciseRepository, context: ExerciseDetailContext = .libraryTab) {
         self.exerciseRepository = exerciseRepository
+        self.context = context
         _viewModel = State(initialValue: LibraryViewModel(exerciseRepository: exerciseRepository))
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                topBar
+        VStack(spacing: 0) {
+            topBar
 
-                ScrollView {
-                    LazyVStack(spacing: Spacing.lg, pinnedViews: []) {
-                        searchBar
-                            .padding(.horizontal, Spacing.containerMargin)
-                            .padding(.top, Spacing.sm)
-                        filterChipRow
+            ScrollView {
+                LazyVStack(spacing: Spacing.lg, pinnedViews: []) {
+                    searchBar
+                        .padding(.horizontal, Spacing.containerMargin)
+                        .padding(.top, Spacing.sm)
+                    filterChipRow
 
-                        exerciseRows
-                    }
+                    exerciseRows
                 }
             }
-            .background(Color.thryveSurface)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Exercise.self) { exercise in
-                ExerciseDetailView(exercise: exercise, exerciseRepository: exerciseRepository)
-            }
+        }
+        .background(Color.thryveSurface)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(for: Exercise.self) { exercise in
+            ExerciseDetailView(exercise: exercise, exerciseRepository: exerciseRepository, context: context)
         }
         .task { await viewModel.onAppear() }
         .task(id: searchInput) {
@@ -49,16 +57,41 @@ struct LibraryView: View {
         }
     }
 
-    // MARK: - Top bar
+    // MARK: - Top bar — identical content/layout in both contexts
+    // (`docs/spec/spec.md#04`'s "no stripped-down or Planner-specific
+    // variant"); reached-via-Planner additionally overlays a leading back
+    // chevron, since the system nav bar is hidden here and spec step 8
+    // explicitly describes the user tapping back to return to the Planner.
 
     private var topBar: some View {
-        Text("ThryvE")
-            .font(.thryveDisplayLarge)
-            .tracking(2)
-            .foregroundStyle(Color.thryvePrimaryFixedDim)
-            .frame(maxWidth: .infinity)
-            .frame(height: 64)
-            .background(Color.thryveSurface)
+        ZStack {
+            Text("ThryvE")
+                .font(.thryveDisplayLarge)
+                .tracking(2)
+                .foregroundStyle(Color.thryvePrimaryFixedDim)
+
+            if isPlannerContext {
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(Color.thryvePrimaryFixedDim)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.leading, Spacing.containerMargin)
+                    Spacer()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 64)
+        .background(Color.thryveSurface)
+    }
+
+    private var isPlannerContext: Bool {
+        if case .plannerDay = context { true } else { false }
     }
 
     // MARK: - Search bar
