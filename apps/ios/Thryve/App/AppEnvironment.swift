@@ -14,6 +14,7 @@ final class AppEnvironment {
     let workoutSessionRepository: WorkoutSessionRepository
     let onboardingStatusStore: OnboardingStatusStore
     let healthSyncSettingsStore: HealthSyncSettingsStore
+    let notificationPermissionRepository: NotificationPermissionRepository
 
     init() {
         let client = APIClient.default
@@ -27,6 +28,7 @@ final class AppEnvironment {
         workoutSessionRepository = APIWorkoutSessionRepository(apiClient: client)
         onboardingStatusStore = UserDefaultsOnboardingStatusStore()
         healthSyncSettingsStore = UserDefaultsHealthSyncSettingsStore()
+        notificationPermissionRepository = UserNotificationsPermissionRepository()
     }
 
     /// One-off smoke test proving the app can reach the backend — Story

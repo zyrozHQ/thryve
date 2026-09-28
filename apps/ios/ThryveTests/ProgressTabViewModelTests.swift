@@ -24,4 +24,17 @@ final class ProgressTabViewModelTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: "hasCompletedOnboarding"))
         XCTAssertNil(defaults.object(forKey: "someOtherFutureKey"))
     }
+
+    // Story 09-03's Testing Task — the navigation wiring. Settings' rows are
+    // plain data (same approach as `AppTab`), so this checks the Account
+    // section's one row leads to the Notifications screen; the view's
+    // `navigationDestination` switch over `SettingsRoute` is exhaustive, so
+    // a route with no destination screen wouldn't compile.
+    @MainActor
+    func testAccountSectionHasANotificationsRowLeadingToTheNotificationsScreen() {
+        let viewModel = ProgressTabViewModel(onClearCache: {})
+
+        XCTAssertEqual(viewModel.accountRows.map(\.title), ["Notifications"])
+        XCTAssertEqual(viewModel.accountRows.first?.route, .notifications)
+    }
 }

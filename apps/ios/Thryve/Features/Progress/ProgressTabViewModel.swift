@@ -1,5 +1,21 @@
 import Foundation
 
+/// Every screen Settings pushes. Internal (not private to the view) so
+/// Settings' rows can be plain data the tests can check — same approach as
+/// `AppTab`. `ProgressTabView`'s `navigationDestination` switches over this
+/// exhaustively, so a route with no destination screen won't compile.
+enum SettingsRoute: Hashable {
+    case planner
+    case workoutLedger
+    case editPhysicalBaseline
+    case notifications
+}
+
+struct SettingsRow: Hashable {
+    let title: String
+    let route: SettingsRoute
+}
+
 /// Named `ProgressTab*` (not `Progress*`) to avoid shadowing SwiftUI's own
 /// built-in `ProgressView` (the spinner).
 @Observable
@@ -11,6 +27,10 @@ final class ProgressTabViewModel {
     // itself stays labeled "Progress", unaffected — this is just the
     // screen's own header text.
     let title = "Settings"
+
+    /// Story 09-03 — `docs/spec/idea.md`'s Account section: a single
+    /// Notifications nav row.
+    let accountRows = [SettingsRow(title: "Notifications", route: .notifications)]
 
     private let userDefaults: UserDefaults
     private let onClearCache: () -> Void

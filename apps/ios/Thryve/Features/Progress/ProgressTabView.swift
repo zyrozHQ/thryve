@@ -19,6 +19,7 @@ struct ProgressTabView: View {
     let exerciseRepository: ExerciseRepository
     let workoutSessionRepository: WorkoutSessionRepository
     let profileRepository: ProfileRepository
+    let notificationPermissionRepository: NotificationPermissionRepository
 
     /// SwiftUI's `NavigationStack` requires *one consistent* navigation
     /// mechanism all the way down a given push chain — mixing the classic
@@ -30,11 +31,7 @@ struct ProgressTabView: View {
     /// *every* level, starting here at the stack's own root, used the
     /// value-based style). `PlannerView`'s own further push to `LibraryView`
     /// follows the same rule for the same reason.
-    private enum Route: Hashable {
-        case planner
-        case workoutLedger
-        case editPhysicalBaseline
-    }
+    /// Routes are `SettingsRoute` (see `ProgressTabViewModel.swift`).
 
     init(
         onClearCache: @escaping () -> Void,
@@ -43,7 +40,8 @@ struct ProgressTabView: View {
         workoutSessionRepository: WorkoutSessionRepository,
         profileRepository: ProfileRepository,
         healthMetricsRepository: HealthMetricsRepository,
-        healthSyncSettingsStore: HealthSyncSettingsStore
+        healthSyncSettingsStore: HealthSyncSettingsStore,
+        notificationPermissionRepository: NotificationPermissionRepository
     ) {
         _viewModel = State(initialValue: ProgressTabViewModel(onClearCache: onClearCache))
         _healthSyncViewModel = State(initialValue: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository, healthSyncSettingsStore: healthSyncSettingsStore))
@@ -51,6 +49,7 @@ struct ProgressTabView: View {
         self.exerciseRepository = exerciseRepository
         self.workoutSessionRepository = workoutSessionRepository
         self.profileRepository = profileRepository
+        self.notificationPermissionRepository = notificationPermissionRepository
     }
 
     var body: some View {
@@ -80,13 +79,19 @@ struct ProgressTabView: View {
                         .fill(Color.thryveOutline.opacity(0.2))
                         .frame(height: 1)
 
+                    accountSection
+
+                    Rectangle()
+                        .fill(Color.thryveOutline.opacity(0.2))
+                        .frame(height: 1)
+
                     developerSection
                 }
                 .padding(Spacing.containerMargin)
             }
             .background(Color.thryveSurface)
             .navigationTitle(viewModel.title)
-            .navigationDestination(for: Route.self) { route in
+            .navigationDestination(for: SettingsRoute.self) { route in
                 switch route {
                 case .planner:
                     PlannerView(plannerRepository: plannerRepository, exerciseRepository: exerciseRepository)
@@ -94,6 +99,8 @@ struct ProgressTabView: View {
                     WorkoutLedgerView(workoutSessionRepository: workoutSessionRepository)
                 case .editPhysicalBaseline:
                     EditPhysicalBaselineView(profileRepository: profileRepository)
+                case .notifications:
+                    NotificationsView(notificationPermissionRepository: notificationPermissionRepository)
                 }
             }
         }
@@ -115,7 +122,7 @@ struct ProgressTabView: View {
         VStack(spacing: Spacing.sm) {
             ProfileCardView(profileRepository: profileRepository)
 
-            NavigationLink(value: Route.editPhysicalBaseline) {
+            NavigationLink(value: SettingsRoute.editPhysicalBaseline) {
                 row(title: "Physical Baseline", systemImage: "chevron.right")
             }
             .buttonStyle(.plain)
@@ -127,12 +134,12 @@ struct ProgressTabView: View {
 
     private var toolsSection: some View {
         VStack(spacing: Spacing.sm) {
-            NavigationLink(value: Route.planner) {
+            NavigationLink(value: SettingsRoute.planner) {
                 row(title: "Exercise Planner", systemImage: "chevron.right")
             }
             .buttonStyle(.plain)
 
-            NavigationLink(value: Route.workoutLedger) {
+            NavigationLink(value: SettingsRoute.workoutLedger) {
                 row(title: "Workout Diary", systemImage: "chevron.right")
             }
             .buttonStyle(.plain)
@@ -195,6 +202,25 @@ struct ProgressTabView: View {
             Text("Won't stay on? Allow Thryve under Health app → Sharing → Apps.")
                 .font(.thryveBodyMedium)
                 .foregroundStyle(Color.thryveOutline)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Story 09-03: Account — one Notifications nav row.
+
+    private var accountSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("ACCOUNT")
+                .font(.thryveLabelCaps)
+                .tracking(1)
+                .foregroundStyle(Color.thryveOutline)
+
+            ForEach(viewModel.accountRows, id: \.self) { item in
+                NavigationLink(value: item.route) {
+                    row(title: item.title, systemImage: "chevron.right")
+                }
+                .buttonStyle(.plain)
+            }
         }
         .frame(maxWidth: .infinity)
     }

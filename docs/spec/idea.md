@@ -273,10 +273,10 @@ Decided by discussion, one area at a time, separately from the Stitch-derived sc
 | Video | Exercise Video Demo streams directly from an existing hosted MP4 URL — no additional video platform (no Cloudflare Stream/Mux/YouTube). |
 | Database hosting | MongoDB Atlas (managed). |
 | Backend hosting | Self-hosted VPS (not Render/Railway/AWS). |
-| Push notifications | Firebase Cloud Messaging (FCM) for both iOS and Android — one pipe, no separate direct-APNs integration. Backs the Habits' Reminders feature. |
+| Notifications | **Local notifications, scheduled on-device** (`UNUserNotificationCenter` repeating calendar triggers) — backs the Habits' Reminders feature. Switched from Firebase Cloud Messaging (2026-09-28): for a single-user, no-accounts app, local scheduling needs no Firebase project, APNs key, device-token storage or server scheduler, works offline, and uses the phone's own timezone. Trade-off accepted: simple repeating reminders still fire on a day the habit is already checked off. Android (deferred) would need its own local equivalent. |
 | Repo structure | One monorepo — the **top-level native-client folders** variant of `docs/standards/monorepo.md`'s convention: `ios/`, `android/`, `backend/` as top-level siblings, not nested under `apps/`, not split into separate per-platform repos. Nx/pnpm tooling applies to `backend/` only; the native folders use their own tooling (Xcode/Gradle). |
 | CI/CD & distribution | Manual signing and builds (no Fastlane/GitHub Actions pipeline for now) — distributed via Firebase App Distribution rather than TestFlight/Play Console public tracks, consistent with this being a single-user app. |
-| Crash reporting / analytics | Skipped for now. Can revisit (e.g. Firebase Crashlytics, since Firebase is already in use for FCM + distribution) if it becomes actually needed. |
+| Crash reporting / analytics | Skipped for now. Can revisit (e.g. Firebase Crashlytics, since Firebase is already in use for App Distribution) if it becomes actually needed. |
 
 ## Summary
 

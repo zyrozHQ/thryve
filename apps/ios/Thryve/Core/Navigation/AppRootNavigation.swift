@@ -24,6 +24,8 @@ struct AppRootNavigation: View {
     /// Story 09-02 — shared by the Workout tab's HealthKit widgets and the
     /// Progress tab's Data & Sync toggle (the same flag onboarding sets).
     let healthSyncSettingsStore: HealthSyncSettingsStore
+    /// Threaded down to the Progress tab's Notifications screen (Story 09-03).
+    let notificationPermissionRepository: NotificationPermissionRepository
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -66,7 +68,8 @@ struct AppRootNavigation: View {
                 workoutSessionRepository: workoutSessionRepository,
                 profileRepository: profileRepository,
                 healthMetricsRepository: healthMetricsRepository,
-                healthSyncSettingsStore: healthSyncSettingsStore
+                healthSyncSettingsStore: healthSyncSettingsStore,
+                notificationPermissionRepository: notificationPermissionRepository
             )
         }
     }

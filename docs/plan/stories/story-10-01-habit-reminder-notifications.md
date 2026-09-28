@@ -1,46 +1,52 @@
-# User Story: Habit Reminder Notifications via FCM
+# User Story: Habit Reminder Notifications (Local)
 
 **As a** user
-**I want to** receive a push notification before a habit's scheduled time, if I've enabled reminders for it
+**I want to** receive a notification before a habit's scheduled time, if I've enabled reminders for it
 **So that** I don't forget to do it
 
 ---
 
 ### **Overview & Context**
-Per `docs/spec/idea.md`'s Edit Existing form (Reminders: Enable Notifications + "Remind Me Before" 5/10/15/30 min/1 hour dropdown) and `README.md`'s Tech Stack (Firebase Cloud Messaging, both platforms — iOS only in current scope).
+Per `docs/spec/idea.md`'s Edit Existing form (Reminders: Enable Notifications + "Remind Me Before" 5/10/15/30 min/1 hour dropdown) and `README.md`'s Tech Stack. **Switched from Firebase Cloud Messaging to on-device local notifications** (user decision, 2026-09-28): for a single-user, no-accounts app, `UNUserNotificationCenter` calendar triggers need no Firebase project, APNs key, device-token storage, or server-side scheduler — reminders are scheduled on the phone, fire offline, and use the phone's own timezone. **Simple repeating reminders** were chosen explicitly: a reminder still fires on a day the habit was already checked off (repeating triggers can't skip a single occurrence) — accepted as the trade-off.
 
-* **Epic / Parent:** [Epic 10 — Push Notifications](../epics/epic-10-push-notifications.md)
-* **Depends On:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md) (reminder settings live on the habit config); [Story 00-02 — Backend Application Scaffold & Health Check](./story-00-02-backend-scaffold-health-check.md)
+* **Epic / Parent:** [Epic 10 — Habit Reminder Notifications](../epics/epic-10-push-notifications.md)
+* **Depends On:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md) (reminder settings live on the habit config); [Story 09-03 — Notifications Settings Entry Point](./story-09-03-notifications-settings-entry.md) (`NotificationPermissionRepository`, permission status)
 
 ---
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** A habit with Enable Notifications on and a Remind Me Before value delivers a push notification at `timeOfDay` minus that offset.
-- [ ] **Criterion 2:** A habit with notifications off never triggers a push.
-- [ ] **Criterion 3:** A Specific Days habit only triggers on its selected day(s), matching the same due-date logic as Epic 04.
-- [ ] **Criterion 4:** Notification delivery is verified on a real device (simulator push is unreliable/unsupported for FCM).
+- [ ] **Criterion 1:** A habit with Enable Notifications on delivers a local notification at `timeOfDay` minus its Remind Me Before offset, repeating on every day the habit is due.
+- [ ] **Criterion 2:** A habit with notifications off, or a deleted habit, has no pending reminder.
+- [ ] **Criterion 3:** A Specific Days habit only fires on its selected day(s), matching Epic 04's due-date logic — including when the offset crosses midnight (e.g. a Monday 00:10 habit with a 30 min offset fires Sunday 23:40).
+- [ ] **Criterion 4:** Creating, editing, or deleting a habit updates its pending reminders immediately; on launch, pending reminders are re-synced from `GET /habits` so they can't drift from the server's habit list.
+- [ ] **Criterion 5:** If notification permission hasn't been asked yet, turning on a habit's reminder asks for it; if it's denied, nothing is scheduled and the habit form says so (pointing to Settings → Notifications).
+- [ ] **Criterion 6:** Delivery is verified on a real device.
 
 ---
 
 ### **Technical Notes & Dependencies**
 
-* **API Endpoints:** `POST /devices/register` (FCM token registration); no other new endpoint — dispatch is server-scheduled.
-* **Dependencies:** Epic 03, Story 00-02, a configured Firebase project.
-* **Security / Compliance:** Device tokens stored server-side; no other PII beyond what's already in the Profile.
+* **API Endpoints:** None new — reads the existing `GET /habits`.
+* **Scheduling:** One repeating `UNCalendarNotificationTrigger` per reminder: Daily → hour/minute only; Specific Days → one per selected weekday (hour/minute/weekday). Notification identifiers are derived from the habit id (e.g. `habit-<id>-<weekday>`) so a habit's reminders can be replaced/removed as a set.
+* **Limit:** iOS keeps at most 64 pending notifications per app — 1 per Daily habit, 1 per selected day per Specific Days habit. Ample for one person's habits; if exceeded, schedule the first 64 and log it rather than failing.
+* **Dependencies:** Epic 03, Story 09-03.
+* **Security / Compliance:** Nothing leaves the device.
 
 ---
 
 ### **Tasks**
 
-- [ ] **Backend Task:** FCM Admin SDK integration, device-token registration endpoint/collection, a scheduled job (`@nestjs/schedule`) matching each habit's `timeOfDay`/`remindBeforeMinutes`/`selectedDays` against the current time and dispatching via FCM.
-- [ ] **iOS Task:** FCM SDK integration, push-permission request, token registration on launch/login-equivalent, notification-tap handling (deep-link to the relevant habit, if desired — confirm scope at implementation time).
-- [ ] **Testing Task:** Backend unit tests for the dispatch-matching logic (time/offset/day-of-week correctness); manual device verification for actual delivery (FCM can't be meaningfully e2e-tested in CI).
-- [ ] **Migration/Seed Task:** First creation of a `device-tokens` collection.
+- [ ] **Backend Task:** N/A — no device tokens, no server scheduler.
+- [ ] **iOS Task:** A `HabitReminderScheduler` (protocol + `UNUserNotificationCenter` implementation) that computes and (re)schedules each habit's reminders; call it from habit create/edit/delete and a launch-time re-sync; permission prompt + denied messaging on the Edit Existing form.
+- [ ] **Testing Task:** iOS unit tests for the pure schedule computation (offset subtraction, midnight/weekday rollover, Daily vs. Specific Days, reminders-off → none) and for create/edit/delete/launch calling the scheduler correctly; manual on-device delivery check.
+- [ ] **Migration/Seed Task:** N/A.
 
 ---
 
 ### **Out of Scope**
 
 * Any notification type beyond habit reminders.
-* Android/FCM-on-Android — deferred with the rest of the Android client.
+* Skipping a reminder on a day the habit is already done (would need rolling one-off notifications instead of repeating ones — explicitly not chosen).
+* Tapping a notification to deep-link to the habit — nice-to-have, confirm at implementation time.
+* Android — deferred with the rest of the Android client (would need its own local scheduling, e.g. `AlarmManager`/WorkManager).

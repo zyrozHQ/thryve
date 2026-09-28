@@ -1,12 +1,12 @@
-# Epic: Push Notifications
+# Epic: Habit Reminder Notifications
 
-**Epic Goal:** Deliver habit reminder notifications via Firebase Cloud Messaging, driven by each habit's Time of Day + Remind Me Before settings.
+**Epic Goal:** Deliver habit reminder notifications as on-device local notifications, driven by each habit's Time of Day + Remind Me Before settings.
 
 ---
 
 ### Overview & Context
 
-Backs the Habits' Reminders feature (`docs/spec/idea.md`'s Edit Existing form, Tech Stack's FCM decision).
+Backs the Habits' Reminders feature (`docs/spec/idea.md`'s Edit Existing form). Originally planned on Firebase Cloud Messaging; switched to local notifications (user decision, 2026-09-28) — see the Tech Stack row in `docs/spec/idea.md`.
 
 * **Execution Order:** Epic 10 of 10 (last)
 * **Depends On:** Epic 03 (Habit Management) — reminder settings live on the habit config. Epic 00 for the backend scaffold.
@@ -15,20 +15,20 @@ Backs the Habits' Reminders feature (`docs/spec/idea.md`'s Edit Existing form, T
 
 ### Scope
 
-- FCM device-token registration
-- Scheduled dispatch matching each habit's Time of Day, offset by Remind Me Before, only when Enable Notifications is on
+- On-device repeating reminders per habit, at Time of Day minus Remind Me Before, only when Enable Notifications is on
+- Kept in sync with habit create/edit/delete and re-synced on launch
 
 ---
 
 ### Stories in this Epic
 
-- [ ] [STORY-10-01 — Habit Reminder Notifications via FCM](../stories/story-10-01-habit-reminder-notifications.md)
+- [ ] [STORY-10-01 — Habit Reminder Notifications (Local)](../stories/story-10-01-habit-reminder-notifications.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] A habit with reminders enabled actually delivers a push notification at the configured time, on a real device.
+- [ ] A habit with reminders enabled actually delivers a local notification at the configured time, on a real device.
 - [ ] The story above is complete per its own Acceptance Criteria.
 
 ---

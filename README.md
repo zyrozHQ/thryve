@@ -25,7 +25,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 | Offline strategy | Online-only, with light caching (not local-first) |
 | Image storage | Cloudflare R2 (selfies, profile photo) |
 | Video | Streamed directly from an existing hosted MP4 URL — no separate video platform |
-| Push notifications | Firebase Cloud Messaging, both platforms |
+| Notifications | On-device local notifications (`UNUserNotificationCenter`) for habit reminders — no push service (switched from FCM, 2026-09-28) |
 | Repo layout | One monorepo — the `apps/`-nested variant of [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention: `apps/ios/`, `apps/android/`, `apps/backend/` |
 | Monorepo tooling | Nx (pnpm package manager) — scoped to `apps/backend/` only; `apps/ios/`/`apps/android/` use native tooling (Xcode, Gradle) |
 | CI/CD & distribution | Manual signing/builds, Firebase App Distribution |

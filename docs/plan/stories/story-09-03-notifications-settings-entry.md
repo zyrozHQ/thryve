@@ -16,8 +16,8 @@ Per `docs/spec/idea.md`'s Settings screen: an Account section with a Notificatio
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** An Account section with a Notifications row renders on Settings.
-- [ ] **Criterion 2:** Tapping it navigates to a Notifications screen (content scope: system notification-permission status at minimum; per-habit reminder management already lives on each habit's own Edit Existing form, Epic 03 — this screen doesn't duplicate that).
+- [x] **Criterion 1:** An Account section with a Notifications row renders on Settings.
+- [x] **Criterion 2:** Tapping it navigates to a Notifications screen (content scope: system notification-permission status at minimum; per-habit reminder management already lives on each habit's own Edit Existing form, Epic 03 — this screen doesn't duplicate that).
 
 ---
 
@@ -31,10 +31,10 @@ Per `docs/spec/idea.md`'s Settings screen: an Account section with a Notificatio
 
 ### **Tasks**
 
-- [ ] **Backend Task:** N/A.
-- [ ] **iOS Task:** Notifications nav row + a minimal Notifications screen (system permission status, link to iOS Settings if denied).
-- [ ] **Testing Task:** iOS test for the navigation wiring.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** N/A.
+- [x] **iOS Task:** Notifications nav row + a minimal Notifications screen (system permission status, link to iOS Settings if denied).
+- [x] **Testing Task:** iOS test for the navigation wiring.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

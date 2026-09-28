@@ -33,7 +33,8 @@ struct AppRootView: View {
                     plannerRepository: appEnvironment.plannerRepository,
                     workoutSessionRepository: appEnvironment.workoutSessionRepository,
                     profileRepository: appEnvironment.profileRepository,
-                    healthSyncSettingsStore: appEnvironment.healthSyncSettingsStore
+                    healthSyncSettingsStore: appEnvironment.healthSyncSettingsStore,
+                    notificationPermissionRepository: appEnvironment.notificationPermissionRepository
                 )
             }
         }
