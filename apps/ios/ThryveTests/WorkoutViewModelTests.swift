@@ -10,12 +10,20 @@ import XCTest
 final class WorkoutViewModelTests: XCTestCase {
     private final class FakeHealthMetricsRepository: HealthMetricsRepository {
         private(set) var requestedDates: [Date] = []
+        private(set) var historyRequests: [(days: Int, endingOn: Date)] = []
+        var metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)
+        var historyToReturn: [HealthMetrics] = []
 
         func requestAuthorization() async {}
 
         func fetchMetrics(for date: Date) async -> HealthMetrics {
             requestedDates.append(date)
-            return HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil)
+            return metricsToReturn
+        }
+
+        func fetchHistory(days: Int, endingOn date: Date) async -> [HealthMetrics] {
+            historyRequests.append((days, date))
+            return historyToReturn
         }
     }
 
@@ -32,6 +40,9 @@ final class WorkoutViewModelTests: XCTestCase {
         var shouldThrow = false
         var shouldThrowOnSetDone = false
         private(set) var setDoneCalls: [(exerciseId: String, isDone: Bool)] = []
+        var weekSummaryToReturn: [WorkoutDaySummary] = []
+        var shouldThrowOnWeekSummary = false
+        private(set) var weekSummaryRequests: [(from: String, to: String)] = []
 
         func fetchToday() async throws -> TodayWorkoutSession {
             if shouldThrow { throw APIClientError.invalidResponse }
@@ -45,6 +56,20 @@ final class WorkoutViewModelTests: XCTestCase {
         }
 
         func completeToday() async throws -> WorkoutCompletionSummary { fatalError("not used") }
+
+        func fetchLedger(search: String?, from: String?, to: String?, page: Int, limit: Int) async throws -> (items: [WorkoutSessionSummary], pagination: APIPaginationMeta) {
+            fatalError("not used")
+        }
+
+        func fetchSessionDetail(id: String) async throws -> WorkoutSessionDetail {
+            fatalError("not used")
+        }
+
+        func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary] {
+            weekSummaryRequests.append((from, to))
+            if shouldThrowOnWeekSummary { throw APIClientError.invalidResponse }
+            return weekSummaryToReturn
+        }
     }
 
     private final class FakeHabitRepository: HabitRepository {
@@ -356,6 +381,151 @@ final class WorkoutViewModelTests: XCTestCase {
     // view-model-level trigger (`openTodaysExerciseList`/
     // `isShowingTodaysExerciseList`) this used to gate, so there's nothing
     // left here to unit test independent of the view itself.
+
+    // Story 08-01
+
+    // Criterion 1
+    @MainActor
+    func testLoadHealthMetricsRequestsA7DayHistoryEndingOnTheSelectedDate() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertEqual(healthRepository.historyRequests.count, 1)
+        XCTAssertEqual(healthRepository.historyRequests.first?.days, 7)
+        XCTAssertTrue(Calendar.current.isDateInToday(healthRepository.historyRequests.first!.endingOn))
+    }
+
+    // Criterion 2
+    @MainActor
+    func testGoalFractionsAreComputedAgainstTheFixedDailyGoals() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: 5_000, activeEnergyBurnedKcal: 250, activeMinutes: 15)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertEqual(viewModel.stepsFraction, 5_000 / DailyHealthGoals.steps)
+        XCTAssertEqual(viewModel.caloriesFraction, 250 / DailyHealthGoals.activeEnergyKcal)
+        XCTAssertEqual(viewModel.activeMinutesFraction, 15 / DailyHealthGoals.activeMinutes)
+    }
+
+    // A value past its goal is a real, valid state (an over-achieved day) —
+    // the ring/sparkline must clamp visually, not report over 100%.
+    @MainActor
+    func testGoalFractionsClampAtOneWhenTheGoalIsExceeded() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: 20_000, activeEnergyBurnedKcal: 1_000, activeMinutes: 90)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertEqual(viewModel.stepsFraction, 1)
+        XCTAssertEqual(viewModel.caloriesFraction, 1)
+        XCTAssertEqual(viewModel.activeMinutesFraction, 1)
+    }
+
+    // Criterion 3: Health Sync never enabled/denied — `fetchMetrics` and
+    // `fetchHistory` both degrade to all-nil per their own contract; this
+    // must read as a real, safe 0, not crash on a missing value.
+    @MainActor
+    func testGoalFractionsDegradeToZeroWithNoHealthData() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertEqual(viewModel.stepsFraction, 0)
+        XCTAssertEqual(viewModel.caloriesFraction, 0)
+        XCTAssertEqual(viewModel.activeMinutesFraction, 0)
+    }
+
+    // Criterion 1: the sparkline mirrors `healthHistory`, one goal-relative
+    // fraction per day, oldest first.
+    @MainActor
+    func testSparklineMapsEachHistoryDayToAGoalRelativeFraction() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        healthRepository.historyToReturn = [
+            HealthMetrics(restingHeartRateBPM: nil, stepCount: 2_500, activeEnergyBurnedKcal: nil, activeMinutes: nil),
+            HealthMetrics(restingHeartRateBPM: nil, stepCount: 10_000, activeEnergyBurnedKcal: nil, activeMinutes: nil),
+        ]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertEqual(viewModel.sparkline(\.stepCount, goal: DailyHealthGoals.steps), [0.25, 1.0])
+    }
+
+    // Criterion 3: an empty/never-loaded history renders as an empty
+    // sparkline (which `WorkoutView` then shows as no bars) — not a crash.
+    @MainActor
+    func testSparklineIsEmptyBeforeAnyHistoryLoads() {
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        XCTAssertEqual(viewModel.sparkline(\.stepCount, goal: DailyHealthGoals.steps), [])
+    }
+
+    // Story 08-02
+
+    private static let yyyyMMdd: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        return formatter
+    }()
+
+    // Criterion 3: the strip asks for exactly the 7 dates it renders, not
+    // some server-side redefinition of "this week."
+    @MainActor
+    func testLoadWeekSummaryRequestsTheCurrentWeeksDateRange() async {
+        let repository = FakeWorkoutSessionRepository()
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+        let calendar = Calendar.current
+        let weekInterval = calendar.dateInterval(of: .weekOfYear, for: Date())!
+        let expectedLast = calendar.date(byAdding: .day, value: 6, to: weekInterval.start)!
+
+        await viewModel.loadWeekSummary()
+
+        XCTAssertEqual(repository.weekSummaryRequests.count, 1)
+        XCTAssertEqual(repository.weekSummaryRequests.first?.from, Self.yyyyMMdd.string(from: weekInterval.start))
+        XCTAssertEqual(repository.weekSummaryRequests.first?.to, Self.yyyyMMdd.string(from: expectedLast))
+    }
+
+    // Criterion 1/2
+    @MainActor
+    func testDaySummaryReturnsTheMatchingEntryForAGivenDate() async {
+        let repository = FakeWorkoutSessionRepository()
+        repository.weekSummaryToReturn = [WorkoutDaySummary(date: Self.yyyyMMdd.string(from: Date()), isRestDay: false, isLogged: true)]
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+
+        await viewModel.loadWeekSummary()
+
+        XCTAssertEqual(viewModel.daySummary(for: Date())?.isLogged, true)
+    }
+
+    // Criterion 3: no summary loaded yet (or a date outside the fetched
+    // range) reads as "unknown," never a crash.
+    @MainActor
+    func testDaySummaryIsNilForADateWithNoMatchingEntry() {
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+
+        XCTAssertNil(viewModel.daySummary(for: Date()))
+    }
+
+    // Criterion 3: a fetch failure degrades to an empty map, not a crash —
+    // every chip just falls back to the neutral "unknown" indicator.
+    @MainActor
+    func testLoadWeekSummaryFailsSilentlyToAnEmptyMap() async {
+        let repository = FakeWorkoutSessionRepository()
+        repository.shouldThrowOnWeekSummary = true
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+
+        await viewModel.loadWeekSummary()
+
+        XCTAssertNil(viewModel.daySummary(for: Date()))
+    }
 }
 
 private extension String {

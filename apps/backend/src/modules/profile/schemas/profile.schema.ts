@@ -28,6 +28,23 @@ export class Profile {
   @Prop({ required: true })
   bodyFatPercent!: number;
 
+  /**
+   * Story 09-01 — no onboarding step ever asks for a name (Splash →
+   * Physical Baseline → Health Sync), so this is genuinely absent until
+   * the user sets one from Settings — `null`, not a fabricated default.
+   */
+  @Prop({ type: String, default: null })
+  name!: string | null;
+
+  @Prop({ type: String, default: null })
+  avatarUrl!: string | null;
+
+  /** The R2 object key behind `avatarUrl` — needed to delete the
+   * *previous* avatar object on replace, same pattern as
+   * `WorkoutSession.selfieKey`. Never exposed in any response DTO. */
+  @Prop({ type: String, default: null })
+  avatarKey!: string | null;
+
   @Prop({ type: Date, default: null })
   deletedAt!: Date | null;
 }

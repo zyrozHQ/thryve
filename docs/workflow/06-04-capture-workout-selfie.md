@@ -1,30 +1,59 @@
 # 06-04 — Capture a Workout Selfie
 
-**Status: BLOCKED, not started** — see Follow-ups.
+**Status: PARTIAL — backend implemented and unit/e2e-tested, but not yet live-verified against real R2 (invalid credentials); iOS camera-capture UI not started.** Parked per user direction to move on to the next story; resume once R2 credentials are fixed.
 
 ## What was done
 
-Nothing implemented. This story's Backend Task explicitly requires "Cloudflare R2 integration (upload client)" and its Dependencies list "Cloudflare R2 credentials configured" — confirmed via `README.md`/`docs/spec/idea.md`'s Tech Stack table (Cloudflare R2 is the documented decision for image storage) that no such credentials, bucket, or SDK dependency exist anywhere in this repo yet: `apps/backend/.env.example` has no R2 variables, and neither `package.json` lists an S3/R2-compatible SDK.
+**Backend — presigned-URL upload flow**, not a direct multipart proxy through this server:
 
-**This is a genuine external blocker, not a design ambiguity I can resolve myself.** Every other judgment call made earlier in this session (the Dashboard workout-name/category drop, the Library back-button, the no-confirmation delete) was an engineering interpretation of an underspecified *design* detail — something reasonable to decide unilaterally and flag for review. Provisioning real cloud storage is different in kind: it means creating or accessing a Cloudflare account, creating an R2 bucket, generating API credentials, and potentially incurring real cost — an external, consequential action that has to come from the user directly, not something to fabricate or route around with fake/stubbed "as-if-it-worked" code. Building the backend upload endpoint against fabricated credentials would produce code that's never actually been exercised against real storage, which isn't a meaningfully verified implementation — it would just be a different, worse kind of untested code than what this session has otherwise been careful to flag honestly (compile-checked-but-not-run iOS code, at least, genuinely compiles and has real unit test coverage; a fabricated R2 client wouldn't even have that).
+1. `POST /workout-sessions/today/selfie/upload-url` — takes `{ contentType: 'image/jpeg' | 'image/png' }` (validated via `class-validator`'s `@IsIn`), mints a fresh R2 object key, and returns a short-lived (5 min) presigned `PutObjectCommand` URL bound to that exact content type. The client's actual photo bytes go straight from the iOS app to R2 — they never pass through this backend at all.
+2. `POST /workout-sessions/today/selfie/confirm` — takes `{ key }`, calls `HeadObjectCommand` against R2 to *prove* the object actually landed (the client's "I uploaded it" claim is never trusted on its own), then atomically swaps `WorkoutSession.selfieKey`/`selfieUrl` for today's session (upserting — a selfie can be taken before any exercise is marked done) and deletes the *previous* object from storage last, best-effort (Criterion 4: never orphaned, never kept alongside the new one). Rejects with 404 if nothing was actually uploaded at that key, and with 400 (deleting the oversized object) if it exceeds a 10MB post-hoc size check — a plain presigned PUT URL, unlike a presigned POST policy, can't cap size before the fact.
 
-**What was deliberately not attempted, to avoid wasted/misleading work:** the iOS camera-capture/retake-confirm UI, on its own, could technically be built and unit-tested without R2 (its ViewModel could hold a local `UIImage`/`Data` and call through a `SelfieRepository` protocol exactly like every other repository in this app). But building that UI now, with no real upload path behind it and no way to verify the full flow end-to-end, risks the same kind of premature-schema mistake Story 05-01 hit with `PlannerEntry`'s `_id` — except worse, since the actual upload contract (what the multipart request looks like, what the response returns, how replace-semantics surface to the client) can't be pinned down without knowing the real backend implementation, which itself can't be built without R2 access. Better to wait for real credentials and build both sides together, TDD'd against a real (or realistically mocked-at-the-SDK-level) R2 client, than to guess now and likely redo it.
+This two-step shape was a mid-implementation pivot from an initial direct-multipart-upload design (`FileInterceptor` + `ParseFilePipeBuilder` on the backend itself), switched to presigned URLs per explicit direction partway through — the direct-upload version was fully built and passing tests first, then replaced.
+
+`SelfieStorageService` (abstract: `createUploadUrl`, `confirmUpload`, `delete`) sits behind `R2SelfieStorageService` (real Cloudflare R2 client, via `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` — R2 is S3-compatible, so the stock AWS SDK works unmodified against R2's endpoint with `region: 'auto'`). Bound via DI token so `workout-sessions.e2e-spec.ts` can `overrideProvider` it with an in-memory fake — the automated suite never touches real R2, the same philosophy as this repo's `mongodb-memory-server` usage everywhere else.
+
+**Credentials are in `apps/backend/.env`** (user-provided, real Cloudflare account) but **currently rejected by R2 with 403 AccessDenied** on both `ListObjects` and `PutObject`, verified with a standalone script hitting the SDK directly (bypassing this app entirely, to rule out a presigning-specific bug). Diagnosed jointly with the user:
+- Bucket now exists (`thryve-local`) — created mid-session, didn't fix it.
+- Token permissions confirmed "Object Read & Write, scoped to all buckets" — correct.
+- Account ID confirmed matching the Cloudflare dashboard exactly — correct.
+- Remaining suspect: the Access Key ID / Secret Access Key pair itself (Cloudflare only shows the secret once, so a stale/mismatched/mistyped value is the likely cause) — user is regenerating the token.
+- Separately spotted: `R2_PUBLIC_URL` is currently set to the private S3 API endpoint (`https://<account_id>.r2.cloudflarestorage.com/thryve-local`), which requires signed requests — this needs to become the bucket's public `r2.dev` URL (via R2's "Public Access" toggle) or a connected custom domain before selfie URLs would actually be viewable by the iOS app.
+
+**iOS — nothing started.** Camera capture, retake/confirm preview, and the header Selfie button all remain to be built once the presigned-URL contract is confirmed working end-to-end against real R2.
 
 ## Affected files
 
-None.
+- `apps/backend/.env.example` — added `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`.
+- `apps/backend/src/core/config/configuration.ts` — added `R2Config`/`r2` block.
+- `apps/backend/src/modules/workout-sessions/selfie-storage.service.ts` — new; abstract `createUploadUrl`/`confirmUpload`/`delete`.
+- `apps/backend/src/modules/workout-sessions/r2-selfie-storage.service.ts` — new; real R2 implementation.
+- `apps/backend/src/modules/workout-sessions/dto/create-selfie-upload-url.dto.ts`, `selfie-upload-url-response.dto.ts`, `confirm-selfie-upload.dto.ts`, `selfie-response.dto.ts` — new.
+- `apps/backend/src/modules/workout-sessions/schemas/workout-session.schema.ts` — added `selfieKey` (the R2 object key behind `selfieUrl`, needed to delete the right object on replace).
+- `apps/backend/src/modules/workout-sessions/workout-sessions.repository.ts` — added `setSelfie` (atomic upsert + returns the previous key).
+- `apps/backend/src/modules/workout-sessions/workout-sessions.service.ts` — added `createSelfieUploadUrl`/`confirmTodaysSelfie`.
+- `apps/backend/src/modules/workout-sessions/workout-sessions.controller.ts` — added both endpoints.
+- `apps/backend/src/modules/workout-sessions/workout-sessions.module.ts` — binds `SelfieStorageService` → `R2SelfieStorageService`.
+- `apps/backend/src/modules/workout-sessions/dto/completion-summary-response.dto.ts` — doc comment updated (selfieUrl is no longer permanently blocked).
+- `apps/backend/test/workout-sessions.e2e-spec.ts` — 7 new tests, `FakeSelfieStorageService`.
+- `package.json` — added `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`.
 
 ## Changelog
 
-None — story not started.
+- Backend: presigned-URL selfie upload flow (mint URL → client PUTs to R2 directly → confirm), TDD'd red→green (130/130 e2e, up from 123/123; 10/10 unit unchanged)
+- Mid-session design pivot: direct multipart proxy upload → presigned URLs, per explicit direction
+- R2 credentials wired end-to-end but not yet valid — real-R2 verification blocked, see Follow-ups
 
 ## Tests
 
-N/A — no code written.
+- Backend: `130/130` e2e passing (`nx run backend:test-e2e`) + `10/10` unit passing. All 7 new selfie tests pass against `FakeSelfieStorageService` (upload+confirm attaches to session lazily, replace-deletes-old-object, appears on Completion Summary, invalid content type → 400, confirming a never-uploaded key → 404, missing confirm key → 400, oversized object → 400 + deleted).
+- **Not yet run against real Cloudflare R2** — the one thing this story's tests can't cover by design (that's what `FakeSelfieStorageService` deliberately stands in for). Manually verified the presigned-URL generation path returns a well-formed, real R2-endpoint URL; the actual PUT currently fails at R2 itself with 403 (see above), not from anything in this backend's code.
+- iOS: no code, so nothing to test.
 
 ## Follow-ups
 
-- **This story is blocked on the user providing Cloudflare R2 credentials** (account, bucket, API token/secret with read/write/delete permissions on that bucket) — add them to `apps/backend/.env` (and `.env.example` as a template, with placeholder values) once available. Until then, this story cannot proceed past design discussion.
-- Once credentials exist, the actual implementation is reasonably well-specified already (spec.md#03 + this story's own Acceptance Criteria/Tasks) — no further product-design decisions are anticipated, just backend (R2 client wrapper, `POST /workout-sessions/today/selfie` multipart handling storing the R2 object key on the `WorkoutSession` document introduced in Story 06-02, delete-old-object-on-replace) and iOS (camera permission + capture via `AVFoundation`/`UIImagePickerController` or `PhotosUI`, retake/confirm preview, upload) work, both TDD'd normally.
-- This also blocks Story 06-05's "show the selfie on Completion Summary if one was taken" sub-requirement specifically — but 06-05's other requirements (the Complete Workout gate, Ledger/session-detail entry, Exercise Count stat) don't depend on selfies existing at all and can proceed independently. See that story's own workflow log for how this was handled.
-- Given this session's user is unreachable (see this session's other workflow logs for context) and explicitly asked work to continue without waiting, this blocker was surfaced as a workflow log rather than a blocking question, per the same reasoning already applied to this session's flagged product-decision gaps — but unlike those, there is genuinely no unilateral engineering call available here to keep moving with. Skipping ahead to Story 06-05 instead.
+- **Immediate next step once resumed:** user regenerates the R2 API token (fresh Access Key ID + Secret) and fixes `R2_PUBLIC_URL` to a genuinely public URL (r2.dev or custom domain), then re-run the direct-SDK verification script before trusting the app-level flow again.
+- Once real R2 access works: manually exercise `POST .../selfie/upload-url` → real `PUT` → `POST .../selfie/confirm` once by hand (curl or Postman) to confirm an object really appears in the bucket and a real selfie URL is genuinely fetchable in a browser, before building iOS against it.
+- Then the iOS Task: camera permission + capture (`AVFoundation`/`PHPickerViewController`), retake/confirm preview, direct `PUT` to the presigned URL, then call `.../confirm`; header Selfie button on Today's Exercise List, tappable regardless of exercise-completion state (Criterion 1).
+- Still blocks Story 06-05's "show the selfie on Completion Summary if one was taken" sub-requirement specifically (06-05's other requirements don't depend on this and already work).
+- Parked per explicit user direction ("let's do R2 integration later, park that now") to move on to the next story rather than keep debugging Cloudflare dashboard settings live.

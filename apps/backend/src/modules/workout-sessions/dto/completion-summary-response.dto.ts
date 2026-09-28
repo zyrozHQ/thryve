@@ -4,8 +4,8 @@
  * for) ISO8601 date decoding; nothing in the Completion Summary UI spec
  * (`docs/spec/idea.md`) actually needs a displayed timestamp, so it's kept
  * server-side only rather than introducing that decoding question for a
- * field nothing renders. `selfieUrl` is always `null` until Story 06-04
- * (blocked — no Cloudflare R2 credentials yet) actually populates it.
+ * field nothing renders. `selfieUrl` is `null` unless Story 06-04's
+ * `POST .../today/selfie` was called earlier in the session.
  */
 export class CompletionSummaryResponseDto {
   exerciseCount!: number;

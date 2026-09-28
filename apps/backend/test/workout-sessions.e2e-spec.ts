@@ -5,6 +5,51 @@ import { ApiSuccess } from '@shared-types';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Connection, Types } from 'mongoose';
 import request from 'supertest';
+import { ObjectStorageService } from '../src/core/storage/object-storage.service';
+
+/**
+ * Story 06-04 — stands in for `R2ObjectStorageService` so this suite never
+ * touches real Cloudflare R2, the same way every spec here uses
+ * `mongodb-memory-server` instead of a real database. The client's actual
+ * PUT to R2 happens entirely out of band from this backend (that's the
+ * whole point of the presigned-URL flow) — an e2e test of *this* server
+ * has no business simulating that wire request, so `simulateClientUpload`
+ * stands in for it, the same way this suite never actually spins up a
+ * webhook sender or SMTP server for anything else that's genuinely external.
+ */
+class FakeObjectStorageService implements ObjectStorageService {
+  createdUploadUrls: { key: string; contentType: string }[] = [];
+  deletedKeys: string[] = [];
+  private uploadedSizes = new Map<string, number>();
+  private counter = 0;
+
+  async createUploadUrl(keyPrefix: string, contentType: string): Promise<{ key: string; uploadUrl: string }> {
+    const key = `${keyPrefix}/fake-${++this.counter}`;
+    this.createdUploadUrls.push({ key, contentType });
+    return { key, uploadUrl: `https://fake-r2.example.com/upload/${key}` };
+  }
+
+  simulateClientUpload(key: string, sizeBytes = 1024): void {
+    this.uploadedSizes.set(key, sizeBytes);
+  }
+
+  async confirmUpload(key: string): Promise<{ url: string; size: number }> {
+    const size = this.uploadedSizes.get(key);
+    if (size === undefined) throw new Error(`No object at key ${key}`);
+    return { url: `https://fake-r2.example.com/${key}`, size };
+  }
+
+  async delete(key: string): Promise<void> {
+    this.uploadedSizes.delete(key);
+    this.deletedKeys.push(key);
+  }
+
+  reset(): void {
+    this.createdUploadUrls = [];
+    this.deletedKeys = [];
+    this.uploadedSizes.clear();
+  }
+}
 
 interface TodayWorkoutExerciseData {
   id: string;
@@ -17,6 +62,25 @@ interface TodayWorkoutSessionData {
   day: string;
   isRestDay: boolean;
   exercises: TodayWorkoutExerciseData[];
+}
+
+interface WorkoutSessionSummaryData {
+  id: string;
+  name: string;
+  category: string;
+  date: string;
+  time: string;
+  exerciseCount: number;
+}
+
+interface WorkoutSessionDetailData extends WorkoutSessionSummaryData {
+  selfieUrl: string | null;
+}
+
+interface WorkoutDaySummaryData {
+  date: string;
+  isRestDay: boolean;
+  isLogged: boolean;
 }
 
 // Mirrors the backend's own `dayOfWeekFor`/`todayDateString` — the test
@@ -32,6 +96,29 @@ function todayDateString(): string {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+// Story 07-01's Ledger tests — independent of the calendar date this suite
+// happens to run on.
+const WEEKDAY_FULL_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function dateNDaysAgo(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+function dateObjNDaysAgo(n: number): Date {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d;
+}
+function weekdayNameNDaysAgo(n: number): string {
+  return WEEKDAY_FULL_NAMES[dateObjNDaysAgo(n).getDay()];
+}
+function dayOfWeekNDaysAgo(n: number): string {
+  return JS_DAY_TO_DAY_OF_WEEK[dateObjNDaysAgo(n).getDay()];
 }
 
 const squatId = new Types.ObjectId();
@@ -63,6 +150,7 @@ describe('WorkoutSessions (e2e)', () => {
   let app: INestApplication;
   let mongod: MongoMemoryServer;
   let connection: Connection;
+  const fakeStorage = new FakeObjectStorageService();
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
@@ -74,7 +162,10 @@ describe('WorkoutSessions (e2e)', () => {
 
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ObjectStorageService)
+      .useValue(fakeStorage)
+      .compile();
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
@@ -95,6 +186,7 @@ describe('WorkoutSessions (e2e)', () => {
   afterEach(async () => {
     await connection.collection('planner').deleteMany({ day: todayDayOfWeek() });
     await connection.collection('workout_sessions').deleteMany({ date: todayDateString() });
+    fakeStorage.reset();
   });
 
   // Criterion 1 (exerciseCount, via exercises.length) / Criterion 3 (day)
@@ -291,6 +383,376 @@ describe('WorkoutSessions (e2e)', () => {
 
       return request(app.getHttpServer())
         .post('/api/workout-sessions/today/complete')
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+  });
+
+  // Story 06-04 — presigned-URL flow: POST .../upload-url mints a key + a
+  // URL the client PUTs directly to R2 (out of scope for this backend's own
+  // e2e suite — see FakeObjectStorageService's doc comment), then POST
+  // .../confirm attaches the now-verified object to today's session.
+  describe('POST /api/workout-sessions/today/selfie/upload-url + .../confirm', () => {
+    async function uploadAndConfirm(sizeBytes = 1024): Promise<{ key: string; selfieUrl: string }> {
+      const urlRes = await request(app.getHttpServer())
+        .post('/api/workout-sessions/today/selfie/upload-url')
+        .send({ contentType: 'image/jpeg' })
+        .expect(201);
+      const { key }: { uploadUrl: string; key: string } = urlRes.body.data;
+
+      fakeStorage.simulateClientUpload(key, sizeBytes);
+
+      const confirmRes = await request(app.getHttpServer()).post('/api/workout-sessions/today/selfie/confirm').send({ key }).expect(201);
+      return { key, selfieUrl: (confirmRes.body as ApiSuccess<{ selfieUrl: string }>).data.selfieUrl };
+    }
+
+    // Criterion 1/3: available regardless of exercise-completion state —
+    // no Planner/session document is seeded for today in this block.
+    it('confirms a selfie upload and attaches its url to a session document, creating it lazily', async () => {
+      const { key, selfieUrl } = await uploadAndConfirm();
+
+      expect(selfieUrl).toBe(`https://fake-r2.example.com/${key}`);
+      expect(fakeStorage.createdUploadUrls).toEqual([{ key, contentType: 'image/jpeg' }]);
+
+      const session = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
+      expect(session?.selfieUrl).toBe(selfieUrl);
+    });
+
+    // Criterion 4: re-capturing replaces the prior selfie and deletes the
+    // old object from storage — never orphaned, never kept alongside the new one.
+    it('replaces the previous selfie on a second capture, deleting the old object from storage', async () => {
+      const first = await uploadAndConfirm();
+      const second = await uploadAndConfirm();
+
+      expect(second.selfieUrl).not.toBe(first.selfieUrl);
+      expect(fakeStorage.deletedKeys).toEqual([first.key]);
+
+      const session = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
+      expect(session?.selfieUrl).toBe(second.selfieUrl);
+    });
+
+    // Criterion 4/5: reflected on the Completion Summary once the workout is completed.
+    it('shows up on the Completion Summary once the workout is completed', async () => {
+      await connection.collection('planner').insertOne({
+        day: todayDayOfWeek(),
+        entries: [{ _id: new Types.ObjectId(), exerciseId: squatId, sets: 5, reps: 5, weight: 100, addedAt: new Date() }],
+      });
+      const { selfieUrl } = await uploadAndConfirm();
+      await request(app.getHttpServer()).patch(`/api/workout-sessions/today/exercises/${squatId.toString()}`).send({ isDone: true }).expect(200);
+
+      const res = await request(app.getHttpServer()).post('/api/workout-sessions/today/complete').expect(201);
+      const body: ApiSuccess<{ exerciseCount: number; selfieUrl: string | null }> = res.body;
+
+      expect(body.data.selfieUrl).toBe(selfieUrl);
+    });
+
+    it('returns 400 RFC 9457 Problem Details for an unsupported content type', () => {
+      return request(app.getHttpServer())
+        .post('/api/workout-sessions/today/selfie/upload-url')
+        .send({ contentType: 'text/plain' })
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('returns 404 RFC 9457 Problem Details when confirming a key that was never actually uploaded', () => {
+      return request(app.getHttpServer())
+        .post('/api/workout-sessions/today/selfie/confirm')
+        .send({ key: 'selfies/never-uploaded' })
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('returns 400 RFC 9457 Problem Details when the confirm key is missing', () => {
+      return request(app.getHttpServer())
+        .post('/api/workout-sessions/today/selfie/confirm')
+        .send({})
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    // Criterion "validate size" — enforced post-hoc here since a plain
+    // presigned PUT URL can't cap size up front; the oversized object is
+    // deleted rather than left orphaned in the bucket.
+    it('returns 400 RFC 9457 Problem Details and deletes the object when it exceeds the 10MB size limit', async () => {
+      const urlRes = await request(app.getHttpServer())
+        .post('/api/workout-sessions/today/selfie/upload-url')
+        .send({ contentType: 'image/jpeg' })
+        .expect(201);
+      const { key }: { key: string } = urlRes.body.data;
+      fakeStorage.simulateClientUpload(key, 10 * 1024 * 1024 + 1);
+
+      await request(app.getHttpServer())
+        .post('/api/workout-sessions/today/selfie/confirm')
+        .send({ key })
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+
+      expect(fakeStorage.deletedKeys).toEqual([key]);
+      const session = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
+      expect(session?.selfieUrl ?? null).toBeNull();
+    });
+  });
+
+  // Shared by 07-01 and 07-02's `describe` blocks below.
+  async function seedCompletedSession(daysAgo: number, doneExerciseIds: string[], selfieUrl: string | null = null): Promise<Types.ObjectId> {
+    const result = await connection.collection('workout_sessions').insertOne({
+      date: dateNDaysAgo(daysAgo),
+      doneExerciseIds,
+      completedAt: new Date(),
+      selfieUrl,
+      selfieKey: null,
+    });
+    return result.insertedId;
+  }
+
+  // Story 07-01
+  describe('GET /api/workout-sessions', () => {
+    afterEach(async () => {
+      // The outer suite's afterEach only clears *today's* workout_sessions
+      // doc — this block seeds several past dates directly, which need
+      // their own cleanup so tests here don't leak into each other.
+      await connection.collection('workout_sessions').deleteMany({ date: { $ne: todayDateString() } });
+    });
+
+    // Criterion 1
+    it("excludes today's session and returns a completed past session with name/category/date/exerciseCount", async () => {
+      await seedCompletedSession(0, [squatId.toString()]); // today — must not appear
+      await seedCompletedSession(1, [squatId.toString(), benchPressId.toString()]);
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions').expect(200);
+      const body: ApiSuccess<WorkoutSessionSummaryData[]> = res.body;
+
+      expect(body.data).toHaveLength(1);
+      expect(body.data[0]).toMatchObject({
+        name: `${weekdayNameNDaysAgo(1)} Workout`,
+        category: 'STRENGTH',
+        date: dateNDaysAgo(1),
+        exerciseCount: 2,
+      });
+      expect((res.body as { meta: { pagination: { totalItems: number } } }).meta.pagination.totalItems).toBe(1);
+    });
+
+    // Criterion 1: a session that was never actually completed shouldn't
+    // show up as a logged workout.
+    it('excludes a session that has no completedAt (never finished)', async () => {
+      await connection.collection('workout_sessions').insertOne({
+        date: dateNDaysAgo(2),
+        doneExerciseIds: [squatId.toString()],
+        completedAt: null,
+        selfieUrl: null,
+        selfieKey: null,
+      });
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions').expect(200);
+      expect((res.body as ApiSuccess<WorkoutSessionSummaryData[]>).data).toEqual([]);
+    });
+
+    // Criterion 3 (backend side): most-recent-first sort order is what lets
+    // the client treat the first row as "the emphasized one."
+    it('returns sessions most-recent-first', async () => {
+      await seedCompletedSession(3, [squatId.toString()]);
+      await seedCompletedSession(1, [squatId.toString()]);
+      await seedCompletedSession(2, [squatId.toString()]);
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions').expect(200);
+      const dates = (res.body as ApiSuccess<WorkoutSessionSummaryData[]>).data.map((s) => s.date);
+      expect(dates).toEqual([dateNDaysAgo(1), dateNDaysAgo(2), dateNDaysAgo(3)]);
+    });
+
+    // Criterion 2: search narrows by the row's own (derived) name.
+    it('search filters by the derived workout name', async () => {
+      for (let daysAgo = 1; daysAgo <= 7; daysAgo++) {
+        await seedCompletedSession(daysAgo, [squatId.toString()]);
+      }
+      const targetDaysAgo = 3;
+      const targetName = weekdayNameNDaysAgo(targetDaysAgo);
+
+      const res = await request(app.getHttpServer())
+        .get('/api/workout-sessions')
+        .query({ search: targetName.toLowerCase(), limit: 20 })
+        .expect(200);
+      const body: ApiSuccess<WorkoutSessionSummaryData[]> = res.body;
+
+      expect(body.data).toHaveLength(1);
+      expect(body.data[0].date).toBe(dateNDaysAgo(targetDaysAgo));
+    });
+
+    // Criterion 2: date-range filter narrows correctly.
+    it('date-range filter (from/to) narrows to the inclusive window', async () => {
+      for (let daysAgo = 1; daysAgo <= 7; daysAgo++) {
+        await seedCompletedSession(daysAgo, [squatId.toString()]);
+      }
+
+      const res = await request(app.getHttpServer())
+        .get('/api/workout-sessions')
+        .query({ from: dateNDaysAgo(5), to: dateNDaysAgo(3), limit: 20 })
+        .expect(200);
+      const dates = (res.body as ApiSuccess<WorkoutSessionSummaryData[]>).data.map((s) => s.date);
+
+      expect(dates).toEqual([dateNDaysAgo(3), dateNDaysAgo(4), dateNDaysAgo(5)]);
+    });
+
+    // Criterion 4: paginates rather than returning everything at once.
+    it('paginates via page/limit rather than returning every result', async () => {
+      for (let daysAgo = 1; daysAgo <= 5; daysAgo++) {
+        await seedCompletedSession(daysAgo, [squatId.toString()]);
+      }
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions').query({ page: 1, limit: 2 }).expect(200);
+      const body = res.body as { data: WorkoutSessionSummaryData[]; meta: { pagination: Record<string, number> } };
+
+      expect(body.data).toHaveLength(2);
+      expect(body.meta.pagination).toEqual({ totalItems: 5, itemsPerPage: 2, totalPages: 3, currentPage: 1 });
+    });
+
+    it('rejects an invalid "from" date with 400 RFC 9457 Problem Details', () => {
+      return request(app.getHttpServer())
+        .get('/api/workout-sessions')
+        .query({ from: 'not-a-date' })
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+  });
+
+  // Story 07-02
+  describe('GET /api/workout-sessions/:id', () => {
+    afterEach(async () => {
+      await connection.collection('workout_sessions').deleteMany({ date: { $ne: todayDateString() } });
+    });
+
+    // Criterion 2
+    it('returns session detail with Exercise Count and a null selfieUrl when none was taken', async () => {
+      const id = await seedCompletedSession(1, [squatId.toString(), benchPressId.toString()]);
+
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/${id.toString()}`).expect(200);
+      const body: ApiSuccess<WorkoutSessionDetailData> = res.body;
+
+      expect(body.data).toMatchObject({
+        id: id.toString(),
+        name: `${weekdayNameNDaysAgo(1)} Workout`,
+        category: 'STRENGTH',
+        date: dateNDaysAgo(1),
+        exerciseCount: 2,
+        selfieUrl: null,
+      });
+    });
+
+    // Criterion 2
+    it('returns the selfieUrl when one was taken that session', async () => {
+      const id = await seedCompletedSession(2, [squatId.toString()], 'https://fake-r2.example.com/selfies/abc');
+
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/${id.toString()}`).expect(200);
+      expect((res.body as ApiSuccess<WorkoutSessionDetailData>).data.selfieUrl).toBe('https://fake-r2.example.com/selfies/abc');
+    });
+
+    it('returns 404 RFC 9457 Problem Details for an unknown id', () => {
+      return request(app.getHttpServer())
+        .get(`/api/workout-sessions/${new Types.ObjectId().toString()}`)
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('returns 404 RFC 9457 Problem Details for a malformed id', () => {
+      return request(app.getHttpServer()).get('/api/workout-sessions/not-a-valid-id').expect(404).expect('Content-Type', /application\/problem\+json/);
+    });
+
+    // A session document can exist (e.g. a selfie taken mid-workout) without
+    // ever having been completed — that's not yet a logged historical entry.
+    it('returns 404 for a session that was never actually completed', async () => {
+      const result = await connection.collection('workout_sessions').insertOne({
+        date: dateNDaysAgo(3),
+        doneExerciseIds: [],
+        completedAt: null,
+        selfieUrl: null,
+        selfieKey: null,
+      });
+
+      return request(app.getHttpServer())
+        .get(`/api/workout-sessions/${result.insertedId.toString()}`)
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+  });
+
+  // Story 08-02
+  describe('GET /api/workout-sessions/week-summary', () => {
+    afterEach(async () => {
+      // The outer suite's own afterEach already clears *today's*
+      // planner/workout_sessions docs — this block additionally seeds
+      // yesterday's and the day-before's, which need their own cleanup.
+      await connection.collection('planner').deleteMany({ day: { $in: [dayOfWeekNDaysAgo(1), dayOfWeekNDaysAgo(2)] } });
+      await connection.collection('workout_sessions').deleteMany({ date: { $ne: todayDateString() } });
+    });
+
+    // Criteria 2/3
+    it('distinguishes a rest day, a logged day, and a scheduled-but-unlogged day', async () => {
+      // 2 days ago: scheduled and completed.
+      await connection.collection('planner').insertOne({
+        day: dayOfWeekNDaysAgo(2),
+        entries: [{ _id: new Types.ObjectId(), exerciseId: squatId, sets: 3, reps: 10, weight: null, addedAt: new Date() }],
+      });
+      await connection.collection('workout_sessions').insertOne({
+        date: dateNDaysAgo(2),
+        doneExerciseIds: [squatId.toString()],
+        completedAt: new Date(),
+        selfieUrl: null,
+        selfieKey: null,
+      });
+
+      // 1 day ago: no Planner entries at all — a genuine rest day.
+
+      // Today: scheduled but not yet completed.
+      await connection.collection('planner').insertOne({
+        day: dayOfWeekNDaysAgo(0),
+        entries: [{ _id: new Types.ObjectId(), exerciseId: squatId, sets: 3, reps: 10, weight: null, addedAt: new Date() }],
+      });
+
+      const res = await request(app.getHttpServer())
+        .get('/api/workout-sessions/week-summary')
+        .query({ from: dateNDaysAgo(2), to: dateNDaysAgo(0) })
+        .expect(200);
+      const body: ApiSuccess<WorkoutDaySummaryData[]> = res.body;
+
+      expect(body.data).toEqual([
+        { date: dateNDaysAgo(2), isRestDay: false, isLogged: true },
+        { date: dateNDaysAgo(1), isRestDay: true, isLogged: false },
+        { date: dateNDaysAgo(0), isRestDay: false, isLogged: false },
+      ]);
+    });
+
+    it('does not treat a session document with no completedAt as logged', async () => {
+      await connection.collection('planner').insertOne({
+        day: dayOfWeekNDaysAgo(1),
+        entries: [{ _id: new Types.ObjectId(), exerciseId: squatId, sets: 3, reps: 10, weight: null, addedAt: new Date() }],
+      });
+      await connection.collection('workout_sessions').insertOne({
+        date: dateNDaysAgo(1),
+        doneExerciseIds: [],
+        completedAt: null,
+        selfieUrl: null,
+        selfieKey: null,
+      });
+
+      const res = await request(app.getHttpServer())
+        .get('/api/workout-sessions/week-summary')
+        .query({ from: dateNDaysAgo(1), to: dateNDaysAgo(1) })
+        .expect(200);
+
+      expect((res.body as ApiSuccess<WorkoutDaySummaryData[]>).data).toEqual([{ date: dateNDaysAgo(1), isRestDay: false, isLogged: false }]);
+    });
+
+    it('rejects when "to" is before "from" with 400 RFC 9457 Problem Details', () => {
+      return request(app.getHttpServer())
+        .get('/api/workout-sessions/week-summary')
+        .query({ from: dateNDaysAgo(0), to: dateNDaysAgo(2) })
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('rejects an invalid date value with 400 RFC 9457 Problem Details', () => {
+      return request(app.getHttpServer())
+        .get('/api/workout-sessions/week-summary')
+        .query({ from: 'not-a-date', to: dateNDaysAgo(0) })
         .expect(400)
         .expect('Content-Type', /application\/problem\+json/);
     });

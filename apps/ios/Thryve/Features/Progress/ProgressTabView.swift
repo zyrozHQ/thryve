@@ -13,6 +13,8 @@ struct ProgressTabView: View {
     @State private var showClearCacheConfirmation = false
     let plannerRepository: PlannerRepository
     let exerciseRepository: ExerciseRepository
+    let workoutSessionRepository: WorkoutSessionRepository
+    let profileRepository: ProfileRepository
 
     /// SwiftUI's `NavigationStack` requires *one consistent* navigation
     /// mechanism all the way down a given push chain — mixing the classic
@@ -26,48 +28,59 @@ struct ProgressTabView: View {
     /// follows the same rule for the same reason.
     private enum Route: Hashable {
         case planner
+        case workoutLedger
+        case editPhysicalBaseline
     }
 
-    init(onClearCache: @escaping () -> Void, plannerRepository: PlannerRepository, exerciseRepository: ExerciseRepository) {
+    init(
+        onClearCache: @escaping () -> Void,
+        plannerRepository: PlannerRepository,
+        exerciseRepository: ExerciseRepository,
+        workoutSessionRepository: WorkoutSessionRepository,
+        profileRepository: ProfileRepository
+    ) {
         _viewModel = State(initialValue: ProgressTabViewModel(onClearCache: onClearCache))
         self.plannerRepository = plannerRepository
         self.exerciseRepository = exerciseRepository
+        self.workoutSessionRepository = workoutSessionRepository
+        self.profileRepository = profileRepository
     }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.lg) {
-                VStack(spacing: Spacing.md) {
+            ScrollView {
+                VStack(spacing: Spacing.lg) {
                     Text(viewModel.title)
                         .font(.thryveHeadlineLarge)
                         .foregroundStyle(Color.thryveOnSurface)
-                    Text("Coming soon")
-                        .font(.thryveBodyMedium)
-                        .foregroundStyle(Color.thryveOnSurfaceVariant)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    profileSection
+
+                    Rectangle()
+                        .fill(Color.thryveOutline.opacity(0.2))
+                        .frame(height: 1)
+
+                    toolsSection
+
+                    Rectangle()
+                        .fill(Color.thryveOutline.opacity(0.2))
+                        .frame(height: 1)
+
+                    developerSection
                 }
-
-                Rectangle()
-                    .fill(Color.thryveOutline.opacity(0.2))
-                    .frame(height: 1)
-
-                toolsSection
-
-                Rectangle()
-                    .fill(Color.thryveOutline.opacity(0.2))
-                    .frame(height: 1)
-
-                developerSection
-
-                Spacer()
+                .padding(Spacing.containerMargin)
             }
-            .padding(Spacing.containerMargin)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color.thryveSurface)
             .navigationTitle(viewModel.title)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .planner:
                     PlannerView(plannerRepository: plannerRepository, exerciseRepository: exerciseRepository)
+                case .workoutLedger:
+                    WorkoutLedgerView(workoutSessionRepository: workoutSessionRepository)
+                case .editPhysicalBaseline:
+                    EditPhysicalBaselineView(profileRepository: profileRepository)
                 }
             }
         }
@@ -78,14 +91,39 @@ struct ProgressTabView: View {
         }
     }
 
-    // MARK: - Story 05-01: reaches the Planner as a pushed screen, not a
-    // tab switch — `docs/spec/idea.md`'s "unlabeled tools group".
+    // MARK: - Story 09-01: Profile card (avatar/name inline edit) + a
+    // reachable Physical Baseline edit row (Criterion 3 — "viewable and
+    // editable somewhere reachable from this screen"; no reference HTML
+    // places it in the unlabeled tools group below, which `idea.md`
+    // explicitly scopes to just Exercise Planner/Workout Diary, so it gets
+    // its own row here instead).
+
+    private var profileSection: some View {
+        VStack(spacing: Spacing.sm) {
+            ProfileCardView(profileRepository: profileRepository)
+
+            NavigationLink(value: Route.editPhysicalBaseline) {
+                row(title: "Physical Baseline", systemImage: "chevron.right")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: - Story 05-01/07-01: reaches the Planner/Ledger as pushed
+    // screens, not tab switches — `docs/spec/idea.md`'s "unlabeled tools group".
 
     private var toolsSection: some View {
-        NavigationLink(value: Route.planner) {
-            row(title: "Exercise Planner", systemImage: "chevron.right")
+        VStack(spacing: Spacing.sm) {
+            NavigationLink(value: Route.planner) {
+                row(title: "Exercise Planner", systemImage: "chevron.right")
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink(value: Route.workoutLedger) {
+                row(title: "Workout Diary", systemImage: "chevron.right")
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
     }
 

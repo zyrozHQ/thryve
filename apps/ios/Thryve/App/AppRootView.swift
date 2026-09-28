@@ -30,7 +30,8 @@ struct AppRootView: View {
                     exerciseRepository: appEnvironment.exerciseRepository,
                     habitRepository: appEnvironment.habitRepository,
                     plannerRepository: appEnvironment.plannerRepository,
-                    workoutSessionRepository: appEnvironment.workoutSessionRepository
+                    workoutSessionRepository: appEnvironment.workoutSessionRepository,
+                    profileRepository: appEnvironment.profileRepository
                 )
             }
         }

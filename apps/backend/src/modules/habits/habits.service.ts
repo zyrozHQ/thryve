@@ -1,5 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { dayOfWeekFor } from './date.util';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { dayOfWeekFor, parseDateString } from './date.util';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitCompletionsRepository } from './habit-completions.repository';
@@ -84,25 +84,9 @@ export class HabitsService {
    * Specific Days habits only when `dateStr`'s weekday is one of their
    * `selectedDays`. Computed fresh from each habit's config on every call
    * (spec step 07, Flow B.1) — never pre-materialized or cached.
-   *
-   * Deliberately does NOT use `new Date('YYYY-MM-DD')` — that string form
-   * parses as UTC midnight, so `.getDay()` (which reads the server's local
-   * time zone) can report the *previous* day in any negative-UTC-offset
-   * zone. Splitting the string and constructing via `new Date(y, m, d)`
-   * builds a local-time date for the calendar day the caller actually
-   * meant, independent of server time zone.
    */
   async findDue(dateStr: string): Promise<HabitResponseDto[]> {
-    const parts = dateStr.split('-').map(Number);
-    const [year, month, day] = parts;
-    const date = new Date(year, month - 1, day);
-    // `Date`'s constructor silently rolls over an invalid day (e.g. Feb 30
-    // → Mar 2) rather than erroring — round-trip-check it so a malformed
-    // date is a real 400, not a silently-wrong due-list.
-    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-      throw new BadRequestException(`${dateStr} is not a valid calendar date`);
-    }
-
+    const date = parseDateString(dateStr);
     const dayOfWeek = dayOfWeekFor(date);
     const [habits, doneHabitIds] = await Promise.all([
       this.repository.findDueOn(dayOfWeek),

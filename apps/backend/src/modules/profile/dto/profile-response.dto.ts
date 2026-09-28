@@ -7,6 +7,11 @@ export class ProfileResponseDto {
   goalWeightKg!: number;
   heightCm!: number;
   bodyFatPercent!: number;
+  // Story 09-01 — genuinely `null` until the user sets either from
+  // Settings; no onboarding step ever captures a name, and no avatar
+  // exists until one is uploaded. Never fabricated defaults.
+  name!: string | null;
+  avatarUrl!: string | null;
 
   static from(doc: ProfileDocument): ProfileResponseDto {
     const dto = new ProfileResponseDto();
@@ -15,6 +20,8 @@ export class ProfileResponseDto {
     dto.goalWeightKg = doc.goalWeightKg;
     dto.heightCm = doc.heightCm;
     dto.bodyFatPercent = doc.bodyFatPercent;
+    dto.name = doc.name;
+    dto.avatarUrl = doc.avatarUrl;
     return dto;
   }
 }

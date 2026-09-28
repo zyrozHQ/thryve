@@ -19,6 +19,8 @@ struct AppRootNavigation: View {
     /// Threaded down to the Workout tab's Current Workout CTA card and
     /// Today's Exercise List (Stories 06-01/06-02).
     let workoutSessionRepository: WorkoutSessionRepository
+    /// Threaded down to the Progress tab's Profile card (Story 09-01).
+    let profileRepository: ProfileRepository
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -53,7 +55,13 @@ struct AppRootNavigation: View {
         // the Planner's own push of `LibraryView` reuses its stack instead.
         case .library: NavigationStack { LibraryView(exerciseRepository: exerciseRepository) }
         case .progress:
-            ProgressTabView(onClearCache: onClearCache, plannerRepository: plannerRepository, exerciseRepository: exerciseRepository)
+            ProgressTabView(
+                onClearCache: onClearCache,
+                plannerRepository: plannerRepository,
+                exerciseRepository: exerciseRepository,
+                workoutSessionRepository: workoutSessionRepository,
+                profileRepository: profileRepository
+            )
         }
     }
 }

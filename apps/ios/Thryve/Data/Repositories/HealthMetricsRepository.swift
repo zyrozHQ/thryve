@@ -13,13 +13,20 @@ protocol HealthMetricsRepository {
     /// actually returns data.
     func requestAuthorization() async
 
-    /// Fetches the given calendar day's values (steps/active energy summed
-    /// over the whole day, resting HR the latest sample within it) —
-    /// `Date()` for today. Returns an all-`nil` `HealthMetrics` (never
-    /// throws) when Health is unavailable, permission was denied, or
+    /// Fetches the given calendar day's values (steps/active energy/active
+    /// minutes summed over the whole day, resting HR the latest sample
+    /// within it) — `Date()` for today. Returns an all-`nil` `HealthMetrics`
+    /// (never throws) when Health is unavailable, permission was denied, or
     /// there's simply no data for that day — callers can't and shouldn't
     /// distinguish those cases (Criterion 4: never block/alter Continue).
     func fetchMetrics(for date: Date) async -> HealthMetrics
+
+    /// Story 08-01 — `days` consecutive calendar days ending on (and
+    /// including) `date`, oldest first, for the Dashboard's 7-day
+    /// sparklines. Same never-throws/all-`nil`-on-failure contract as
+    /// `fetchMetrics`, applied per day (Criterion 3: a denied/never-enabled
+    /// Health Sync degrades to an all-empty array element per day, not a crash).
+    func fetchHistory(days: Int, endingOn date: Date) async -> [HealthMetrics]
 }
 
 final class HealthKitMetricsRepository: HealthMetricsRepository {
@@ -37,9 +44,13 @@ final class HealthKitMetricsRepository: HealthMetricsRepository {
         HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
     }
 
+    private var activeMinutesType: HKQuantityType {
+        HKQuantityType.quantityType(forIdentifier: .appleExerciseTime)!
+    }
+
     func requestAuthorization() async {
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        let readTypes: Set<HKObjectType> = [restingHeartRateType, stepCountType, activeEnergyType]
+        let readTypes: Set<HKObjectType> = [restingHeartRateType, stepCountType, activeEnergyType, activeMinutesType]
         do {
             try await store.requestAuthorization(toShare: [], read: readTypes)
         } catch {
@@ -49,7 +60,7 @@ final class HealthKitMetricsRepository: HealthMetricsRepository {
 
     func fetchMetrics(for date: Date) async -> HealthMetrics {
         guard HKHealthStore.isHealthDataAvailable() else {
-            return HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil)
+            return HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)
         }
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
@@ -62,7 +73,23 @@ final class HealthKitMetricsRepository: HealthMetricsRepository {
         async let restingHR = latestQuantitySample(for: restingHeartRateType, unit: HKUnit.count().unitDivided(by: .minute()), in: interval)
         async let steps = cumulativeSum(for: stepCountType, unit: .count(), in: interval)
         async let activeEnergy = cumulativeSum(for: activeEnergyType, unit: .kilocalorie(), in: interval)
-        return await HealthMetrics(restingHeartRateBPM: restingHR, stepCount: steps, activeEnergyBurnedKcal: activeEnergy)
+        async let activeMinutes = cumulativeSum(for: activeMinutesType, unit: .minute(), in: interval)
+        return await HealthMetrics(restingHeartRateBPM: restingHR, stepCount: steps, activeEnergyBurnedKcal: activeEnergy, activeMinutes: activeMinutes)
+    }
+
+    /// Sequential, not parallel — `HKHealthStore` handles a handful of
+    /// back-to-back statistics queries fine, and this keeps the
+    /// implementation simple for what's only ever a 7-day window (Story
+    /// 08-01's sparkline), not a scale where query concurrency would matter.
+    func fetchHistory(days: Int, endingOn date: Date) async -> [HealthMetrics] {
+        let calendar = Calendar.current
+        let startOfEndDate = calendar.startOfDay(for: date)
+        var results: [HealthMetrics] = []
+        for offset in stride(from: days - 1, through: 0, by: -1) {
+            let day = calendar.date(byAdding: .day, value: -offset, to: startOfEndDate) ?? startOfEndDate
+            results.append(await fetchMetrics(for: day))
+        }
+        return results
     }
 
     private func latestQuantitySample(for type: HKQuantityType, unit: HKUnit, in interval: DateInterval) async -> Double? {

@@ -15,6 +15,20 @@ protocol WorkoutSessionRepository {
     /// re-checks this fresh against its own stored state, never trusting
     /// whatever the client last fetched.
     func completeToday() async throws -> WorkoutCompletionSummary
+
+    /// Story 07-01 — the Workout Ledger; `from`/`to` already "YYYY-MM-DD"
+    /// when present. Throws `APIClientError.invalidResponse` if the backend
+    /// ever omits pagination metadata, same contract as
+    /// `ExerciseRepository.fetchExercises`.
+    func fetchLedger(search: String?, from: String?, to: String?, page: Int, limit: Int) async throws -> (items: [WorkoutSessionSummary], pagination: APIPaginationMeta)
+
+    /// Story 07-02 — the Session Detail screen. Throws (a 404
+    /// `APIClientError`) for an unknown id or one that was never completed.
+    func fetchSessionDetail(id: String) async throws -> WorkoutSessionDetail
+
+    /// Story 08-02 — the Dashboard's Weekly Calendar Strip; `from`/`to`
+    /// already "YYYY-MM-DD".
+    func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary]
 }
 
 struct APIWorkoutSessionRepository: WorkoutSessionRepository {
@@ -33,6 +47,25 @@ struct APIWorkoutSessionRepository: WorkoutSessionRepository {
 
     func completeToday() async throws -> WorkoutCompletionSummary {
         let response: APIResponse<WorkoutCompletionSummary> = try await apiClient.send(.completeTodayWorkoutSession)
+        return response.data
+    }
+
+    func fetchLedger(search: String?, from: String?, to: String?, page: Int, limit: Int) async throws -> (items: [WorkoutSessionSummary], pagination: APIPaginationMeta) {
+        let endpoint = Endpoint.workoutSessions(search: search, from: from, to: to, page: page, limit: limit)
+        let response: APIResponse<[WorkoutSessionSummary]> = try await apiClient.send(endpoint)
+        guard let pagination = response.meta?.pagination else {
+            throw APIClientError.invalidResponse
+        }
+        return (response.data, pagination)
+    }
+
+    func fetchSessionDetail(id: String) async throws -> WorkoutSessionDetail {
+        let response: APIResponse<WorkoutSessionDetail> = try await apiClient.send(.workoutSession(id: id))
+        return response.data
+    }
+
+    func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary] {
+        let response: APIResponse<[WorkoutDaySummary]> = try await apiClient.send(.weekSummary(from: from, to: to))
         return response.data
     }
 }

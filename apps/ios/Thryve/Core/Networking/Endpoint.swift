@@ -33,6 +33,23 @@ struct Endpoint {
         return Endpoint(path: "profile/physical-baseline", method: .post, body: body)
     }
 
+    static let profile = Endpoint(path: "profile", method: .get)
+
+    static func updateProfile(_ request: UpdateProfileRequest) throws -> Endpoint {
+        let body = try JSONEncoder().encode(request)
+        return Endpoint(path: "profile", method: .patch, body: body)
+    }
+
+    static func createAvatarUploadUrl(contentType: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(["contentType": contentType])
+        return Endpoint(path: "profile/avatar/upload-url", method: .post, body: body)
+    }
+
+    static func confirmAvatarUpload(key: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(["key": key])
+        return Endpoint(path: "profile/avatar/confirm", method: .post, body: body)
+    }
+
     /// `bodyPart: nil` means "All" — the filter is simply omitted, matching
     /// the backend's own `GET /exercises` contract (no literal "All" value).
     static func exercises(bodyPart: String?, search: String?, page: Int, limit: Int) -> Endpoint {
@@ -114,4 +131,36 @@ struct Endpoint {
     }
 
     static let completeTodayWorkoutSession = Endpoint(path: "workout-sessions/today/complete", method: .post)
+
+    /// Story 07-01 — `from`/`to` must already be "YYYY-MM-DD" when present.
+    static func workoutSessions(search: String?, from: String?, to: String?, page: Int, limit: Int) -> Endpoint {
+        var items = [
+            URLQueryItem(name: "page", value: String(page)),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ]
+        if let search, !search.isEmpty {
+            items.append(URLQueryItem(name: "search", value: search))
+        }
+        if let from {
+            items.append(URLQueryItem(name: "from", value: from))
+        }
+        if let to {
+            items.append(URLQueryItem(name: "to", value: to))
+        }
+        return Endpoint(path: "workout-sessions", method: .get, queryItems: items)
+    }
+
+    static func workoutSession(id: String) -> Endpoint {
+        Endpoint(path: "workout-sessions/\(id)", method: .get)
+    }
+
+    /// `from`/`to` must already be "YYYY-MM-DD". Declared before `:id` on
+    /// the backend, matching this app's own convention of routing on the
+    /// server side rather than needing anything special here.
+    static func weekSummary(from: String, to: String) -> Endpoint {
+        Endpoint(path: "workout-sessions/week-summary", method: .get, queryItems: [
+            URLQueryItem(name: "from", value: from),
+            URLQueryItem(name: "to", value: to),
+        ])
+    }
 }

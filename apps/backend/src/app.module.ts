@@ -5,6 +5,7 @@ import configuration from './core/config/configuration';
 import { validationSchema } from './core/config/validation.schema';
 import { DatabaseModule } from './core/database/database.module';
 import { RequestIdMiddleware } from './core/middleware/request-id.middleware';
+import { StorageModule } from './core/storage/storage.module';
 import { HealthModule } from './modules/health/health.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { ExercisesModule } from './modules/exercises/exercises.module';
@@ -24,6 +25,7 @@ import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessio
     // registered once here, not per-feature-module, per NestJS convention.
     ScheduleModule.forRoot(),
     DatabaseModule,
+    StorageModule,
     HealthModule,
     ProfileModule,
     ExercisesModule,

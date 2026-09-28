@@ -18,9 +18,15 @@ final class PhysicalBaselineViewModelTests: XCTestCase {
                 currentWeightKg: request.currentWeightKg,
                 goalWeightKg: request.goalWeightKg,
                 heightCm: request.heightCm,
-                bodyFatPercent: request.bodyFatPercent
+                bodyFatPercent: request.bodyFatPercent,
+                name: nil,
+                avatarUrl: nil
             )
         }
+
+        func fetchProfile() async throws -> Profile { fatalError("not used") }
+        func updateProfile(_ request: UpdateProfileRequest) async throws -> Profile { fatalError("not used") }
+        func uploadAvatar(_ imageData: Data, contentType: String) async throws -> String { fatalError("not used") }
     }
 
     @MainActor

@@ -120,12 +120,14 @@ struct WorkoutView: View {
                 healthStatCard(
                     systemImage: "figure.walk",
                     value: formatted(viewModel.healthMetrics?.stepCount),
-                    label: "STEPS TODAY"
+                    label: "STEPS TODAY",
+                    sparkline: viewModel.sparkline(\.stepCount, goal: DailyHealthGoals.steps)
                 )
                 healthStatCard(
                     systemImage: "flame",
                     value: formatted(viewModel.healthMetrics?.activeEnergyBurnedKcal),
-                    label: "CALORIES BURNED"
+                    label: "CALORIES BURNED",
+                    sparkline: viewModel.sparkline(\.activeEnergyBurnedKcal, goal: DailyHealthGoals.activeEnergyKcal)
                 )
             }
         }
@@ -177,7 +179,11 @@ struct WorkoutView: View {
         return formatter.string(from: viewModel.selectedDate).uppercased()
     }
 
-    private func healthStatCard(systemImage: String, value: String, label: String) -> some View {
+    // Criterion 1 — real 7-day history (`WorkoutViewModel.sparkline`), goal-
+    // relative like the rings below. A never-enabled/denied Health Sync
+    // sends every value in as 0 (Criterion 3) — this still renders as a
+    // flat row of faint minimum-height bars, never a crash or blank gap.
+    private func healthStatCard(systemImage: String, value: String, label: String, sparkline: [Double]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack {
                 Image(systemName: systemImage)
@@ -195,13 +201,14 @@ struct WorkoutView: View {
                     .font(.thryveLabelCaps)
                     .foregroundStyle(Color.thryveOnSurfaceVariant)
             }
-            // Placeholder sparkline — no 7-day history fetch exists yet
-            // (Epic 08). Static bar heights, last one highlighted as "today".
             HStack(alignment: .bottom, spacing: 3) {
-                ForEach(Array(placeholderSparkline.enumerated()), id: \.offset) { index, height in
+                ForEach(Array(sparkline.enumerated()), id: \.offset) { index, height in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.thryvePrimaryContainer.opacity(index == placeholderSparkline.count - 1 ? 1 : 0.2))
-                        .frame(height: 48 * height)
+                        .fill(Color.thryvePrimaryContainer.opacity(index == sparkline.count - 1 ? 1 : 0.2))
+                        // A floor of 2pt keeps a genuine 0 (no data / goal
+                        // untouched) visible as a bar rather than vanishing
+                        // entirely, which would look like a rendering bug.
+                        .frame(height: CGFloat(max(48 * height, 2)))
                 }
             }
             .frame(height: 48, alignment: .bottom)
@@ -212,8 +219,6 @@ struct WorkoutView: View {
         .background(Color(hex: 0x1E2126))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
-
-    private let placeholderSparkline: [CGFloat] = [0.4, 0.6, 0.3, 0.8, 0.5, 0.9, 0.7]
 
     private func formatted(_ value: Double?) -> String {
         guard let value else { return "--" }
@@ -234,10 +239,14 @@ struct WorkoutView: View {
         }
     }
 
-    // MARK: - Weekly calendar strip — real dates/today-highlight (cheap and
-    // honest to compute); the per-day status dot is a neutral placeholder
-    // for every day, since there's no workout-log/rest-day data yet
-    // (Epic 06/07) to say what actually happened on any of them.
+    // MARK: - Weekly calendar strip — Story 08-02: real per-day status now.
+    // The mockup only designed two icon states ("workout logged" dot,
+    // "rest day" moon) — it has no third icon for a scheduled day that just
+    // hasn't been completed yet (today, a future day this week, or a past
+    // day the user didn't finish). Rather than mislabel that state as
+    // either of the two designed ones, it renders as its own third,
+    // visually distinct neutral/outlined dot — a disclosed judgment call,
+    // not a silently invented one; see this story's workflow log.
 
     private var weeklyCalendarSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -259,6 +268,7 @@ struct WorkoutView: View {
         let calendar = Calendar.current
         let dayLetter = DateFormatter().shortWeekdaySymbols[calendar.component(.weekday, from: date) - 1].prefix(3).uppercased()
         let dayNumber = calendar.component(.day, from: date)
+        let summary = viewModel.daySummary(for: date)
 
         return VStack(spacing: Spacing.xs) {
             Text(dayLetter)
@@ -267,16 +277,33 @@ struct WorkoutView: View {
             Text("\(dayNumber)")
                 .font(.thryveHeadlineMedium)
                 .foregroundStyle(isToday ? Color.thryvePrimaryContainer : Color.thryveOnSurface)
-            // Placeholder — every day shows the same neutral dot until
-            // real workout-log/rest-day data exists (Epic 06/07).
-            Circle()
-                .fill(Color.thryveOutline.opacity(0.4))
-                .frame(width: 4, height: 4)
+            dayStatusIndicator(summary)
         }
         .frame(width: 64, height: 84)
         .background(isToday ? Color(hex: 0x2C3036) : Color.thryveSurfaceContainer)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .scaleEffect(isToday ? 1.05 : 1)
+    }
+
+    // Criterion 2: a moon for a rest day, a filled dot once logged. A
+    // scheduled-but-not-yet-logged day (or a day whose status hasn't
+    // loaded) gets a third, visually distinct outlined dot — see this
+    // section's header comment for why.
+    @ViewBuilder
+    private func dayStatusIndicator(_ summary: WorkoutDaySummary?) -> some View {
+        if summary?.isRestDay == true {
+            Image(systemName: "moon.fill")
+                .font(.system(size: 8))
+                .foregroundStyle(Color.thryveOnSurfaceVariant)
+        } else if summary?.isLogged == true {
+            Circle()
+                .fill(Color.thryvePrimaryContainer)
+                .frame(width: 4, height: 4)
+        } else {
+            Circle()
+                .strokeBorder(Color.thryveOutline.opacity(0.4), lineWidth: 1)
+                .frame(width: 4, height: 4)
+        }
     }
 
     private var currentWeekDates: [Date] {
@@ -292,18 +319,20 @@ struct WorkoutView: View {
         return formatter.string(from: first)
     }
 
-    // MARK: - Progress bento — fully static; ring percentages/stat tiles
-    // need configured daily goals that don't exist yet (Epic 08's Story
-    // 08-01), even though the underlying HealthKit metrics themselves are
-    // real (fetched above). Ring mapping per `docs/spec/spec.md#06`: cyan
-    // = Steps, volt-green = Calories, pink = Active Minutes.
+    // MARK: - Progress bento — Criterion 2: real goal-relative ring
+    // percentages/stat tiles now (`WorkoutViewModel`'s fractions, against
+    // the fixed `DailyHealthGoals` — see that enum's doc comment for why
+    // fixed, not user-configured). Ring mapping per
+    // `docs/spec/spec.md#06`: cyan = Steps, volt-green = Calories, pink =
+    // Active Minutes. Criterion 3: a never-enabled/denied Health Sync
+    // yields 0-fraction rings and "--" tiles, never a crash.
 
     private var progressBentoSection: some View {
         HStack(spacing: Spacing.md) {
             progressRingsCard
             VStack(spacing: Spacing.md) {
-                statTile(systemImage: "flame", value: "450", label: "KCAL BURNED", tint: Color.thryveSecondaryContainer)
-                statTile(systemImage: "timer", value: "45", label: "MINUTES", tint: Color.thryveTertiaryFixedDim)
+                statTile(systemImage: "flame", value: formatted(viewModel.healthMetrics?.activeEnergyBurnedKcal), label: "KCAL BURNED", tint: Color.thryveSecondaryContainer)
+                statTile(systemImage: "timer", value: formatted(viewModel.healthMetrics?.activeMinutes), label: "MINUTES", tint: Color.thryveTertiaryFixedDim)
             }
         }
     }
@@ -311,11 +340,14 @@ struct WorkoutView: View {
     private var progressRingsCard: some View {
         VStack(spacing: Spacing.sm) {
             ZStack {
-                progressRing(fraction: 0.75, color: Color.thryvePrimaryFixedDim, lineWidth: 8, diameter: 128)
-                progressRing(fraction: 0.5, color: Color.thryveSecondaryContainer, lineWidth: 8, diameter: 96)
-                progressRing(fraction: 0.8, color: Color.thryveTertiaryFixedDim, lineWidth: 8, diameter: 64)
+                progressRing(fraction: viewModel.stepsFraction, color: Color.thryvePrimaryFixedDim, lineWidth: 8, diameter: 128)
+                progressRing(fraction: viewModel.caloriesFraction, color: Color.thryveSecondaryContainer, lineWidth: 8, diameter: 96)
+                progressRing(fraction: viewModel.activeMinutesFraction, color: Color.thryveTertiaryFixedDim, lineWidth: 8, diameter: 64)
                 VStack(spacing: 0) {
-                    Text("75%")
+                    // The outer (Steps) ring is this card's "primary" metric
+                    // — same convention as the mockup's single centered
+                    // percentage sitting inside the outermost ring.
+                    Text("\(Int(viewModel.stepsFraction * 100))%")
                         .font(.thryveStatValue)
                         .foregroundStyle(Color.thryvePrimaryFixedDim)
                     Text("DAILY GOAL")
@@ -331,12 +363,12 @@ struct WorkoutView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    private func progressRing(fraction: CGFloat, color: Color, lineWidth: CGFloat, diameter: CGFloat) -> some View {
+    private func progressRing(fraction: Double, color: Color, lineWidth: CGFloat, diameter: CGFloat) -> some View {
         ZStack {
             Circle()
                 .stroke(color.opacity(0.1), lineWidth: lineWidth)
             Circle()
-                .trim(from: 0, to: fraction)
+                .trim(from: 0, to: CGFloat(fraction))
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }

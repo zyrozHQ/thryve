@@ -22,12 +22,16 @@ final class HealthSyncViewModelTests: XCTestCase {
         func fetchMetrics(for date: Date) async -> HealthMetrics {
             metricsToReturn
         }
+
+        func fetchHistory(days: Int, endingOn date: Date) async -> [HealthMetrics] {
+            fatalError("not used")
+        }
     }
 
     @MainActor
     func testEnablingAutoSyncWithDataShowsLiveMetrics() async {
         let repository = FakeHealthMetricsRepository(
-            metricsToReturn: HealthMetrics(restingHeartRateBPM: 58, stepCount: 4200, activeEnergyBurnedKcal: 310)
+            metricsToReturn: HealthMetrics(restingHeartRateBPM: 58, stepCount: 4200, activeEnergyBurnedKcal: 310, activeMinutes: 20)
         )
         let viewModel = HealthSyncViewModel(healthMetricsRepository: repository)
 
@@ -44,7 +48,7 @@ final class HealthSyncViewModelTests: XCTestCase {
     @MainActor
     func testEnablingAutoSyncWithDeniedOrUnavailablePermissionRevertsSilently() async {
         let repository = FakeHealthMetricsRepository(
-            metricsToReturn: HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil)
+            metricsToReturn: HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)
         )
         let viewModel = HealthSyncViewModel(healthMetricsRepository: repository)
 
@@ -60,7 +64,7 @@ final class HealthSyncViewModelTests: XCTestCase {
     @MainActor
     func testDisablingAutoSyncClearsMetrics() async {
         let repository = FakeHealthMetricsRepository(
-            metricsToReturn: HealthMetrics(restingHeartRateBPM: 60, stepCount: 1000, activeEnergyBurnedKcal: 100)
+            metricsToReturn: HealthMetrics(restingHeartRateBPM: 60, stepCount: 1000, activeEnergyBurnedKcal: 100, activeMinutes: 15)
         )
         let viewModel = HealthSyncViewModel(healthMetricsRepository: repository)
         await viewModel.enableAutoSync()

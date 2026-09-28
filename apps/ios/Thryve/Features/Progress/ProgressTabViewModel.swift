@@ -5,7 +5,12 @@ import Foundation
 @Observable
 @MainActor
 final class ProgressTabViewModel {
-    let title = "Progress"
+    // Story 09-01 / docs/spec/spec.md#10 — this screen's own title is
+    // "Settings" (renamed from "Performance & Settings" once the
+    // never-designed Performance section was dropped); the bottom-nav tab
+    // itself stays labeled "Progress", unaffected — this is just the
+    // screen's own header text.
+    let title = "Settings"
 
     private let userDefaults: UserDefaults
     private let onClearCache: () -> Void

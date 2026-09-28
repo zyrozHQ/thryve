@@ -29,6 +29,18 @@ final class TodayExerciseListViewModelTests: XCTestCase {
             if shouldThrowOnComplete { throw APIClientError.invalidResponse }
             return summaryToReturnFromComplete
         }
+
+        func fetchLedger(search: String?, from: String?, to: String?, page: Int, limit: Int) async throws -> (items: [WorkoutSessionSummary], pagination: APIPaginationMeta) {
+            fatalError("not used")
+        }
+
+        func fetchSessionDetail(id: String) async throws -> WorkoutSessionDetail {
+            fatalError("not used")
+        }
+
+        func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary] {
+            fatalError("not used")
+        }
     }
 
     private final class FakeExerciseRepository: ExerciseRepository {

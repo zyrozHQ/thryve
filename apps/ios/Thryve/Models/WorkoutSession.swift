@@ -43,3 +43,44 @@ struct WorkoutCompletionSummary: Decodable, Hashable {
     let exerciseCount: Int
     let selfieUrl: String?
 }
+
+/// Mirrors backend `WorkoutSessionSummaryResponseDto` — one Workout Ledger
+/// row (Story 07-01). `name` is server-derived from the session's own
+/// calendar-date weekday ("Monday Workout"), not a real per-workout name —
+/// see the backend DTO's own doc comment. `date`/`time` are plain strings
+/// (not `Date`), same reasoning as `WorkoutCompletionSummary` omitting
+/// `completedAt` — this app's `JSONDecoder` has never needed ISO8601 decoding.
+struct WorkoutSessionSummary: Decodable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let category: String
+    let date: String
+    let time: String
+    let exerciseCount: Int
+}
+
+/// Mirrors backend `WorkoutSessionDetailResponseDto` — the Session Detail
+/// screen (Story 07-02). Same shape as `WorkoutSessionSummary` plus
+/// `selfieUrl`; kept as its own type rather than reusing that one since
+/// they're genuinely different API contracts (the Ledger list never
+/// includes the selfie).
+struct WorkoutSessionDetail: Decodable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let category: String
+    let date: String
+    let time: String
+    let exerciseCount: Int
+    let selfieUrl: String?
+}
+
+/// Mirrors backend `WorkoutDaySummaryResponseDto` — one day in the
+/// Dashboard's Weekly Calendar Strip (Story 08-02). `date` is "YYYY-MM-DD",
+/// matching every other date string this app already passes around
+/// (`HabitRepository.fetchDueHabits`, etc.) rather than a `Date` needing
+/// ISO8601 decoding.
+struct WorkoutDaySummary: Decodable, Hashable {
+    let date: String
+    let isRestDay: Bool
+    let isLogged: Bool
+}

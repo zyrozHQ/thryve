@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { DayOfWeek } from './schemas/habit.schema';
 
 /**
@@ -48,4 +49,35 @@ const JS_DAY_TO_DAY_OF_WEEK: readonly DayOfWeek[] = [
  * here. */
 export function dayOfWeekFor(date: Date): DayOfWeek {
   return JS_DAY_TO_DAY_OF_WEEK[date.getDay()];
+}
+
+/**
+ * Parses "YYYY-MM-DD" as a local-time `Date` — deliberately NOT `new
+ * Date(dateStr)`, which parses as UTC midnight and can report the wrong
+ * calendar day in any non-UTC zone once `.getDay()`/`.getDate()` read it
+ * back (the inverse of `dateToString`'s own reasoning). Round-trip-checks
+ * the result since `Date`'s constructor silently rolls over an invalid day
+ * (e.g. Feb 30 → Mar 2) rather than erroring. Extracted from
+ * `HabitsService.findDue` since a second caller (`WorkoutSessionsService`,
+ * Story 07-01's Ledger date-range filter) now needs the exact same
+ * parse-and-validate logic.
+ */
+export function parseDateString(dateStr: string): Date {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    throw new BadRequestException(`${dateStr} is not a valid calendar date`);
+  }
+  return date;
+}
+
+/** Formats `date`'s local-time hour:minute as 24-hour "HH:mm" — paired with
+ * `dateToString` for a DTO that needs to show a wall-clock time alongside a
+ * calendar date (e.g. the Workout Ledger row's completed-at time, Story
+ * 07-01) without introducing ISO8601 `Date` decoding on the iOS side (see
+ * `CompletionSummaryResponseDto`'s doc comment for why that's avoided). */
+export function formatTime(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
 }

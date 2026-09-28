@@ -39,14 +39,22 @@ export class WorkoutSession {
   completedAt!: Date | null;
 
   /**
-   * Story 06-04 (blocked — no Cloudflare R2 credentials configured yet)
-   * will populate this with the uploaded selfie's public URL on capture.
-   * Modeled now as a plain nullable field so 06-05's Completion Summary
-   * can already handle "no selfie" correctly (the only state reachable
-   * until 06-04 unblocks) without another schema retrofit later.
+   * Story 06-04 — the selfie's public URL, populated on capture. Modeled
+   * as a plain nullable field from the start (Story 06-05) so the
+   * Completion Summary could already handle "no selfie" correctly before
+   * this story unblocked, without a schema retrofit.
    */
   @Prop({ type: String, default: null })
   selfieUrl!: string | null;
+
+  /**
+   * The R2 object key backing `selfieUrl` — needed (not derivable from the
+   * public URL alone, which may sit behind a custom domain) so a
+   * re-capture can delete the *previous* object from storage (Criterion 4)
+   * before writing the new one. Never exposed in any response DTO.
+   */
+  @Prop({ type: String, default: null })
+  selfieKey!: string | null;
 }
 
 export type WorkoutSessionDocument = HydratedDocument<WorkoutSession>;

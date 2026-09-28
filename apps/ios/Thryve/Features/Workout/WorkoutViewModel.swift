@@ -20,6 +20,11 @@ final class WorkoutViewModel {
     private let habitRepository: HabitRepository
     private let workoutSessionRepository: WorkoutSessionRepository
     private(set) var healthMetrics: HealthMetrics?
+    /// Story 08-01 — 7 consecutive days ending on `selectedDate`, oldest
+    /// first, backing the Dashboard's sparklines. Empty (not nil) before the
+    /// first load and on a fetch failure — `sparkline(for:)` already treats
+    /// "nothing to show" the same as "every day was nil" (Criterion 3).
+    private(set) var healthHistory: [HealthMetrics] = []
     private(set) var isLoadingHealthMetrics = false
     private(set) var selectedDate: Date = Calendar.current.startOfDay(for: Date())
     private(set) var dueHabits: [Habit] = []
@@ -30,6 +35,13 @@ final class WorkoutViewModel {
     /// (the kind of thing a user double-tapping or monkey-testing would
     /// otherwise trigger).
     private(set) var togglingHabitIds: Set<String> = []
+    /// Story 08-02 — keyed by "YYYY-MM-DD", one entry per day of the
+    /// current calendar week (`WorkoutView.currentWeekDates`, computed the
+    /// same way independently here since the backend call needs the exact
+    /// same dates the strip renders). Empty (not nil) before the first load
+    /// and on a fetch failure — `daySummary(for:)` already treats a missing
+    /// entry as "nothing known yet," never a crash.
+    private(set) var weekSummaryByDate: [String: WorkoutDaySummary] = [:]
     /// Story 06-01: today's real Planner-derived scheduled workout for the
     /// Dashboard's Current Workout CTA card. `nil` only on a fetch failure
     /// — not the same as a rest day, which is `isRestDay == true`.
@@ -57,7 +69,27 @@ final class WorkoutViewModel {
         async let health: Void = loadHealthMetrics()
         async let due: Void = loadDueHabits()
         async let workout: Void = loadTodayWorkoutSession()
-        _ = await (health, due, workout)
+        async let week: Void = loadWeekSummary()
+        _ = await (health, due, workout, week)
+    }
+
+    // MARK: - Story 08-02: Weekly Calendar Strip status
+
+    func loadWeekSummary() async {
+        let calendar = Calendar.current
+        guard let weekInterval = calendar.dateInterval(of: .weekOfYear, for: Date()) else { return }
+        let weekDates = (0 ..< 7).compactMap { calendar.date(byAdding: .day, value: $0, to: weekInterval.start) }
+        guard let first = weekDates.first, let last = weekDates.last else { return }
+
+        let summaries = (try? await workoutSessionRepository.fetchWeekSummary(
+            from: Self.dueDateFormatter.string(from: first),
+            to: Self.dueDateFormatter.string(from: last)
+        )) ?? []
+        weekSummaryByDate = Dictionary(uniqueKeysWithValues: summaries.map { ($0.date, $0) })
+    }
+
+    func daySummary(for date: Date) -> WorkoutDaySummary? {
+        weekSummaryByDate[Self.dueDateFormatter.string(from: date)]
     }
 
     // MARK: - Story 06-01: Current Workout CTA card
@@ -72,8 +104,31 @@ final class WorkoutViewModel {
     func loadHealthMetrics() async {
         isLoadingHealthMetrics = true
         await healthMetricsRepository.requestAuthorization()
-        healthMetrics = await healthMetricsRepository.fetchMetrics(for: selectedDate)
+        async let metrics = healthMetricsRepository.fetchMetrics(for: selectedDate)
+        async let history = healthMetricsRepository.fetchHistory(days: 7, endingOn: selectedDate)
+        (healthMetrics, healthHistory) = await (metrics, history)
         isLoadingHealthMetrics = false
+    }
+
+    // MARK: - Story 08-01: goal-relative fractions (Criterion 2) — `nil`
+    // (no data, Health Sync never enabled/denied) reads as 0, the same
+    // graceful-degradation value a real 0-progress day would show
+    // (Criterion 3), never a crash or a division by a missing value.
+
+    var stepsFraction: Double { Self.fraction(healthMetrics?.stepCount, goal: DailyHealthGoals.steps) }
+    var caloriesFraction: Double { Self.fraction(healthMetrics?.activeEnergyBurnedKcal, goal: DailyHealthGoals.activeEnergyKcal) }
+    var activeMinutesFraction: Double { Self.fraction(healthMetrics?.activeMinutes, goal: DailyHealthGoals.activeMinutes) }
+
+    private static func fraction(_ value: Double?, goal: Double) -> Double {
+        guard let value, goal > 0 else { return 0 }
+        return min(value / goal, 1)
+    }
+
+    /// One bar height per day in `healthHistory` (oldest first), goal-
+    /// relative and clamped to 0...1 — same scale as the rings above, so a
+    /// sparkline and its ring agree on what "close to the goal" looks like.
+    func sparkline(_ metric: KeyPath<HealthMetrics, Double?>, goal: Double) -> [Double] {
+        healthHistory.map { Self.fraction($0[keyPath: metric], goal: goal) }
     }
 
     // MARK: - Criteria 1-2/5 (04-01): today's due habits, computed fresh
