@@ -26,6 +26,8 @@ struct AppRootNavigation: View {
     let healthSyncSettingsStore: HealthSyncSettingsStore
     /// Threaded down to the Progress tab's Notifications screen (Story 09-03).
     let notificationPermissionRepository: NotificationPermissionRepository
+    /// Threaded down to the Habits tab's Edit Existing form (Story 10-01).
+    let habitReminderScheduler: HabitReminderScheduler
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -55,7 +57,12 @@ struct AppRootNavigation: View {
                 healthSyncSettingsStore: healthSyncSettingsStore,
                 onNavigateToHabits: { selectedTab = .habits }
             )
-        case .habits: HabitsView(habitRepository: habitRepository)
+        case .habits:
+            HabitsView(
+                habitRepository: habitRepository,
+                reminderScheduler: habitReminderScheduler,
+                notificationPermissionRepository: notificationPermissionRepository
+            )
         // `LibraryView` no longer owns its own `NavigationStack` (Story
         // 05-02) — it's provided here so the tab root still gets one, while
         // the Planner's own push of `LibraryView` reuses its stack instead.

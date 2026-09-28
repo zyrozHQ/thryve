@@ -22,14 +22,14 @@ Backs the Habits' Reminders feature (`docs/spec/idea.md`'s Edit Existing form). 
 
 ### Stories in this Epic
 
-- [ ] [STORY-10-01 — Habit Reminder Notifications (Local)](../stories/story-10-01-habit-reminder-notifications.md)
+- [x] [STORY-10-01 — Habit Reminder Notifications (Local)](../stories/story-10-01-habit-reminder-notifications.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] A habit with reminders enabled actually delivers a local notification at the configured time, on a real device.
-- [ ] The story above is complete per its own Acceptance Criteria.
+- [x] A habit with reminders enabled actually delivers a local notification at the configured time, on a real device.
+- [x] The story above is complete per its own Acceptance Criteria.
 
 ---
 

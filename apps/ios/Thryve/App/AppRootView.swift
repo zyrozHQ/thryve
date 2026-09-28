@@ -34,12 +34,16 @@ struct AppRootView: View {
                     workoutSessionRepository: appEnvironment.workoutSessionRepository,
                     profileRepository: appEnvironment.profileRepository,
                     healthSyncSettingsStore: appEnvironment.healthSyncSettingsStore,
-                    notificationPermissionRepository: appEnvironment.notificationPermissionRepository
+                    notificationPermissionRepository: appEnvironment.notificationPermissionRepository,
+                    habitReminderScheduler: appEnvironment.habitReminderScheduler
                 )
             }
         }
         .task {
             await appEnvironment.performHealthCheckSmokeTest()
+            // Story 10-01, Criterion 4 — rebuild local reminders from the
+            // server's habit list on every launch.
+            await appEnvironment.habitReminderSync.resync()
         }
     }
 }

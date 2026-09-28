@@ -13,10 +13,16 @@ import SwiftUI
 /// Row tap → Edit Existing (pre-filled) — Story 03-02.
 struct HabitsView: View {
     let habitRepository: HabitRepository
+    /// Story 10-01 — handed to each Edit Existing form so saves/deletes keep
+    /// the phone's local reminders in sync.
+    let reminderScheduler: HabitReminderScheduler
+    let notificationPermissionRepository: NotificationPermissionRepository
     @State private var viewModel: HabitsViewModel
 
-    init(habitRepository: HabitRepository) {
+    init(habitRepository: HabitRepository, reminderScheduler: HabitReminderScheduler, notificationPermissionRepository: NotificationPermissionRepository) {
         self.habitRepository = habitRepository
+        self.reminderScheduler = reminderScheduler
+        self.notificationPermissionRepository = notificationPermissionRepository
         _viewModel = State(initialValue: HabitsViewModel(habitRepository: habitRepository))
     }
 
@@ -51,13 +57,13 @@ struct HabitsView: View {
             .task { await viewModel.onAppear() }
             .navigationDestination(isPresented: $viewModel.isShowingCreateForm) {
                 HabitFormView(
-                    viewModel: HabitFormViewModel(habitRepository: habitRepository),
+                    viewModel: HabitFormViewModel(habitRepository: habitRepository, reminderScheduler: reminderScheduler, notificationPermissionRepository: notificationPermissionRepository),
                     onSaved: { habit in viewModel.habitCreated(habit) }
                 )
             }
             .navigationDestination(for: Habit.self) { habit in
                 HabitFormView(
-                    viewModel: HabitFormViewModel(habitRepository: habitRepository, existingHabit: habit),
+                    viewModel: HabitFormViewModel(habitRepository: habitRepository, reminderScheduler: reminderScheduler, notificationPermissionRepository: notificationPermissionRepository, existingHabit: habit),
                     onSaved: { updated in viewModel.habitUpdated(updated) },
                     onDeleted: { viewModel.habitDeleted(id: habit.id) }
                 )

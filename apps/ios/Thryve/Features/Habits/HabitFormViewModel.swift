@@ -7,6 +7,8 @@ import Foundation
 @MainActor
 final class HabitFormViewModel {
     private let habitRepository: HabitRepository
+    private let reminderScheduler: HabitReminderScheduler
+    private let notificationPermissionRepository: NotificationPermissionRepository
     private let existingHabit: Habit?
 
     var name: String
@@ -25,13 +27,22 @@ final class HabitFormViewModel {
     private(set) var saveErrorMessage: String?
     private(set) var isDeleting = false
     private(set) var deleteErrorMessage: String?
+    /// Story 10-01 — `nil` until `loadNotificationPermission()` runs.
+    private(set) var notificationPermissionStatus: NotificationPermissionStatus?
 
     /// Story 03-02, Criterion 1: nil → blank create-mode form; non-nil →
     /// pre-filled edit-mode form.
     var isEditMode: Bool { existingHabit != nil }
 
-    init(habitRepository: HabitRepository, existingHabit: Habit? = nil) {
+    init(
+        habitRepository: HabitRepository,
+        reminderScheduler: HabitReminderScheduler,
+        notificationPermissionRepository: NotificationPermissionRepository,
+        existingHabit: Habit? = nil
+    ) {
         self.habitRepository = habitRepository
+        self.reminderScheduler = reminderScheduler
+        self.notificationPermissionRepository = notificationPermissionRepository
         self.existingHabit = existingHabit
 
         if let habit = existingHabit {
@@ -77,6 +88,26 @@ final class HabitFormViewModel {
 
     var isRemindBeforeEnabled: Bool { remindersEnabled }
 
+    // MARK: - Story 10-01, Criterion 5: notification permission
+
+    /// Reminders are on but iOS won't deliver them — the form says so and
+    /// points to Settings → Notifications.
+    var showsNotificationsDeniedWarning: Bool {
+        remindersEnabled && notificationPermissionStatus == .denied
+    }
+
+    func loadNotificationPermission() async {
+        notificationPermissionStatus = await notificationPermissionRepository.currentStatus()
+    }
+
+    /// Called when the Enable Notifications toggle changes. Turning it on is
+    /// what asks iOS for permission the first time — never on turning it
+    /// off, and never again once iOS has answered (it won't re-prompt).
+    func remindersEnabledChanged() async {
+        guard remindersEnabled, notificationPermissionStatus == .notDetermined else { return }
+        notificationPermissionStatus = await notificationPermissionRepository.requestPermission()
+    }
+
     func toggleDay(_ day: DayOfWeek) {
         if selectedDays.contains(day) {
             selectedDays.remove(day)
@@ -110,11 +141,15 @@ final class HabitFormViewModel {
         )
 
         do {
-            if let existingHabit {
-                return try await habitRepository.updateHabit(id: existingHabit.id, request)
+            let saved = if let existingHabit {
+                try await habitRepository.updateHabit(id: existingHabit.id, request)
             } else {
-                return try await habitRepository.createHabit(request)
+                try await habitRepository.createHabit(request)
             }
+            // Story 10-01, Criterion 4 — from what the server saved, so the
+            // reminder matches the stored habit exactly.
+            await reminderScheduler.schedule(for: saved)
+            return saved
         } catch {
             saveErrorMessage = (error as? LocalizedError)?.errorDescription ?? "Failed to save this habit."
             return nil
@@ -132,6 +167,7 @@ final class HabitFormViewModel {
         defer { isDeleting = false }
         do {
             try await habitRepository.deleteHabit(id: existingHabit.id)
+            await reminderScheduler.removeReminders(forHabitId: existingHabit.id)
             return true
         } catch {
             deleteErrorMessage = (error as? LocalizedError)?.errorDescription ?? "Failed to delete this habit."

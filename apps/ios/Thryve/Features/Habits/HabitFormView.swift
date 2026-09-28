@@ -42,6 +42,7 @@ struct HabitFormView: View {
         .background(Color.thryveSurface)
         .navigationTitle(viewModel.isEditMode ? "Edit Habit" : "New Habit")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await viewModel.loadNotificationPermission() }
         // Criteria 2/4: shows a confirmation prompt before deleting;
         // canceling leaves the habit untouched (the alert just dismisses).
         .alert("Delete Habit?", isPresented: $isShowingDeleteConfirmation) {
@@ -170,6 +171,17 @@ struct HabitFormView: View {
                 .font(.thryveBodyMedium)
                 .foregroundStyle(Color.thryveOnSurface)
                 .tint(Color.thryvePrimaryContainer)
+                // Story 10-01, Criterion 5 — turning it on asks iOS for
+                // permission the first time.
+                .onChange(of: viewModel.remindersEnabled) {
+                    Task { await viewModel.remindersEnabledChanged() }
+                }
+
+            if viewModel.showsNotificationsDeniedWarning {
+                Text("Notifications are off for Thryve, so this reminder won't appear. Turn them on in Settings → Notifications.")
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
 
             Picker("Remind Me Before", selection: $viewModel.remindBeforeMinutes) {
                 ForEach(REMIND_BEFORE_MINUTES_OPTIONS, id: \.self) { minutes in

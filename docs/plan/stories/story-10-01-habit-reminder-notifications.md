@@ -16,12 +16,12 @@ Per `docs/spec/idea.md`'s Edit Existing form (Reminders: Enable Notifications + 
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** A habit with Enable Notifications on delivers a local notification at `timeOfDay` minus its Remind Me Before offset, repeating on every day the habit is due.
-- [ ] **Criterion 2:** A habit with notifications off, or a deleted habit, has no pending reminder.
-- [ ] **Criterion 3:** A Specific Days habit only fires on its selected day(s), matching Epic 04's due-date logic — including when the offset crosses midnight (e.g. a Monday 00:10 habit with a 30 min offset fires Sunday 23:40).
-- [ ] **Criterion 4:** Creating, editing, or deleting a habit updates its pending reminders immediately; on launch, pending reminders are re-synced from `GET /habits` so they can't drift from the server's habit list.
-- [ ] **Criterion 5:** If notification permission hasn't been asked yet, turning on a habit's reminder asks for it; if it's denied, nothing is scheduled and the habit form says so (pointing to Settings → Notifications).
-- [ ] **Criterion 6:** Delivery is verified on a real device.
+- [x] **Criterion 1:** A habit with Enable Notifications on delivers a local notification at `timeOfDay` minus its Remind Me Before offset, repeating on every day the habit is due.
+- [x] **Criterion 2:** A habit with notifications off, or a deleted habit, has no pending reminder.
+- [x] **Criterion 3:** A Specific Days habit only fires on its selected day(s), matching Epic 04's due-date logic — including when the offset crosses midnight (e.g. a Monday 00:10 habit with a 30 min offset fires Sunday 23:40).
+- [x] **Criterion 4:** Creating, editing, or deleting a habit updates its pending reminders immediately; on launch, pending reminders are re-synced from `GET /habits` so they can't drift from the server's habit list.
+- [x] **Criterion 5:** If notification permission hasn't been asked yet, turning on a habit's reminder asks for it; if it's denied, nothing is scheduled and the habit form says so (pointing to Settings → Notifications).
+- [x] **Criterion 6:** Delivery is verified on a real device.
 
 ---
 
@@ -37,10 +37,10 @@ Per `docs/spec/idea.md`'s Edit Existing form (Reminders: Enable Notifications + 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** N/A — no device tokens, no server scheduler.
-- [ ] **iOS Task:** A `HabitReminderScheduler` (protocol + `UNUserNotificationCenter` implementation) that computes and (re)schedules each habit's reminders; call it from habit create/edit/delete and a launch-time re-sync; permission prompt + denied messaging on the Edit Existing form.
-- [ ] **Testing Task:** iOS unit tests for the pure schedule computation (offset subtraction, midnight/weekday rollover, Daily vs. Specific Days, reminders-off → none) and for create/edit/delete/launch calling the scheduler correctly; manual on-device delivery check.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** N/A — no device tokens, no server scheduler.
+- [x] **iOS Task:** A `HabitReminderScheduler` (protocol + `UNUserNotificationCenter` implementation) that computes and (re)schedules each habit's reminders; call it from habit create/edit/delete and a launch-time re-sync; permission prompt + denied messaging on the Edit Existing form.
+- [x] **Testing Task:** iOS unit tests for the pure schedule computation (offset subtraction, midnight/weekday rollover, Daily vs. Specific Days, reminders-off → none) and for create/edit/delete/launch calling the scheduler correctly; manual on-device delivery check.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

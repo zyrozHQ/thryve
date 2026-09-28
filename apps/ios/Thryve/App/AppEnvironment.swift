@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 /// Composition root — builds `APIClient` and every concrete repository once
 /// at launch. See docs/standards/ios.md's "Composition root" section.
@@ -15,6 +16,9 @@ final class AppEnvironment {
     let onboardingStatusStore: OnboardingStatusStore
     let healthSyncSettingsStore: HealthSyncSettingsStore
     let notificationPermissionRepository: NotificationPermissionRepository
+    let habitReminderScheduler: HabitReminderScheduler
+    let habitReminderSync: HabitReminderSync
+    private let foregroundNotificationPresenter = ForegroundNotificationPresenter()
 
     init() {
         let client = APIClient.default
@@ -29,6 +33,11 @@ final class AppEnvironment {
         onboardingStatusStore = UserDefaultsOnboardingStatusStore()
         healthSyncSettingsStore = UserDefaultsHealthSyncSettingsStore()
         notificationPermissionRepository = UserNotificationsPermissionRepository()
+        habitReminderScheduler = LocalHabitReminderScheduler(notificationPermissionRepository: notificationPermissionRepository)
+        habitReminderSync = HabitReminderSync(habitRepository: habitRepository, reminderScheduler: habitReminderScheduler)
+        // `delegate` is weak — this environment lives for the whole app, so
+        // it keeps the presenter alive.
+        UNUserNotificationCenter.current().delegate = foregroundNotificationPresenter
     }
 
     /// One-off smoke test proving the app can reach the backend — Story
