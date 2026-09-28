@@ -33,7 +33,7 @@ final class HealthSyncViewModelTests: XCTestCase {
         let repository = FakeHealthMetricsRepository(
             metricsToReturn: HealthMetrics(restingHeartRateBPM: 58, stepCount: 4200, activeEnergyBurnedKcal: 310, activeMinutes: 20)
         )
-        let viewModel = HealthSyncViewModel(healthMetricsRepository: repository)
+        let viewModel = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore())
 
         await viewModel.enableAutoSync()
 
@@ -50,7 +50,7 @@ final class HealthSyncViewModelTests: XCTestCase {
         let repository = FakeHealthMetricsRepository(
             metricsToReturn: HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)
         )
-        let viewModel = HealthSyncViewModel(healthMetricsRepository: repository)
+        let viewModel = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore())
 
         await viewModel.enableAutoSync()
 
@@ -66,12 +66,82 @@ final class HealthSyncViewModelTests: XCTestCase {
         let repository = FakeHealthMetricsRepository(
             metricsToReturn: HealthMetrics(restingHeartRateBPM: 60, stepCount: 1000, activeEnergyBurnedKcal: 100, activeMinutes: 15)
         )
-        let viewModel = HealthSyncViewModel(healthMetricsRepository: repository)
+        let viewModel = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore())
         await viewModel.enableAutoSync()
 
         viewModel.disableAutoSync()
 
         XCTAssertFalse(viewModel.isAutoSyncEnabled)
         XCTAssertNil(viewModel.metrics)
+    }
+
+    // MARK: - Story 09-02 — persisted sync state, shared with Settings
+
+    private static let liveMetrics = HealthMetrics(restingHeartRateBPM: 58, stepCount: 4200, activeEnergyBurnedKcal: 310, activeMinutes: 20)
+    private static let emptyMetrics = HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)
+
+    // Criterion 1: the toggle reflects the current (persisted) state as
+    // soon as the screen appears — not a hardcoded "off".
+    @MainActor
+    func testInitialStateReflectsThePersistedSyncFlag() {
+        let repository = FakeHealthMetricsRepository(metricsToReturn: Self.liveMetrics)
+
+        let enabled = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
+        let disabled = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: false))
+
+        XCTAssertTrue(enabled.isAutoSyncEnabled)
+        XCTAssertFalse(disabled.isAutoSyncEnabled)
+    }
+
+    @MainActor
+    func testEnablingWithDataPersistsTheFlagOn() async {
+        let store = FakeHealthSyncSettingsStore(isHealthSyncEnabled: false)
+        let viewModel = HealthSyncViewModel(healthMetricsRepository: FakeHealthMetricsRepository(metricsToReturn: Self.liveMetrics), healthSyncSettingsStore: store)
+
+        await viewModel.enableAutoSync()
+
+        XCTAssertTrue(store.isHealthSyncEnabled)
+    }
+
+    // Denied/unavailable permission must never leave a persisted "on" that
+    // the Dashboard would then act on.
+    @MainActor
+    func testEnablingWithDeniedPermissionPersistsTheFlagOff() async {
+        let store = FakeHealthSyncSettingsStore(isHealthSyncEnabled: false)
+        let viewModel = HealthSyncViewModel(healthMetricsRepository: FakeHealthMetricsRepository(metricsToReturn: Self.emptyMetrics), healthSyncSettingsStore: store)
+
+        await viewModel.enableAutoSync()
+
+        XCTAssertFalse(store.isHealthSyncEnabled)
+    }
+
+    @MainActor
+    func testDisablingPersistsTheFlagOff() {
+        let store = FakeHealthSyncSettingsStore(isHealthSyncEnabled: true)
+        let viewModel = HealthSyncViewModel(healthMetricsRepository: FakeHealthMetricsRepository(metricsToReturn: Self.liveMetrics), healthSyncSettingsStore: store)
+
+        viewModel.disableAutoSync()
+
+        XCTAssertFalse(store.isHealthSyncEnabled)
+    }
+
+    // Story 09-02's Testing Task / Criterion 2: toggling during onboarding
+    // and toggling from Settings converge on the same underlying state —
+    // each screen gets its own view model instance, backed by one store.
+    @MainActor
+    func testOnboardingAndSettingsTogglesConvergeOnTheSameState() async {
+        let store = FakeHealthSyncSettingsStore(isHealthSyncEnabled: false)
+        let repository = FakeHealthMetricsRepository(metricsToReturn: Self.liveMetrics)
+
+        let onboarding = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: store)
+        await onboarding.enableAutoSync()
+
+        let settings = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: store)
+        XCTAssertTrue(settings.isAutoSyncEnabled)
+
+        settings.disableAutoSync()
+
+        let onboardingAgain = HealthSyncViewModel(healthMetricsRepository: repository, healthSyncSettingsStore: store)
+        XCTAssertFalse(onboardingAgain.isAutoSyncEnabled)
     }
 }

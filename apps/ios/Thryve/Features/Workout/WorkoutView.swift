@@ -47,9 +47,10 @@ struct WorkoutView: View {
         habitRepository: HabitRepository,
         workoutSessionRepository: WorkoutSessionRepository,
         exerciseRepository: ExerciseRepository,
+        healthSyncSettingsStore: HealthSyncSettingsStore,
         onNavigateToHabits: @escaping () -> Void
     ) {
-        _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository))
+        _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository, healthSyncSettingsStore: healthSyncSettingsStore))
         self.workoutSessionRepository = workoutSessionRepository
         self.exerciseRepository = exerciseRepository
         self.onNavigateToHabits = onNavigateToHabits
@@ -113,6 +114,15 @@ struct WorkoutView: View {
             Text("APPLE HEALTH DATA")
                 .font(.thryveHeadlineMedium)
                 .foregroundStyle(Color.thryveOnSurface)
+
+            // Story 09-02, Criterion 3 — with sync off the widgets below
+            // stay in their safe no-data state; this says why, so it isn't
+            // mistaken for a real day with no activity.
+            if !viewModel.isHealthSyncEnabled {
+                Text("Apple Health Sync is off — turn it on in Settings → Data & Sync.")
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
 
             devDateNavigationRow
 

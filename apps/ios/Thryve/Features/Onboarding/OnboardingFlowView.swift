@@ -10,6 +10,7 @@ import SwiftUI
 struct OnboardingFlowView: View {
     let profileRepository: ProfileRepository
     let healthMetricsRepository: HealthMetricsRepository
+    let healthSyncSettingsStore: HealthSyncSettingsStore
     let onFinished: () -> Void
 
     private enum Step {
@@ -29,7 +30,7 @@ struct OnboardingFlowView: View {
             )
         case .healthSync:
             HealthSyncView(
-                viewModel: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository),
+                viewModel: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository, healthSyncSettingsStore: healthSyncSettingsStore),
                 onSkip: onFinished,
                 onContinue: onFinished
             )

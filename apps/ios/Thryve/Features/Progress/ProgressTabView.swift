@@ -11,6 +11,10 @@ import UIKit
 struct ProgressTabView: View {
     @State private var viewModel: ProgressTabViewModel
     @State private var showClearCacheConfirmation = false
+    /// Story 09-02 — the same view model class (and the same persisted
+    /// `HealthSyncSettingsStore` flag) onboarding's Health Sync step uses,
+    /// so both toggles are one piece of state, not two kept in sync.
+    @State private var healthSyncViewModel: HealthSyncViewModel
     let plannerRepository: PlannerRepository
     let exerciseRepository: ExerciseRepository
     let workoutSessionRepository: WorkoutSessionRepository
@@ -37,9 +41,12 @@ struct ProgressTabView: View {
         plannerRepository: PlannerRepository,
         exerciseRepository: ExerciseRepository,
         workoutSessionRepository: WorkoutSessionRepository,
-        profileRepository: ProfileRepository
+        profileRepository: ProfileRepository,
+        healthMetricsRepository: HealthMetricsRepository,
+        healthSyncSettingsStore: HealthSyncSettingsStore
     ) {
         _viewModel = State(initialValue: ProgressTabViewModel(onClearCache: onClearCache))
+        _healthSyncViewModel = State(initialValue: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository, healthSyncSettingsStore: healthSyncSettingsStore))
         self.plannerRepository = plannerRepository
         self.exerciseRepository = exerciseRepository
         self.workoutSessionRepository = workoutSessionRepository
@@ -62,6 +69,12 @@ struct ProgressTabView: View {
                         .frame(height: 1)
 
                     toolsSection
+
+                    Rectangle()
+                        .fill(Color.thryveOutline.opacity(0.2))
+                        .frame(height: 1)
+
+                    dataAndSyncSection
 
                     Rectangle()
                         .fill(Color.thryveOutline.opacity(0.2))
@@ -123,6 +136,65 @@ struct ProgressTabView: View {
                 row(title: "Workout Diary", systemImage: "chevron.right")
             }
             .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Story 09-02: Data & Sync — the Apple Health Sync toggle,
+    // recoverable here after onboarding (docs/spec/spec.md#05's "sync just
+    // stays off, recoverable later via the Progress tab's Data & Sync
+    // toggle").
+
+    private var dataAndSyncSection: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("DATA & SYNC")
+                .font(.thryveLabelCaps)
+                .tracking(1)
+                .foregroundStyle(Color.thryveOutline)
+
+            HStack {
+                Image(systemName: "heart.fill")
+                    .foregroundStyle(Color.thryvePrimaryContainer)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Apple Health Sync")
+                        .font(.thryveBodyMedium)
+                        .foregroundStyle(Color.thryveOnSurface)
+                    Text(healthSyncViewModel.isAutoSyncEnabled ? "Dashboard shows live Apple Health data" : "Off — Dashboard health widgets paused")
+                        .font(.thryveBodyMedium)
+                        .foregroundStyle(Color.thryveOnSurfaceVariant)
+                }
+                Spacer()
+                if healthSyncViewModel.isSyncing {
+                    ProgressView()
+                        .tint(Color.thryvePrimaryContainer)
+                }
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { healthSyncViewModel.isAutoSyncEnabled },
+                        set: { newValue in
+                            if newValue {
+                                Task { await healthSyncViewModel.enableAutoSync() }
+                            } else {
+                                healthSyncViewModel.disableAutoSync()
+                            }
+                        }
+                    )
+                )
+                .labelsHidden()
+                .tint(Color.thryvePrimaryContainer)
+                .disabled(healthSyncViewModel.isSyncing)
+            }
+            .padding(Spacing.md)
+            .background(Color.thryveSurfaceContainer)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            // HealthKit never tells an app whether read access was denied —
+            // a toggle that won't stay on is the only visible signal, so
+            // say where to fix it rather than failing silently.
+            Text("Won't stay on? Allow Thryve under Health app → Sharing → Apps.")
+                .font(.thryveBodyMedium)
+                .foregroundStyle(Color.thryveOutline)
         }
         .frame(maxWidth: .infinity)
     }

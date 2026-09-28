@@ -13,8 +13,11 @@ final class WorkoutViewModelTests: XCTestCase {
         private(set) var historyRequests: [(days: Int, endingOn: Date)] = []
         var metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)
         var historyToReturn: [HealthMetrics] = []
+        private(set) var authorizationRequestCount = 0
 
-        func requestAuthorization() async {}
+        func requestAuthorization() async {
+            authorizationRequestCount += 1
+        }
 
         func fetchMetrics(for date: Date) async -> HealthMetrics {
             requestedDates.append(date)
@@ -138,7 +141,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testGoToPreviousDayMovesSelectedDateBackOneDayAndReloads() async {
         let repository = FakeHealthMetricsRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: repository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: repository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         let today = viewModel.selectedDate
         XCTAssertTrue(viewModel.isViewingToday)
 
@@ -153,7 +156,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testGoToTodayResetsSelectedDateAfterNavigatingBack() async {
         let repository = FakeHealthMetricsRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: repository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: repository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.goToPreviousDay()
         await viewModel.goToPreviousDay()
         XCTAssertFalse(viewModel.isViewingToday)
@@ -169,7 +172,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testLoadDueHabitsPopulatesFromRepository() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1"), makeHabit(id: "2")]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadDueHabits()
 
@@ -181,7 +184,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testLoadDueHabitsFailsSilentlyToAnEmptyList() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.shouldThrow = true
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadDueHabits()
 
@@ -191,7 +194,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testLoadDueHabitsSendsSelectedDateAsYearMonthDay() async {
         let habitRepository = FakeHabitRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadDueHabits()
 
@@ -202,7 +205,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testGoToPreviousDayReloadsDueHabitsForTheNewDate() async {
         let habitRepository = FakeHabitRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.goToPreviousDay()
 
@@ -214,7 +217,7 @@ final class WorkoutViewModelTests: XCTestCase {
         let healthRepository = FakeHealthMetricsRepository()
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit()]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.onAppear()
 
@@ -228,7 +231,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testTogglingANotDoneHabitMarksItDoneOptimisticallyAndCallsMarkDone() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
 
         await viewModel.toggleHabit(viewModel.dueHabits[0])
@@ -242,7 +245,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testTogglingADoneHabitUnmarksItAndCallsUnmark() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: true)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
 
         await viewModel.toggleHabit(viewModel.dueHabits[0])
@@ -256,7 +259,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testToggleSendsTheSelectedDateAsYearMonthDay() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
 
         await viewModel.toggleHabit(viewModel.dueHabits[0])
@@ -268,7 +271,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testToggleNudgesTheStreakOptimistically() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", streak: 4, isDone: false)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
         // Freezes the fake's own post-toggle response so we can observe
         // the optimistic value in isolation before the refetch resolves.
@@ -290,7 +293,7 @@ final class WorkoutViewModelTests: XCTestCase {
         // simple +1 (e.g. another selected day's miss still caps the
         // minimum) — simulate that here.
         habitRepository.streakAfterToggle = 2
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
 
         await viewModel.toggleHabit(viewModel.dueHabits[0])
@@ -303,7 +306,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testTogglingHabitIdsIsEmptyBeforeAndAfterASuccessfulToggle() async {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
         XCTAssertTrue(viewModel.togglingHabitIds.isEmpty)
 
@@ -317,7 +320,7 @@ final class WorkoutViewModelTests: XCTestCase {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
         habitRepository.shouldThrowOnToggle = true
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
 
         await viewModel.toggleHabit(viewModel.dueHabits[0])
@@ -332,7 +335,7 @@ final class WorkoutViewModelTests: XCTestCase {
         // flight must be a no-op, not a second racing mark/unmark call.
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
         let habit = viewModel.dueHabits[0]
 
@@ -348,7 +351,7 @@ final class WorkoutViewModelTests: XCTestCase {
         let habitRepository = FakeHabitRepository()
         habitRepository.dueHabitsToReturn = [makeHabit(id: "1", isDone: false)]
         habitRepository.shouldThrowOnToggle = true
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: habitRepository, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         await viewModel.loadDueHabits()
 
         await viewModel.toggleHabit(viewModel.dueHabits[0])
@@ -363,7 +366,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testLoadTodayWorkoutSessionPopulatesFromTheRepository() async {
         let repository = FakeWorkoutSessionRepository()
         repository.sessionToReturn = TodayWorkoutSession(day: .fri, isRestDay: false, exercises: FakeWorkoutSessionRepository.makeExercises(count: 5))
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadTodayWorkoutSession()
 
@@ -388,7 +391,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testLoadHealthMetricsRequestsA7DayHistoryEndingOnTheSelectedDate() async {
         let healthRepository = FakeHealthMetricsRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
@@ -402,7 +405,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testGoalFractionsAreComputedAgainstTheFixedDailyGoals() async {
         let healthRepository = FakeHealthMetricsRepository()
         healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: 5_000, activeEnergyBurnedKcal: 250, activeMinutes: 15)
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
@@ -417,7 +420,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testGoalFractionsClampAtOneWhenTheGoalIsExceeded() async {
         let healthRepository = FakeHealthMetricsRepository()
         healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: 20_000, activeEnergyBurnedKcal: 1_000, activeMinutes: 90)
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
@@ -432,7 +435,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testGoalFractionsDegradeToZeroWithNoHealthData() async {
         let healthRepository = FakeHealthMetricsRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
@@ -450,7 +453,7 @@ final class WorkoutViewModelTests: XCTestCase {
             HealthMetrics(restingHeartRateBPM: nil, stepCount: 2_500, activeEnergyBurnedKcal: nil, activeMinutes: nil),
             HealthMetrics(restingHeartRateBPM: nil, stepCount: 10_000, activeEnergyBurnedKcal: nil, activeMinutes: nil),
         ]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
@@ -461,7 +464,7 @@ final class WorkoutViewModelTests: XCTestCase {
     // sparkline (which `WorkoutView` then shows as no bars) — not a crash.
     @MainActor
     func testSparklineIsEmptyBeforeAnyHistoryLoads() {
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         XCTAssertEqual(viewModel.sparkline(\.stepCount, goal: DailyHealthGoals.steps), [])
     }
@@ -481,7 +484,7 @@ final class WorkoutViewModelTests: XCTestCase {
     @MainActor
     func testLoadWeekSummaryRequestsTheCurrentWeeksDateRange() async {
         let repository = FakeWorkoutSessionRepository()
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
         let calendar = Calendar.current
         let weekInterval = calendar.dateInterval(of: .weekOfYear, for: Date())!
         let expectedLast = calendar.date(byAdding: .day, value: 6, to: weekInterval.start)!
@@ -498,7 +501,7 @@ final class WorkoutViewModelTests: XCTestCase {
     func testDaySummaryReturnsTheMatchingEntryForAGivenDate() async {
         let repository = FakeWorkoutSessionRepository()
         repository.weekSummaryToReturn = [WorkoutDaySummary(date: Self.yyyyMMdd.string(from: Date()), isRestDay: false, isLogged: true)]
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadWeekSummary()
 
@@ -509,7 +512,7 @@ final class WorkoutViewModelTests: XCTestCase {
     // range) reads as "unknown," never a crash.
     @MainActor
     func testDaySummaryIsNilForADateWithNoMatchingEntry() {
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository())
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         XCTAssertNil(viewModel.daySummary(for: Date()))
     }
@@ -520,11 +523,67 @@ final class WorkoutViewModelTests: XCTestCase {
     func testLoadWeekSummaryFailsSilentlyToAnEmptyMap() async {
         let repository = FakeWorkoutSessionRepository()
         repository.shouldThrowOnWeekSummary = true
-        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadWeekSummary()
 
         XCTAssertNil(viewModel.daySummary(for: Date()))
+    }
+
+    // Story 09-02
+
+    // Criterion 3: sync turned off (from Settings or onboarding) — the
+    // Dashboard must stop reading HealthKit entirely, not just hide values:
+    // no authorization prompt, no fetch, and the widgets degrade to their
+    // existing safe no-data state (all 0) rather than crashing.
+    @MainActor
+    func testLoadHealthMetricsSkipsHealthKitEntirelyWhenSyncIsOff() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: 60, stepCount: 5_000, activeEnergyBurnedKcal: 250, activeMinutes: 15)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: false))
+
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertEqual(healthRepository.authorizationRequestCount, 0)
+        XCTAssertTrue(healthRepository.requestedDates.isEmpty)
+        XCTAssertTrue(healthRepository.historyRequests.isEmpty)
+        XCTAssertNil(viewModel.healthMetrics)
+        XCTAssertTrue(viewModel.healthHistory.isEmpty)
+        XCTAssertEqual(viewModel.stepsFraction, 0)
+        XCTAssertFalse(viewModel.isLoadingHealthMetrics)
+    }
+
+    // Criterion 3: turning sync off after data was already loaded clears
+    // the previously-shown values on the next load, rather than leaving
+    // stale HealthKit numbers on screen.
+    @MainActor
+    func testTurningSyncOffClearsPreviouslyLoadedHealthDataOnTheNextLoad() async {
+        let healthRepository = FakeHealthMetricsRepository()
+        healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: 60, stepCount: 5_000, activeEnergyBurnedKcal: 250, activeMinutes: 15)
+        healthRepository.historyToReturn = [healthRepository.metricsToReturn]
+        let store = FakeHealthSyncSettingsStore(isHealthSyncEnabled: true)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: store)
+        await viewModel.loadHealthMetrics()
+        XCTAssertEqual(viewModel.healthMetrics?.stepCount, 5_000)
+
+        store.isHealthSyncEnabled = false
+        await viewModel.loadHealthMetrics()
+
+        XCTAssertNil(viewModel.healthMetrics)
+        XCTAssertTrue(viewModel.healthHistory.isEmpty)
+    }
+
+    @MainActor
+    func testIsHealthSyncEnabledReflectsTheStoreAfterALoad() async {
+        let store = FakeHealthSyncSettingsStore(isHealthSyncEnabled: false)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: store)
+
+        await viewModel.loadHealthMetrics()
+        XCTAssertFalse(viewModel.isHealthSyncEnabled)
+
+        store.isHealthSyncEnabled = true
+        await viewModel.loadHealthMetrics()
+        XCTAssertTrue(viewModel.isHealthSyncEnabled)
     }
 }
 

@@ -19,7 +19,12 @@ final class WorkoutViewModel {
     private let healthMetricsRepository: HealthMetricsRepository
     private let habitRepository: HabitRepository
     private let workoutSessionRepository: WorkoutSessionRepository
+    private let healthSyncSettingsStore: HealthSyncSettingsStore
     private(set) var healthMetrics: HealthMetrics?
+    /// Story 09-02 — the persisted sync flag as of the last
+    /// `loadHealthMetrics()`, so the view can say "sync is off" instead of
+    /// showing zeros that look like a real day with no activity.
+    private(set) var isHealthSyncEnabled = false
     /// Story 08-01 — 7 consecutive days ending on `selectedDate`, oldest
     /// first, backing the Dashboard's sparklines. Empty (not nil) before the
     /// first load and on a fetch failure — `sparkline(for:)` already treats
@@ -47,10 +52,11 @@ final class WorkoutViewModel {
     /// — not the same as a rest day, which is `isRestDay == true`.
     private(set) var todayWorkoutSession: TodayWorkoutSession?
 
-    init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository, workoutSessionRepository: WorkoutSessionRepository) {
+    init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository, workoutSessionRepository: WorkoutSessionRepository, healthSyncSettingsStore: HealthSyncSettingsStore) {
         self.healthMetricsRepository = healthMetricsRepository
         self.habitRepository = habitRepository
         self.workoutSessionRepository = workoutSessionRepository
+        self.healthSyncSettingsStore = healthSyncSettingsStore
     }
 
     private static let dueDateFormatter: DateFormatter = {
@@ -101,7 +107,18 @@ final class WorkoutViewModel {
     /// Requesting authorization again here is a harmless no-op if it was
     /// already granted/denied during onboarding's Health Sync step —
     /// HealthKit only ever shows its permission dialog once per type.
+    ///
+    /// Story 09-02, Criterion 3 — with sync turned off (onboarding or
+    /// Settings), HealthKit isn't touched at all: no authorization request,
+    /// no fetch, and any previously-loaded values are cleared so the
+    /// widgets fall back to their existing safe no-data state.
     func loadHealthMetrics() async {
+        isHealthSyncEnabled = healthSyncSettingsStore.isHealthSyncEnabled
+        guard isHealthSyncEnabled else {
+            healthMetrics = nil
+            healthHistory = []
+            return
+        }
         isLoadingHealthMetrics = true
         await healthMetricsRepository.requestAuthorization()
         async let metrics = healthMetricsRepository.fetchMetrics(for: selectedDate)

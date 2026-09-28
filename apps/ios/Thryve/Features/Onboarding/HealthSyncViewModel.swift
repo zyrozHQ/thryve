@@ -8,17 +8,26 @@ import Foundation
 /// (privacy-by-design): the only observable signal is whether a fetch
 /// actually returns data, so a "denied" toggle attempt just silently
 /// reverts to off rather than erroring or blocking anything.
+///
+/// Story 09-02 — also backs Settings' Data & Sync toggle. Each screen gets
+/// its own instance, but both read and write the one persisted
+/// `HealthSyncSettingsStore` flag, so they always converge on the same
+/// state (and the Dashboard reads that same flag to decide whether to
+/// touch HealthKit at all).
 @Observable
 @MainActor
 final class HealthSyncViewModel {
     private let healthMetricsRepository: HealthMetricsRepository
+    private let healthSyncSettingsStore: HealthSyncSettingsStore
 
-    private(set) var isAutoSyncEnabled = false
+    private(set) var isAutoSyncEnabled: Bool
     private(set) var isSyncing = false
     private(set) var metrics: HealthMetrics?
 
-    init(healthMetricsRepository: HealthMetricsRepository) {
+    init(healthMetricsRepository: HealthMetricsRepository, healthSyncSettingsStore: HealthSyncSettingsStore) {
         self.healthMetricsRepository = healthMetricsRepository
+        self.healthSyncSettingsStore = healthSyncSettingsStore
+        isAutoSyncEnabled = healthSyncSettingsStore.isHealthSyncEnabled
     }
 
     /// Criterion 3: turning sync on plays a brief syncing transition, then
@@ -37,10 +46,12 @@ final class HealthSyncViewModel {
             isAutoSyncEnabled = true
             metrics = fetched
         }
+        healthSyncSettingsStore.isHealthSyncEnabled = isAutoSyncEnabled
     }
 
     func disableAutoSync() {
         isAutoSyncEnabled = false
         metrics = nil
+        healthSyncSettingsStore.isHealthSyncEnabled = false
     }
 }

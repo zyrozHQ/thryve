@@ -21,6 +21,9 @@ struct AppRootNavigation: View {
     let workoutSessionRepository: WorkoutSessionRepository
     /// Threaded down to the Progress tab's Profile card (Story 09-01).
     let profileRepository: ProfileRepository
+    /// Story 09-02 — shared by the Workout tab's HealthKit widgets and the
+    /// Progress tab's Data & Sync toggle (the same flag onboarding sets).
+    let healthSyncSettingsStore: HealthSyncSettingsStore
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -47,6 +50,7 @@ struct AppRootNavigation: View {
                 habitRepository: habitRepository,
                 workoutSessionRepository: workoutSessionRepository,
                 exerciseRepository: exerciseRepository,
+                healthSyncSettingsStore: healthSyncSettingsStore,
                 onNavigateToHabits: { selectedTab = .habits }
             )
         case .habits: HabitsView(habitRepository: habitRepository)
@@ -60,7 +64,9 @@ struct AppRootNavigation: View {
                 plannerRepository: plannerRepository,
                 exerciseRepository: exerciseRepository,
                 workoutSessionRepository: workoutSessionRepository,
-                profileRepository: profileRepository
+                profileRepository: profileRepository,
+                healthMetricsRepository: healthMetricsRepository,
+                healthSyncSettingsStore: healthSyncSettingsStore
             )
         }
     }

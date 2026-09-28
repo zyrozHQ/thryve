@@ -21,6 +21,7 @@ struct AppRootView: View {
                 OnboardingFlowView(
                     profileRepository: appEnvironment.profileRepository,
                     healthMetricsRepository: appEnvironment.healthMetricsRepository,
+                    healthSyncSettingsStore: appEnvironment.healthSyncSettingsStore,
                     onFinished: viewModel.completeOnboarding
                 )
             case .main:
@@ -31,7 +32,8 @@ struct AppRootView: View {
                     habitRepository: appEnvironment.habitRepository,
                     plannerRepository: appEnvironment.plannerRepository,
                     workoutSessionRepository: appEnvironment.workoutSessionRepository,
-                    profileRepository: appEnvironment.profileRepository
+                    profileRepository: appEnvironment.profileRepository,
+                    healthSyncSettingsStore: appEnvironment.healthSyncSettingsStore
                 )
             }
         }

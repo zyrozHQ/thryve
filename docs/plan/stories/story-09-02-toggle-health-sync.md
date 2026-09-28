@@ -16,9 +16,9 @@ Per `docs/spec/idea.md`'s Settings screen: a Data & Sync section with an Apple H
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The Data & Sync toggle reflects the current sync state accurately.
-- [ ] **Criterion 2:** Turning it on/off here has the same effect as the onboarding toggle (same underlying state).
-- [ ] **Criterion 3:** Toggling off here correctly stops the Dashboard's HealthKit-sourced widgets from updating (Story 08-01), without crashing them.
+- [x] **Criterion 1:** The Data & Sync toggle reflects the current sync state accurately.
+- [x] **Criterion 2:** Turning it on/off here has the same effect as the onboarding toggle (same underlying state).
+- [x] **Criterion 3:** Toggling off here correctly stops the Dashboard's HealthKit-sourced widgets from updating (Story 08-01), without crashing them.
 
 ---
 
@@ -32,10 +32,10 @@ Per `docs/spec/idea.md`'s Settings screen: a Data & Sync section with an Apple H
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Only if sync state is server-persisted (per Story 08-01's resolution) — otherwise N/A.
-- [ ] **iOS Task:** Data & Sync toggle UI, wired to the same underlying HealthKit-authorization state as onboarding.
-- [ ] **Testing Task:** iOS test confirming toggling here and toggling during onboarding converge on the same state.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** Only if sync state is server-persisted (per Story 08-01's resolution) — otherwise N/A. _(N/A — 08-01 settled on on-device HealthKit reads; flag persisted on-device, see [log](../../workflow/09-02-toggle-health-sync.md))_
+- [x] **iOS Task:** Data & Sync toggle UI, wired to the same underlying HealthKit-authorization state as onboarding.
+- [x] **Testing Task:** iOS test confirming toggling here and toggling during onboarding converge on the same state.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 
