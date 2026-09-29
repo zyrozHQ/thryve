@@ -83,6 +83,9 @@ targets:
       path: Generated/Info.plist
       properties:
         API_BASE_URL: $(API_BASE_URL)
+        # Production readiness — the backend's shared secret, sent as
+        # X-API-Key (see APIClient). Empty = not sent (local development).
+        API_KEY: $(API_KEY)
         # Per-config home-screen label (Thryve Dev / Thryve CLI / Thryve) so
         # all three installs are distinguishable on the device — each also
         # has its own bundle id above, but that's invisible on the home

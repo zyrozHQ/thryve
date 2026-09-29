@@ -2,6 +2,10 @@ export interface AppConfig {
   nodeEnv: string;
   port: number;
   mongodbUri: string;
+  /** Production readiness — see core/auth/api-key.guard.ts. */
+  apiKey: string;
+  /** IANA zone, e.g. Asia/Kolkata — see core/config/timezone.ts. */
+  timezone: string;
 }
 
 /** Story 06-04 — Cloudflare R2 (S3-compatible), see .env.example. */
@@ -17,6 +21,8 @@ export default (): { app: AppConfig; r2: R2Config } => ({
     nodeEnv: process.env.NODE_ENV ?? 'development',
     port: parseInt(process.env.PORT ?? '3000', 10),
     mongodbUri: process.env.MONGODB_URI ?? '',
+    apiKey: process.env.API_KEY ?? '',
+    timezone: process.env.APP_TIMEZONE ?? '',
   },
   r2: {
     accountId: process.env.R2_ACCOUNT_ID ?? '',

@@ -73,5 +73,7 @@ vitest.config.*.timestamp*
 /apps/ios/DerivedData
 /apps/ios/Config/Debug-Dev.xcconfig
 /apps/ios/Config/Debug-CLI.xcconfig
+# The production API key — see Config/Release-Prod.xcconfig.
+/apps/ios/Config/Release-Prod.secrets.xcconfig
 xcuserdata/
 *.xcuserstate

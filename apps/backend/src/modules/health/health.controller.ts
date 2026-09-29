@@ -1,11 +1,14 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { MongooseHealthIndicator } from '@nestjs/terminus';
+import { Public } from '../../core/auth/public.decorator';
 
 interface HealthStatus {
   status: 'ok';
   db: 'connected';
 }
 
+// Open without the API key, so an uptime monitor can reach it.
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly mongoose: MongooseHealthIndicator) {}

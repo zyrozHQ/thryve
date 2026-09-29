@@ -4,4 +4,16 @@
 // backend exists. See README's Tech Stack (self-hosted VPS, not yet
 // deployed). Update this in place once that endpoint is live; keep the
 // trailing slash — APIClient resolves endpoint paths against it.
-API_BASE_URL = https://TODO-production-backend-not-deployed-yet.example.com/api/
+//
+// xcconfig treats an unescaped "//" as the start of a comment, so the URL's
+// "//" must be written as "/$()/" (the same escaping sync-env.sh applies).
+API_BASE_URL = https:/$()/TODO-production-backend-not-deployed-yet.example.com/api/
+
+// The backend's API key (X-API-Key) is a secret, so it never lives in this
+// tracked file. Put it in the gitignored Release-Prod.secrets.xcconfig next
+// to this one (copy Release-Prod.secrets.xcconfig.example):
+//   API_KEY = <the same value as the backend's API_KEY>
+// "#include?" makes the file optional — without it API_KEY is empty and no
+// key is sent, which a production backend will reject with 401.
+API_KEY =
+#include? "Release-Prod.secrets.xcconfig"

@@ -4,11 +4,16 @@ import Foundation
 /// docs/standards/ios.md's Networking section.
 final class APIClient {
     private let baseURL: URL
+    /// Production readiness — sent as `X-API-Key` on every request; the
+    /// backend rejects requests without it once `API_KEY` is set there.
+    /// `nil`/empty (local development) sends no header.
+    private let apiKey: String?
     private let session: URLSession
     private let decoder = JSONDecoder()
 
-    init(baseURL: URL, session: URLSession = .shared) {
+    init(baseURL: URL, apiKey: String? = nil, session: URLSession = .shared) {
         self.baseURL = baseURL
+        self.apiKey = apiKey
         self.session = session
     }
 
@@ -27,7 +32,12 @@ final class APIClient {
         guard let url = URL(string: normalized) else {
             fatalError(APIClientError.invalidBaseURL.errorDescription ?? "Invalid API_BASE_URL")
         }
-        return APIClient(baseURL: url)
+        // `API_KEY` comes from the same xcconfig as API_BASE_URL (apps/ios/.env
+        // for debug builds, Config/Release-Prod.xcconfig for release). Never
+        // printed — it's a secret.
+        let apiKey = Bundle.main.object(forInfoDictionaryKey: "API_KEY") as? String
+        print("API key: \(apiKey?.isEmpty == false ? "set" : "not set")")
+        return APIClient(baseURL: url, apiKey: apiKey)
     }
 
     func send<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
@@ -61,6 +71,9 @@ final class APIClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = endpoint.method.rawValue
+        if let apiKey, !apiKey.isEmpty {
+            request.setValue(apiKey, forHTTPHeaderField: "X-API-Key")
+        }
         if let body = endpoint.body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

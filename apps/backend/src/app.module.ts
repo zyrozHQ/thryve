@@ -1,5 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ApiKeyGuard } from './core/auth/api-key.guard';
 import { ScheduleModule } from '@nestjs/schedule';
 import configuration from './core/config/configuration';
 import { validationSchema } from './core/config/validation.schema';
@@ -35,6 +37,8 @@ import { WeightLogsModule } from './modules/weight-logs/weight-logs.module';
     WorkoutSessionsModule,
     WeightLogsModule,
   ],
+  // Production readiness — every route needs the API key unless @Public().
+  providers: [{ provide: APP_GUARD, useClass: ApiKeyGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

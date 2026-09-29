@@ -1,4 +1,7 @@
 import * as Joi from 'joi';
+import { isValidTimeZone } from './timezone';
+
+const isProduction = Joi.ref('NODE_ENV');
 
 export const validationSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
@@ -6,4 +9,14 @@ export const validationSchema = Joi.object({
   MONGODB_URI: Joi.string()
     .uri({ scheme: [/mongodb(\+srv)?/] })
     .required(),
+  // Production readiness — the shared secret every request must send in
+  // `X-API-Key` (see ApiKeyGuard). Optional outside production so local
+  // work isn't blocked; required — and long — in production.
+  API_KEY: Joi.string()
+    .min(32)
+    .when(isProduction, { is: 'production', then: Joi.required(), otherwise: Joi.optional().allow('') }),
+  // IANA zone, e.g. Asia/Kolkata — see core/config/timezone.ts.
+  APP_TIMEZONE: Joi.string()
+    .custom((value: string, helpers) => (isValidTimeZone(value) ? value : helpers.error('any.invalid')))
+    .when(isProduction, { is: 'production', then: Joi.required(), otherwise: Joi.optional() }),
 });
