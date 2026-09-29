@@ -155,14 +155,11 @@ final class WorkoutViewModel {
         isLoadingHealthMetrics = false
     }
 
-    // MARK: - Story 08-01: goal-relative fractions (Criterion 2) — `nil`
-    // (no data, Health Sync never enabled/denied) reads as 0, the same
-    // graceful-degradation value a real 0-progress day would show
-    // (Criterion 3), never a crash or a division by a missing value.
-
-    var stepsFraction: Double { Self.fraction(healthMetrics?.stepCount, goal: DailyHealthGoals.steps) }
-    var caloriesFraction: Double { Self.fraction(healthMetrics?.activeEnergyBurnedKcal, goal: DailyHealthGoals.activeEnergyKcal) }
-    var activeMinutesFraction: Double { Self.fraction(healthMetrics?.activeMinutes, goal: DailyHealthGoals.activeMinutes) }
+    // MARK: - Story 08-01: goal-relative sparkline fractions — `nil` (no
+    // data, Health Sync never enabled/denied) reads as 0, the same value a
+    // real 0-progress day would show (Criterion 3), never a crash or a
+    // division by a missing value. (The progress rings that also used this
+    // were removed from the Dashboard — post-MVP, 2026-09-29.)
 
     private static func fraction(_ value: Double?, goal: Double) -> Double {
         guard let value, goal > 0 else { return 0 }
@@ -170,8 +167,7 @@ final class WorkoutViewModel {
     }
 
     /// One bar height per day in `healthHistory` (oldest first), goal-
-    /// relative and clamped to 0...1 — same scale as the rings above, so a
-    /// sparkline and its ring agree on what "close to the goal" looks like.
+    /// relative and clamped to 0...1.
     func sparkline(_ metric: KeyPath<HealthMetrics, Double?>, goal: Double) -> [Double] {
         healthHistory.map { Self.fraction($0[keyPath: metric], goal: goal) }
     }

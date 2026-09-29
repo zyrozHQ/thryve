@@ -413,48 +413,32 @@ final class WorkoutViewModelTests: XCTestCase {
         XCTAssertTrue(Calendar.current.isDateInToday(healthRepository.historyRequests.first!.endingOn))
     }
 
-    // Criterion 2
-    @MainActor
-    func testGoalFractionsAreComputedAgainstTheFixedDailyGoals() async {
-        let healthRepository = FakeHealthMetricsRepository()
-        healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: 5_000, activeEnergyBurnedKcal: 250, activeMinutes: 15)
-        let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
-
-        await viewModel.loadHealthMetrics()
-
-        XCTAssertEqual(viewModel.stepsFraction, 5_000 / DailyHealthGoals.steps)
-        XCTAssertEqual(viewModel.caloriesFraction, 250 / DailyHealthGoals.activeEnergyKcal)
-        XCTAssertEqual(viewModel.activeMinutesFraction, 15 / DailyHealthGoals.activeMinutes)
-    }
-
     // A value past its goal is a real, valid state (an over-achieved day) —
-    // the ring/sparkline must clamp visually, not report over 100%.
+    // the sparkline bar must clamp at full height, not exceed it.
     @MainActor
-    func testGoalFractionsClampAtOneWhenTheGoalIsExceeded() async {
+    func testSparklineClampsAtOneWhenTheGoalIsExceeded() async {
         let healthRepository = FakeHealthMetricsRepository()
-        healthRepository.metricsToReturn = HealthMetrics(restingHeartRateBPM: nil, stepCount: 20_000, activeEnergyBurnedKcal: 1_000, activeMinutes: 90)
+        healthRepository.historyToReturn = [HealthMetrics(restingHeartRateBPM: nil, stepCount: 20_000, activeEnergyBurnedKcal: 1_000, activeMinutes: 90)]
         let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
-        XCTAssertEqual(viewModel.stepsFraction, 1)
-        XCTAssertEqual(viewModel.caloriesFraction, 1)
-        XCTAssertEqual(viewModel.activeMinutesFraction, 1)
+        XCTAssertEqual(viewModel.sparkline(\.stepCount, goal: DailyHealthGoals.steps), [1])
+        XCTAssertEqual(viewModel.sparkline(\.activeEnergyBurnedKcal, goal: DailyHealthGoals.activeEnergyKcal), [1])
     }
 
-    // Criterion 3: Health Sync never enabled/denied — `fetchMetrics` and
-    // `fetchHistory` both degrade to all-nil per their own contract; this
-    // must read as a real, safe 0, not crash on a missing value.
+    // Criterion 3: Health Sync never enabled/denied — `fetchHistory`
+    // degrades to all-nil per its own contract; each day must read as a
+    // real, safe 0, not crash on a missing value.
     @MainActor
-    func testGoalFractionsDegradeToZeroWithNoHealthData() async {
+    func testSparklineDegradesToZeroForDaysWithNoHealthData() async {
         let healthRepository = FakeHealthMetricsRepository()
+        healthRepository.historyToReturn = [HealthMetrics(restingHeartRateBPM: nil, stepCount: nil, activeEnergyBurnedKcal: nil, activeMinutes: nil)]
         let viewModel = WorkoutViewModel(healthMetricsRepository: healthRepository, habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
         await viewModel.loadHealthMetrics()
 
-        XCTAssertEqual(viewModel.stepsFraction, 0)
-        XCTAssertEqual(viewModel.caloriesFraction, 0)
-        XCTAssertEqual(viewModel.activeMinutesFraction, 0)
+        XCTAssertEqual(viewModel.sparkline(\.stepCount, goal: DailyHealthGoals.steps), [0])
     }
 
     // Criterion 1: the sparkline mirrors `healthHistory`, one goal-relative
@@ -562,7 +546,6 @@ final class WorkoutViewModelTests: XCTestCase {
         XCTAssertTrue(healthRepository.historyRequests.isEmpty)
         XCTAssertNil(viewModel.healthMetrics)
         XCTAssertTrue(viewModel.healthHistory.isEmpty)
-        XCTAssertEqual(viewModel.stepsFraction, 0)
         XCTAssertFalse(viewModel.isLoadingHealthMetrics)
     }
 
