@@ -138,7 +138,10 @@ struct WorkoutView: View {
                     .foregroundStyle(Color.thryveOnSurfaceVariant)
             }
 
+            // Dev/QA previous-day navigator — Debug builds only.
+            #if DEBUG
             devDateNavigationRow
+            #endif
 
             HStack(spacing: Spacing.md) {
                 healthStatCard(

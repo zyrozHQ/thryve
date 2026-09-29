@@ -84,11 +84,15 @@ struct ProgressTabView: View {
 
                     accountSection
 
+                    // Dev/QA tools (Clear Cache, reset permissions) — Debug
+                    // builds only; never shipped in Release.
+                    #if DEBUG
                     Rectangle()
                         .fill(Color.thryveOutline.opacity(0.2))
                         .frame(height: 1)
 
                     developerSection
+                    #endif
                 }
                 .padding(Spacing.containerMargin)
             }

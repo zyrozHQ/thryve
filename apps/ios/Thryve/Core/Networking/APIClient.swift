@@ -24,7 +24,7 @@ final class APIClient {
         guard let rawValue = Bundle.main.object(forInfoDictionaryKey: "API_BASE_URL") as? String else {
             fatalError(APIClientError.invalidBaseURL.errorDescription ?? "Missing API_BASE_URL")
         }
-        print("Using API_BASE_URL: \(rawValue)")
+        debugLog("Using API_BASE_URL: \(rawValue)")
         // `URL(relativeTo:)` treats a base URL without a trailing slash as
         // replacing its last path component rather than appending to it —
         // normalize defensively even though the xcconfig value already ends in "/".
@@ -36,7 +36,7 @@ final class APIClient {
         // for debug builds, Config/Release-Prod.xcconfig for release). Never
         // printed — it's a secret.
         let apiKey = Bundle.main.object(forInfoDictionaryKey: "API_KEY") as? String
-        print("API key: \(apiKey?.isEmpty == false ? "set" : "not set")")
+        debugLog("API key: \(apiKey?.isEmpty == false ? "set" : "not set")")
         return APIClient(baseURL: url, apiKey: apiKey)
     }
 
@@ -84,12 +84,12 @@ final class APIClient {
             throw APIClientError.invalidResponse
         }
 
-        // `print()`, not `os.Logger` — `devicectl device process launch --console`
+        // `debugLog()`, not `os.Logger` — `devicectl device process launch --console`
         // (used by `pnpm run ios:run`) attaches to the process's raw stdout/stderr
         // only; it does not tap into the unified logging system `Logger` writes to,
         // so a `Logger` call here would silently never show up in that terminal.
         let bodyText = String(data: data, encoding: .utf8) ?? "<non-utf8 body, \(data.count) bytes>"
-        print("\(endpoint.method.rawValue) \(url.absoluteString) -> \(httpResponse.statusCode): \(bodyText)")
+        debugLog("\(endpoint.method.rawValue) \(url.absoluteString) -> \(httpResponse.statusCode): \(bodyText)")
 
         guard (200 ..< 300).contains(httpResponse.statusCode) else {
             if let problem = try? decoder.decode(APIError.self, from: data) {

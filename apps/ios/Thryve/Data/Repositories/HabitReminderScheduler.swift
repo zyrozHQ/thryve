@@ -52,17 +52,17 @@ final class LocalHabitReminderScheduler: HabitReminderScheduler {
         center.removePendingNotificationRequests(withIdentifiers: existing)
 
         guard await notificationPermissionRepository.currentStatus() == .allowed else {
-            print("[HabitReminders] Notifications not allowed — no reminders scheduled")
+            debugLog("[HabitReminders] Notifications not allowed — no reminders scheduled")
             return
         }
         let reminders = habits.flatMap(HabitReminderSchedule.reminders(for:))
         if reminders.count > Self.pendingLimit {
-            print("[HabitReminders] \(reminders.count) reminders exceed iOS's limit of \(Self.pendingLimit) — scheduling the first \(Self.pendingLimit)")
+            debugLog("[HabitReminders] \(reminders.count) reminders exceed iOS's limit of \(Self.pendingLimit) — scheduling the first \(Self.pendingLimit)")
         }
         for reminder in reminders.prefix(Self.pendingLimit) {
             await add(reminder)
         }
-        print("[HabitReminders] Resynced \(min(reminders.count, Self.pendingLimit)) reminder(s) for \(habits.count) habit(s)")
+        debugLog("[HabitReminders] Resynced \(min(reminders.count, Self.pendingLimit)) reminder(s) for \(habits.count) habit(s)")
     }
 
     private func add(_ reminder: HabitReminder) async {
@@ -83,9 +83,9 @@ final class LocalHabitReminderScheduler: HabitReminderScheduler {
         )
         do {
             try await center.add(request)
-            print("[HabitReminders] Scheduled \(reminder.identifier) at \(String(format: "%02d:%02d", reminder.hour, reminder.minute))\(reminder.weekday.map { " weekday \($0)" } ?? " daily")")
+            debugLog("[HabitReminders] Scheduled \(reminder.identifier) at \(String(format: "%02d:%02d", reminder.hour, reminder.minute))\(reminder.weekday.map { " weekday \($0)" } ?? " daily")")
         } catch {
-            print("[HabitReminders] Failed to schedule \(reminder.identifier): \(error)")
+            debugLog("[HabitReminders] Failed to schedule \(reminder.identifier): \(error)")
         }
     }
 }
@@ -105,7 +105,7 @@ final class HabitReminderSync {
 
     func resync() async {
         guard let habits = try? await habitRepository.fetchHabits() else {
-            print("[HabitReminders] Couldn't fetch habits — keeping existing reminders")
+            debugLog("[HabitReminders] Couldn't fetch habits — keeping existing reminders")
             return
         }
         await reminderScheduler.resync(habits)

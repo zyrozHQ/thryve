@@ -48,9 +48,9 @@ final class AppRootViewModel {
                 group.addTask {
                     do {
                         let swept = try await habitSweepRepository.sweep()
-                        print("[HabitSweep] Swept \(swept.count) day(s)")
+                        debugLog("[HabitSweep] Swept \(swept.count) day(s)")
                     } catch {
-                        print("[HabitSweep] Failed — opening the app anyway: \(error)")
+                        debugLog("[HabitSweep] Failed — opening the app anyway: \(error)")
                     }
                 }
                 group.addTask {

@@ -49,15 +49,15 @@ final class AppEnvironment {
     /// One-off smoke test proving the app can reach the backend — Story
     /// 00-04's Criterion 4. Not a feature, just a launch-time debug-log check.
     ///
-    /// `print()`, not `os.Logger` — see APIClient.send's comment on why:
+    /// `debugLog()`, not `os.Logger` — see APIClient.send's comment on why:
     /// `devicectl --console` (used by `pnpm run ios:run`) only streams raw
     /// stdout/stderr, not the unified logging system `Logger` writes to.
     func performHealthCheckSmokeTest() async {
         do {
             let status = try await healthRepository.checkHealth()
-            print("Health check OK — status: \(status.status), db: \(status.db)")
+            debugLog("Health check OK — status: \(status.status), db: \(status.db)")
         } catch {
-            print("Health check failed: \(String(describing: error))")
+            debugLog("Health check failed: \(String(describing: error))")
         }
     }
 }

@@ -45,7 +45,10 @@ struct AppRootView: View {
             }
         }
         .task {
+            // Launch-time connectivity check that only logs — Debug only.
+            #if DEBUG
             await appEnvironment.performHealthCheckSmokeTest()
+            #endif
             // Story 10-01, Criterion 4 — rebuild local reminders from the
             // server's habit list on every launch.
             await appEnvironment.habitReminderSync.resync()

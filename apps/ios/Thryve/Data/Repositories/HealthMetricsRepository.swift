@@ -54,7 +54,7 @@ final class HealthKitMetricsRepository: HealthMetricsRepository {
         do {
             try await store.requestAuthorization(toShare: [], read: readTypes)
         } catch {
-            print("HealthKit authorization request failed: \(error)")
+            debugLog("HealthKit authorization request failed: \(error)")
         }
     }
 
