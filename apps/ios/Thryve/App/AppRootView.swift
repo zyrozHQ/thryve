@@ -9,7 +9,7 @@ struct AppRootView: View {
 
     init(appEnvironment: AppEnvironment) {
         self.appEnvironment = appEnvironment
-        _viewModel = State(initialValue: AppRootViewModel(onboardingStatusStore: appEnvironment.onboardingStatusStore))
+        _viewModel = State(initialValue: AppRootViewModel(onboardingStatusStore: appEnvironment.onboardingStatusStore, habitSweepRepository: appEnvironment.habitSweepRepository))
     }
 
     var body: some View {
@@ -17,6 +17,9 @@ struct AppRootView: View {
             switch viewModel.launchState {
             case .splash:
                 SplashView(onFinished: viewModel.splashDidFinish)
+                    // Catch-up habit sweep, run behind the splash (it also
+                    // wakes a sleeping server) — see AppRootViewModel.
+                    .onAppear { viewModel.beginLaunchSweep() }
             case .onboarding:
                 OnboardingFlowView(
                     profileRepository: appEnvironment.profileRepository,

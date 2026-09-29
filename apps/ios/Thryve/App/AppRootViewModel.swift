@@ -16,13 +16,63 @@ final class AppRootViewModel {
     private(set) var launchState: AppLaunchState = .splash
 
     private let onboardingStatusStore: OnboardingStatusStore
+    private let habitSweepRepository: HabitSweepRepository?
+    private let sweepTimeout: Duration
 
-    init(onboardingStatusStore: OnboardingStatusStore) {
+    private var isSplashFinished = false
+    /// `true` until a sweep is started — so with no sweep (tests, previews)
+    /// the splash routes as soon as its animation ends.
+    private var isSweepFinished = true
+    private var sweepTask: Task<Void, Never>?
+
+    /// `habitSweepRepository`: the catch-up habit sweep run during the
+    /// splash (see `beginLaunchSweep`). `sweepTimeout` caps how long the
+    /// app waits for it — generous enough for a sleeping server's cold start.
+    init(onboardingStatusStore: OnboardingStatusStore, habitSweepRepository: HabitSweepRepository? = nil, sweepTimeout: Duration = .seconds(20)) {
         self.onboardingStatusStore = onboardingStatusStore
+        self.habitSweepRepository = habitSweepRepository
+        self.sweepTimeout = sweepTimeout
     }
 
-    /// Called once the Splash boot sequence finishes playing.
+    /// Starts the backend's catch-up habit sweep while the splash plays. It
+    /// also wakes a sleeping server, so its cold start happens behind the
+    /// splash rather than on the Dashboard. Succeeds, fails or times out —
+    /// the app opens either way; a failed sweep is simply caught up on the
+    /// next launch.
+    func beginLaunchSweep() {
+        guard let habitSweepRepository, sweepTask == nil else { return }
+        isSweepFinished = false
+        let timeout = sweepTimeout
+        sweepTask = Task { [weak self] in
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask {
+                    do {
+                        let swept = try await habitSweepRepository.sweep()
+                        print("[HabitSweep] Swept \(swept.count) day(s)")
+                    } catch {
+                        print("[HabitSweep] Failed — opening the app anyway: \(error)")
+                    }
+                }
+                group.addTask {
+                    try? await Task.sleep(for: timeout)
+                }
+                await group.next()
+                group.cancelAll()
+            }
+            self?.isSweepFinished = true
+            self?.routeIfReady()
+        }
+    }
+
+    /// Called once the Splash boot sequence finishes playing. Routes now if
+    /// the launch sweep is done, otherwise as soon as it is.
     func splashDidFinish() {
+        isSplashFinished = true
+        routeIfReady()
+    }
+
+    private func routeIfReady() {
+        guard launchState == .splash, isSplashFinished, isSweepFinished else { return }
         launchState = onboardingStatusStore.hasCompletedOnboarding ? .main : .onboarding
     }
 

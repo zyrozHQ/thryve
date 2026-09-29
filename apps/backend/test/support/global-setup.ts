@@ -13,4 +13,8 @@ export default async function globalSetup(): Promise<void> {
   const mongod = await MongoMemoryServer.create();
   (globalThis as { __E2E_MONGOD__?: MongoMemoryServer }).__E2E_MONGOD__ = mongod;
   process.env.E2E_MONGO_BASE_URI = mongod.getUri();
+  // Nx loads apps/backend/.env into this process before the task starts, so
+  // a developer's local API_KEY would switch on ApiKeyGuard for every spec.
+  // Specs run unauthenticated by default; api-key.e2e-spec.ts sets its own.
+  delete process.env.API_KEY;
 }

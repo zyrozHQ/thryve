@@ -9,12 +9,15 @@ import { HabitsRepository } from './habits.repository';
 import { HabitsService } from './habits.service';
 import { HabitCompletion, HabitCompletionSchema } from './schemas/habit-completion.schema';
 import { Habit, HabitSchema } from './schemas/habit.schema';
+import { SweepState, SweepStateSchema } from './schemas/sweep-state.schema';
+import { SweepStateRepository } from './sweep-state.repository';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Habit.name, schema: HabitSchema },
       { name: HabitCompletion.name, schema: HabitCompletionSchema },
+      { name: SweepState.name, schema: SweepStateSchema },
     ]),
   ],
   controllers: [HabitsController],
@@ -25,6 +28,7 @@ import { Habit, HabitSchema } from './schemas/habit.schema';
     HabitCompletionsRepository,
     HabitStreakService,
     HabitSweepService,
+    SweepStateRepository,
   ],
   exports: [MongooseModule, HabitSweepService],
 })

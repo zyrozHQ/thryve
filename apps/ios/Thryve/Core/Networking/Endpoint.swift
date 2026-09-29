@@ -28,6 +28,9 @@ struct Endpoint {
 
     static let health = Endpoint(path: "health", method: .get)
 
+    /// Catch-up habit sweep — see `HabitSweepRepository`.
+    static let sweepHabits = Endpoint(path: "habits/sweep", method: .post)
+
     static func physicalBaseline(_ dto: UpdatePhysicalBaselineRequest) throws -> Endpoint {
         let body = try JSONEncoder().encode(dto)
         return Endpoint(path: "profile/physical-baseline", method: .post, body: body)

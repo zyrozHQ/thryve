@@ -2,7 +2,9 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } fr
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { GetDueHabitsQueryDto } from './dto/get-due-habits-query.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
+import { SweepResponseDto } from './dto/sweep-response.dto';
 import { HabitCompletionsService } from './habit-completions.service';
+import { HabitSweepService } from './habit-sweep.service';
 import { HabitsService } from './habits.service';
 
 @Controller('habits')
@@ -10,7 +12,17 @@ export class HabitsController {
   constructor(
     private readonly service: HabitsService,
     private readonly completionsService: HabitCompletionsService,
+    private readonly sweepService: HabitSweepService,
   ) {}
+
+  // Catch-up end-of-day sweep — called by the app's splash screen on launch
+  // (the server sleeps on Render's free plan, so the midnight @Cron can't be
+  // relied on). Idempotent; returns the days it swept.
+  @Post('sweep')
+  @HttpCode(200)
+  async sweep(): Promise<SweepResponseDto> {
+    return SweepResponseDto.from(await this.sweepService.catchUp());
+  }
 
   @Post()
   @HttpCode(201)

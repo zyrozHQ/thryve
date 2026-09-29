@@ -65,12 +65,22 @@ export class HabitsRepository {
   }
 
   /** Every Daily habit, plus every Specific Days habit whose
-   * `selectedDays` includes `dayOfWeek` — Story 04-01's due-today query. */
-  async findDueOn(dayOfWeek: DayOfWeek): Promise<HabitDocument[]> {
+   * `selectedDays` includes `dayOfWeek` — Story 04-01's due-today query.
+   * With `createdBefore`, only habits that already existed before that
+   * instant — the catch-up sweep's "did this habit exist on that day?". */
+  async findDueOn(dayOfWeek: DayOfWeek, createdBefore?: Date): Promise<HabitDocument[]> {
     return this.model
       .find({
         $or: [{ repeat: HabitRepeat.Daily }, { repeat: HabitRepeat.SpecificDays, selectedDays: dayOfWeek }],
+        ...(createdBefore ? { createdAt: { $lt: createdBefore } } : {}),
       })
       .exec();
+  }
+
+  /** When the oldest habit was created — where a first-ever catch-up sweep
+   * starts. `null` with no habits. */
+  async findEarliestCreatedAt(): Promise<Date | null> {
+    const oldest = await this.model.findOne().sort({ createdAt: 1 }).select({ createdAt: 1 }).exec();
+    return oldest?.createdAt ?? null;
   }
 }
