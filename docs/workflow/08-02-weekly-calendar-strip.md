@@ -43,3 +43,4 @@
 - **Epic 08 (Dashboard Health & Progress Widgets) is now functionally complete** — both stories implemented and tested end-to-end.
 - **The third status-icon design gap needs explicit product sign-off** — flag this alongside 06-01's still-open Dashboard workout-name/category question and 07-01's derived-name choice when reviewing. If a real design exists for "scheduled, not yet done," this story's outlined-dot placeholder should be replaced with it.
 - **Not yet checked off in `docs/plan/todo.md`** — needs the user's own live walkthrough: a week with a mix of rest days, a logged day, and an unlogged scheduled day, confirming all three render distinctly and correctly.
+- **Checked off 2026-09-29** — live-verified by the user; the outlined dot for a scheduled-but-not-done day was approved (no change). Days became tappable in Story 08-03.

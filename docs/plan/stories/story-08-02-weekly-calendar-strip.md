@@ -18,9 +18,9 @@ Per `docs/spec/idea.md`: horizontal-scroll day chips (Mon–Sun); today scaled u
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The strip shows all 7 days of the current week, today visually emphasized.
-- [ ] **Criterion 2:** A day with a logged workout shows a status dot; a day with no Planner entry (rest day) shows a moon icon instead.
-- [ ] **Criterion 3:** The strip reflects real Ledger data, not a static mock.
+- [x] **Criterion 1:** The strip shows all 7 days of the current week, today visually emphasized.
+- [x] **Criterion 2:** A day with a logged workout shows a status dot; a day with no Planner entry (rest day) shows a moon icon instead.
+- [x] **Criterion 3:** The strip reflects real Ledger data, not a static mock.
 
 ---
 
@@ -34,10 +34,10 @@ Per `docs/spec/idea.md`: horizontal-scroll day chips (Mon–Sun); today scaled u
 
 ### **Tasks**
 
-- [ ] **Backend Task:** A week-summary endpoint (or query) returning per-day logged/rest status for the current week.
-- [ ] **iOS Task:** Calendar strip UI — day chips, today emphasis, status dot vs. moon icon.
-- [ ] **Testing Task:** Backend e2e test for a week with a mix of logged and rest days.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** A week-summary endpoint (or query) returning per-day logged/rest status for the current week.
+- [x] **iOS Task:** Calendar strip UI — day chips, today emphasis, status dot vs. moon icon.
+- [x] **Testing Task:** Backend e2e test for a week with a mix of logged and rest days.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

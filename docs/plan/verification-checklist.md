@@ -16,7 +16,8 @@ These aren't bugs to check off — they're places I made a judgment call while y
 - [x] **Completion Summary's "Done" destination (Story 06-05).** Spec says it should navigate to the Workout Ledger. When 06-05 was built the Ledger didn't exist, so "Done" pops back to Today's Exercise List. **Update (2026-09-29):** the Ledger now exists (Epic 07) but Done was never re-pointed at it. **Decide:** wire Done → Workout Ledger as the spec says (note: the Ledger lists sessions *up to yesterday*, so today's just-completed workout won't be in it), or keep popping back to Today's List? See `docs/workflow/06-05-complete-workout-summary.md`.
   → **Decided 2026-09-29 (user):** keep Done returning to Today's Exercise List — no change. Check tomorrow that today's completed workout appears in the Workout Diary (Ledger), which lists sessions up to yesterday.
 - [ ] **Ledger workout names (Story 07-01).** Same missing-name gap as 06-01: rows show a name derived from the session's weekday ("Monday Workout") rather than a stored name, and the tag is always "STRENGTH". **Decide:** is the derived name fine? See `docs/workflow/07-01-browse-workout-ledger.md`.
-- [ ] **"Scheduled but not done" day icon (Story 08-02).** The mockup only designs two calendar-strip icons (logged = dot, rest day = moon). A scheduled day that isn't logged yet (today, later this week, or missed) shows a third, outlined dot. **Decide:** is the outlined dot fine? See `docs/workflow/08-02-weekly-calendar-strip.md`.
+- [x] **"Scheduled but not done" day icon (Story 08-02).** The mockup only designs two calendar-strip icons (logged = dot, rest day = moon). A scheduled day that isn't logged yet (today, later this week, or missed) shows a third, outlined dot. **Decide:** is the outlined dot fine? See `docs/workflow/08-02-weekly-calendar-strip.md`.
+  → **Decided 2026-09-29 (user):** the outlined dot is fine — no change.
 
 ---
 
@@ -133,10 +134,10 @@ Workout tab (Dashboard), with **Settings → Data & Sync → Apple Health Sync**
 
 Dashboard, top.
 
-- [ ] All 7 days of the current week are shown, today emphasized.
-- [ ] A day with no Planner exercises (a rest day) shows a **moon**.
-- [ ] A day with a completed workout shows a **filled dot** — e.g. today, after completing 06-05's workout.
-- [ ] A scheduled day not yet completed shows an **outlined dot** (see the decision above).
+- [x] All 7 days of the current week are shown, today emphasized.
+- [x] A day with no Planner exercises (a rest day) shows a **moon**.
+- [x] A day with a completed workout shows a **filled dot** — e.g. today, after completing 06-05's workout.
+- [x] A scheduled day not yet completed shows an **outlined dot** (see the decision above).
 
 ---
 
