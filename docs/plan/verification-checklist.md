@@ -23,11 +23,11 @@ These aren't bugs to check off — they're places I made a judgment call while y
 
 Progress tab → **Exercise Planner** row.
 
-- [ ] Tapping "Exercise Planner" from the Progress tab opens the Planner, and the **Progress** tab stays highlighted in the bottom bar (it's a pushed screen, not a tab switch).
-- [ ] The M/T/W/T/F/S/S day selector is visible; today's day is highlighted by default.
-- [ ] Tapping a different day chip highlights that chip and swaps the exercise list below it.
-- [ ] A day with exercises (you'll have some after testing 05-02 below) shows cards with a photo (or placeholder), an "EX 01"/"EX 02" badge, the exercise name, and a Sets/Reps/Weight stat row.
-- [ ] A day with **no** exercises shows an empty-state message ("No exercises planned for [Day]") — not a blank or broken layout.
+- [x] Tapping "Exercise Planner" from the Progress tab opens the Planner, and the **Progress** tab stays highlighted in the bottom bar (it's a pushed screen, not a tab switch).
+- [x] The M/T/W/T/F/S/S day selector is visible; today's day is highlighted by default.
+- [x] Tapping a different day chip highlights that chip and swaps the exercise list below it.
+- [x] A day with exercises (you'll have some after testing 05-02 below) shows cards with a photo (or placeholder), an "EX 01"/"EX 02" badge, the exercise name, and a Sets/Reps/Weight stat row.
+- [x] A day with **no** exercises shows an empty-state message ("No exercises planned for [Day]") — not a blank or broken layout.
 
 ## Story 05-02 — Add an Exercise to a Day's Plan
 
@@ -35,29 +35,29 @@ From the Planner, tap the floating **+** button.
 
 - [x] Tapping **+** pushes the Exercise Library on top of the Planner (not a tab switch — Progress still shows active in the bottom bar).
 - [x] The Library screen reached this way shows a **back chevron** next to the "ThryvE" wordmark (the tab-root Library doesn't have this — it's how you know you're in this flow).
-- [ ] Tapping an exercise opens Exercise Video Demo, and its button reads **"ADD TO [DAY]'S PLAN"** — matching whichever day is selected back on the Planner (e.g. "ADD TO FRIDAY'S PLAN").
-- [ ] Tapping that button returns you to the **Library list** (not back to the Planner) — check you can immediately search/tap another exercise to add more in the same visit.
-- [ ] Re-opening the **same** exercise you just added now shows **"ALREADY IN [DAY]'S PLAN"**, greyed out / not tappable.
-- [ ] Tapping the Library's back chevron returns you to the Planner, and every exercise you added this visit now appears in that day's list, in the order you added them, each with placeholder **3 sets / 10 reps / —** (dash) for weight.
-- [ ] Try adding an exercise from a non-strength category (e.g. something under "Cardio") — confirm it's addable just like any other exercise (no type filtering).
+- [x] Tapping an exercise opens Exercise Video Demo, and its button reads **"ADD TO [DAY]'S PLAN"** — matching whichever day is selected back on the Planner (e.g. "ADD TO FRIDAY'S PLAN").
+- [x] Tapping that button returns you to the **Library list** (not back to the Planner) — check you can immediately search/tap another exercise to add more in the same visit.
+- [x] Re-opening the **same** exercise you just added now shows **"ALREADY IN [DAY]'S PLAN"**, greyed out / not tappable.
+- [x] Tapping the Library's back chevron returns you to the Planner, and every exercise you added this visit now appears in that day's list, in the order you added them, each with placeholder **3 sets / 10 reps / —** (dash) for weight.
+- [x] Try adding an exercise from a non-strength category (e.g. something under "Cardio") — confirm it's addable just like any other exercise (no type filtering).
 
 ## Story 05-03 — Edit Sets/Reps/Weight Inline
 
 On the Planner, with a day that has at least one exercise.
 
-- [ ] Tapping a card's stat grid (the Sets/Reps/Weight numbers) switches it to editable text fields in place, with a "DONE" button — no separate screen opens.
-- [ ] Changing the values and tapping "DONE" returns to the normal card view showing the new numbers.
-- [ ] Switch to a different day and back (or leave the Planner and return) — the edited values are still there (confirms it's really saved, not just local).
-- [ ] With 2+ exercises on the same day, editing one card's values leaves every other card untouched.
-- [ ] Try clearing a field to blank and tapping "DONE" — it should fall back to the previous value rather than showing 0 or crashing.
+- [x] Tapping a card's stat grid (the Sets/Reps/Weight numbers) switches it to editable text fields in place, with a "DONE" button — no separate screen opens.
+- [x] Changing the values and tapping "DONE" returns to the normal card view showing the new numbers.
+- [x] Switch to a different day and back (or leave the Planner and return) — the edited values are still there (confirms it's really saved, not just local).
+- [x] With 2+ exercises on the same day, editing one card's values leaves every other card untouched.
+- [x] Try clearing a field to blank and tapping "DONE" — it should fall back to the previous value rather than showing 0 or crashing.
 
 ## Story 05-04 — Delete an Exercise from a Day's Plan
 
 On the Planner, with a day that has 2+ exercises.
 
-- [ ] Tapping the trash icon on a card removes it immediately — **no confirmation prompt** (this was a deliberate call, flag it here if it feels like it should ask first).
-- [ ] The remaining card(s) keep the correct order and their "EX 0N" badges renumber correctly (no gaps).
-- [ ] Go back to the Library and re-add the exercise you just deleted to the same day — it should go through cleanly (not blocked as a duplicate).
+- [x] Tapping the trash icon on a card removes it immediately — **no confirmation prompt** (this was a deliberate call, flag it here if it feels like it should ask first).
+- [x] The remaining card(s) keep the correct order and their "EX 0N" badges renumber correctly (no gaps).
+- [x] Go back to the Library and re-add the exercise you just deleted to the same day — it should go through cleanly (not blocked as a duplicate).
 
 ## Story 06-01 — Dashboard Workout Card & Today's Exercise List
 

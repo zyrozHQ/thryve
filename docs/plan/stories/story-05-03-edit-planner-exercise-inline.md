@@ -16,9 +16,9 @@ Per `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`: tapping the stat
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping a Planner card's stat grid switches Sets/Reps/Weight to editable fields in place.
-- [ ] **Criterion 2:** Changes persist without navigating to a separate screen.
-- [ ] **Criterion 3:** Editing one card doesn't affect any other card's values.
+- [x] **Criterion 1:** Tapping a Planner card's stat grid switches Sets/Reps/Weight to editable fields in place.
+- [x] **Criterion 2:** Changes persist without navigating to a separate screen.
+- [x] **Criterion 3:** Editing one card doesn't affect any other card's values.
 
 ---
 
@@ -32,10 +32,10 @@ Per `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`: tapping the stat
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `PATCH /planner/:day/exercises/:entryId` with a DTO validating sets/reps/weight (positive numbers).
-- [ ] **iOS Task:** Inline-edit interaction on the Planner card's stat grid.
-- [ ] **Testing Task:** Backend e2e test for a successful patch and a validation-failure case (e.g. negative reps).
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `PATCH /planner/:day/exercises/:entryId` with a DTO validating sets/reps/weight (positive numbers).
+- [x] **iOS Task:** Inline-edit interaction on the Planner card's stat grid.
+- [x] **Testing Task:** Backend e2e test for a successful patch and a validation-failure case (e.g. negative reps).
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

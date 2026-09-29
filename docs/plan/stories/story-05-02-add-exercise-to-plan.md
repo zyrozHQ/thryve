@@ -16,12 +16,12 @@ The full flow from `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`: *
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping **+** pushes the Library as a stacked screen over the Planner; the bottom tab bar still shows Progress active.
-- [ ] **Criterion 2:** Exercise Video Demo's CTA reads "ADD TO [DAY]'S PLAN" when reached via this flow.
-- [ ] **Criterion 3:** If the exercise is already in that day's plan, the CTA shows disabled/relabeled "ALREADY IN [DAY]'S PLAN" — duplicates are blocked before the tap, not after.
-- [ ] **Criterion 4:** Confirming appends the exercise at the end of the day's list with 3 sets/10 reps/— weight.
-- [ ] **Criterion 5:** After adding, navigation returns to the Library list (not the Planner), allowing multiple adds in one visit; a back button returns to the Planner.
-- [ ] **Criterion 6:** No filtering by `exerciseType` — `duration`/`distance_duration` exercises are equally addable.
+- [x] **Criterion 1:** Tapping **+** pushes the Library as a stacked screen over the Planner; the bottom tab bar still shows Progress active.
+- [x] **Criterion 2:** Exercise Video Demo's CTA reads "ADD TO [DAY]'S PLAN" when reached via this flow.
+- [x] **Criterion 3:** If the exercise is already in that day's plan, the CTA shows disabled/relabeled "ALREADY IN [DAY]'S PLAN" — duplicates are blocked before the tap, not after.
+- [x] **Criterion 4:** Confirming appends the exercise at the end of the day's list with 3 sets/10 reps/— weight.
+- [x] **Criterion 5:** After adding, navigation returns to the Library list (not the Planner), allowing multiple adds in one visit; a back button returns to the Planner.
+- [x] **Criterion 6:** No filtering by `exerciseType` — `duration`/`distance_duration` exercises are equally addable.
 
 ---
 
@@ -35,10 +35,10 @@ The full flow from `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`: *
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `POST /planner/:day/exercises` — append-at-end insert with placeholder values, `409 Conflict` (RFC 9457) if the exercise is already present for that day.
-- [ ] **iOS Task:** Wire the Planner's **+** to push the Library; make Exercise Video Demo's CTA context-sensitive (day name + already-in-plan disabled state) when reached this way; add/return navigation.
-- [ ] **Testing Task:** Backend e2e tests for successful add and the duplicate-rejection case.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `POST /planner/:day/exercises` — append-at-end insert with placeholder values, `409 Conflict` (RFC 9457) if the exercise is already present for that day.
+- [x] **iOS Task:** Wire the Planner's **+** to push the Library; make Exercise Video Demo's CTA context-sensitive (day name + already-in-plan disabled state) when reached this way; add/return navigation.
+- [x] **Testing Task:** Backend e2e tests for successful add and the duplicate-rejection case.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

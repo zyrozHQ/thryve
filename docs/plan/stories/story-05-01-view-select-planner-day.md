@@ -16,10 +16,10 @@ The Refined Monolith Planner per `docs/spec/idea.md`: header with `PLAN_MODE` ba
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The Planner shows a 7-day selector; tapping a day highlights it and shows that day's exercise cards.
-- [ ] **Criterion 2:** Each card shows photo, index badge, name, and Sets/Reps/Weight.
-- [ ] **Criterion 3:** A day with no exercises yet shows an appropriate (even if minimal) empty state, not a broken/blank layout.
-- [ ] **Criterion 4:** The Progress tab stays visually active in the bottom nav while on this screen.
+- [x] **Criterion 1:** The Planner shows a 7-day selector; tapping a day highlights it and shows that day's exercise cards.
+- [x] **Criterion 2:** Each card shows photo, index badge, name, and Sets/Reps/Weight.
+- [x] **Criterion 3:** A day with no exercises yet shows an appropriate (even if minimal) empty state, not a broken/blank layout.
+- [x] **Criterion 4:** The Progress tab stays visually active in the bottom nav while on this screen.
 
 ---
 
@@ -33,10 +33,10 @@ The Refined Monolith Planner per `docs/spec/idea.md`: header with `PLAN_MODE` ba
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Planner schema (one document per weekday, ordered list of `{ exerciseId, sets, reps, weight, addedAt }`), `GET /planner/:day` resolving each entry's exercise name/photo via the Exercises module.
-- [ ] **iOS Task:** Planner screen — day selector, exercise card list, empty-day state.
-- [ ] **Testing Task:** Backend e2e test for `GET /planner/:day` across all 7 days, including an empty day.
-- [ ] **Migration/Seed Task:** First creation of the `planner` collection (7 empty day-documents, or lazily created on first write — decide at implementation time).
+- [x] **Backend Task:** Planner schema (one document per weekday, ordered list of `{ exerciseId, sets, reps, weight, addedAt }`), `GET /planner/:day` resolving each entry's exercise name/photo via the Exercises module.
+- [x] **iOS Task:** Planner screen — day selector, exercise card list, empty-day state.
+- [x] **Testing Task:** Backend e2e test for `GET /planner/:day` across all 7 days, including an empty day.
+- [x] **Migration/Seed Task:** First creation of the `planner` collection (7 empty day-documents, or lazily created on first write — decide at implementation time).
 
 ---
 

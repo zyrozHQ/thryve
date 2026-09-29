@@ -16,9 +16,9 @@ Per `docs/spec/idea.md`'s Planner card: each exercise card has a **DELETE** butt
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping DELETE on a Planner card removes it from that day's plan.
-- [ ] **Criterion 2:** Remaining cards' order is preserved (no gaps/re-indexing issues).
-- [ ] **Criterion 3:** The exercise can be re-added later via Story 05-02 (deleting doesn't block a future duplicate-add for that day).
+- [x] **Criterion 1:** Tapping DELETE on a Planner card removes it from that day's plan.
+- [x] **Criterion 2:** Remaining cards' order is preserved (no gaps/re-indexing issues).
+- [x] **Criterion 3:** The exercise can be re-added later via Story 05-02 (deleting doesn't block a future duplicate-add for that day).
 
 ---
 
@@ -32,10 +32,10 @@ Per `docs/spec/idea.md`'s Planner card: each exercise card has a **DELETE** butt
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `DELETE /planner/:day/exercises/:entryId` — `204 No Content` on success.
-- [ ] **iOS Task:** DELETE button wiring on the Planner card.
-- [ ] **Testing Task:** Backend e2e test confirming deletion and that the entry no longer blocks a re-add.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `DELETE /planner/:day/exercises/:entryId` — `204 No Content` on success.
+- [x] **iOS Task:** DELETE button wiring on the Planner card.
+- [x] **Testing Task:** Backend e2e test confirming deletion and that the entry no longer blocks a re-add.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 
