@@ -16,10 +16,10 @@ Per `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`: each
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping MARK AS DONE toggles that exercise to DONE; tapping DONE again reverts it — same day, any number of times.
-- [ ] **Criterion 2:** Toggling one exercise doesn't affect the DONE state of others.
-- [ ] **Criterion 3:** The list (including toggles) stays editable for the entire current day, including after Complete Workout has been tapped once (Story 06-05).
-- [ ] **Criterion 4:** Once the day rolls over, toggles are no longer interactive for that day's session.
+- [x] **Criterion 1:** Tapping MARK AS DONE toggles that exercise to DONE; tapping DONE again reverts it — same day, any number of times.
+- [x] **Criterion 2:** Toggling one exercise doesn't affect the DONE state of others.
+- [x] **Criterion 3:** The list (including toggles) stays editable for the entire current day, including after Complete Workout has been tapped once (Story 06-05).
+- [x] **Criterion 4:** Once the day rolls over, toggles are no longer interactive for that day's session.
 
 ---
 
@@ -33,10 +33,10 @@ Per `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`: each
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Per-exercise DONE state on today's session; `PATCH` endpoint rejecting writes once the day boundary has passed (same end-of-day boundary decision as Epic 04, confirm consistently).
-- [ ] **iOS Task:** Two-tap-zone card interaction — DONE pill vs. rest-of-card navigation.
-- [ ] **Testing Task:** Backend e2e tests: mark done, un-mark, re-mark, and a rejected write against a past day.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** Per-exercise DONE state on today's session; `PATCH` endpoint rejecting writes once the day boundary has passed (same end-of-day boundary decision as Epic 04, confirm consistently).
+- [x] **iOS Task:** Two-tap-zone card interaction — DONE pill vs. rest-of-card navigation.
+- [x] **Testing Task:** Backend e2e tests: mark done, un-mark, re-mark, and a rejected write against a past day.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

@@ -13,7 +13,8 @@ One session's worth of work (Epic 05 fully, Epic 06 except the blocked 06-04), a
 These aren't bugs to check off — they're places I made a judgment call while you were unreachable, and they need your explicit direction.
 
 - [x] **Dashboard workout card content (Story 06-01).** The original mockup showed a category tag ("STRENGTH") and a per-day workout name ("HEAVY PUSH DAY"). Neither has any real data behind it anywhere in the app — the Planner has no name/category concept, just a list of exercises. I dropped both and show a generic "TODAY'S WORKOUT" label instead, with a real day-aware subtitle on the list screen ("It's Friday — 3 exercises on deck"). **Decide:** is generic-label-only fine, or do you want a real name/category concept designed (e.g., user-entered per-day name, or auto-derived from the day's exercises' body parts)? See `docs/workflow/06-01-dashboard-workout-card-todays-list.md` for the full reasoning.
-- [ ] **Completion Summary's "Done" destination (Story 06-05).** Spec says it should navigate to the Workout Ledger. When 06-05 was built the Ledger didn't exist, so "Done" pops back to Today's Exercise List. **Update (2026-09-29):** the Ledger now exists (Epic 07) but Done was never re-pointed at it. **Decide:** wire Done → Workout Ledger as the spec says (note: the Ledger lists sessions *up to yesterday*, so today's just-completed workout won't be in it), or keep popping back to Today's List? See `docs/workflow/06-05-complete-workout-summary.md`.
+- [x] **Completion Summary's "Done" destination (Story 06-05).** Spec says it should navigate to the Workout Ledger. When 06-05 was built the Ledger didn't exist, so "Done" pops back to Today's Exercise List. **Update (2026-09-29):** the Ledger now exists (Epic 07) but Done was never re-pointed at it. **Decide:** wire Done → Workout Ledger as the spec says (note: the Ledger lists sessions *up to yesterday*, so today's just-completed workout won't be in it), or keep popping back to Today's List? See `docs/workflow/06-05-complete-workout-summary.md`.
+  → **Decided 2026-09-29 (user):** keep Done returning to Today's Exercise List — no change. Check tomorrow that today's completed workout appears in the Workout Diary (Ledger), which lists sessions up to yesterday.
 - [ ] **Ledger workout names (Story 07-01).** Same missing-name gap as 06-01: rows show a name derived from the session's weekday ("Monday Workout") rather than a stored name, and the tag is always "STRENGTH". **Decide:** is the derived name fine? See `docs/workflow/07-01-browse-workout-ledger.md`.
 - [ ] **"Scheduled but not done" day icon (Story 08-02).** The mockup only designs two calendar-strip icons (logged = dot, rest day = moon). A scheduled day that isn't logged yet (today, later this week, or missed) shows a third, outlined dot. **Decide:** is the outlined dot fine? See `docs/workflow/08-02-weekly-calendar-strip.md`.
 
@@ -63,38 +64,38 @@ On the Planner, with a day that has 2+ exercises.
 
 Make sure **today's actual weekday** has 2+ exercises planned (use the Planner to add some for today specifically if needed) before testing this one.
 
-- [ ] Workout tab (Dashboard): the Current Workout CTA card shows **"TODAY'S WORKOUT"** and the real exercise count under "EXERCISES TODAY" (see the flagged decision above re: no category tag/per-day name).
-- [ ] Tapping anywhere on the card **except** the VIEW WORKOUTS button does nothing.
-- [ ] Tapping **VIEW WORKOUTS** opens Today's Exercise List, showing "TODAY'S WORKOUT" plus a subtitle like *"It's Friday — 3 exercises on deck."*
-- [ ] **Rest-day check:** temporarily clear today's Planner day (delete its exercises), reload the Dashboard — the card should say **"REST DAY"** and the VIEW WORKOUTS button should be **gone entirely** (not just greyed out). Re-add the exercises afterward so you can keep testing the stories below.
+- [x] Workout tab (Dashboard): the Current Workout CTA card shows **"TODAY'S WORKOUT"** and the real exercise count under "EXERCISES TODAY" (see the flagged decision above re: no category tag/per-day name).
+- [x] Tapping anywhere on the card **except** the VIEW WORKOUTS button does nothing.
+- [x] Tapping **VIEW WORKOUTS** opens Today's Exercise List, showing "TODAY'S WORKOUT" plus a subtitle like *"It's Friday — 3 exercises on deck."*
+- [x] **Rest-day check:** temporarily clear today's Planner day (delete its exercises), reload the Dashboard — the card should say **"REST DAY"** and the VIEW WORKOUTS button should be **gone entirely** (not just greyed out). Re-add the exercises afterward so you can keep testing the stories below.
 
 ## Story 06-02 — Mark an Exercise Done / Undone
 
 On Today's Exercise List.
 
-- [ ] Tapping "MARK AS DONE" on a card flips it to an outlined "DONE" pill with a checkmark.
-- [ ] Tapping "DONE" again flips it back to "MARK AS DONE" — repeat a few times to confirm it's fully reversible.
-- [ ] With 2+ exercises, toggling one leaves every other card's state untouched.
-- [ ] Leave the screen (go back to Dashboard) and return via VIEW WORKOUTS — the done/pending states you left are still there (confirms it's really saved server-side).
+- [x] Tapping "MARK AS DONE" on a card flips it to an outlined "DONE" pill with a checkmark.
+- [x] Tapping "DONE" again flips it back to "MARK AS DONE" — repeat a few times to confirm it's fully reversible.
+- [x] With 2+ exercises, toggling one leaves every other card's state untouched.
+- [x] Leave the screen (go back to Dashboard) and return via VIEW WORKOUTS — the done/pending states you left are still there (confirms it's really saved server-side).
 
 ## Story 06-03 — View Exercise Detail from Today's List
 
 On Today's Exercise List.
 
-- [ ] Tapping a card's **thumbnail or name** (not the DONE pill) opens Exercise Video Demo for that exercise.
-- [ ] Scroll through that screen — there should be **no "ADD TO..." button anywhere** on it.
-- [ ] Go back — you're on Today's List again with every card's DONE/pending state exactly as you left it.
+- [x] Tapping a card's **thumbnail or name** (not the DONE pill) opens Exercise Video Demo for that exercise.
+- [x] Scroll through that screen — there should be **no "ADD TO..." button anywhere** on it.
+- [x] Go back — you're on Today's List again with every card's DONE/pending state exactly as you left it.
 
 ## Story 06-05 — Complete a Workout & View Completion Summary
 
 On Today's Exercise List, same day you've been testing.
 
-- [ ] With at least one exercise still pending, the **COMPLETE WORKOUT** button at the bottom is visible but disabled/greyed out.
-- [ ] Mark every exercise DONE — the button becomes enabled (solid color).
-- [ ] Un-mark just one exercise — the button **immediately** disables again.
-- [ ] Re-mark it, then tap **COMPLETE WORKOUT** — the Completion Summary screen opens showing the correct exercise count, and no selfie section at all (expected — Story 06-04 is blocked, no selfie capability exists yet).
-- [ ] Tapping **Done** on the Completion Summary returns you to Today's Exercise List (see the flagged decision above re: this should eventually go to a Workout Ledger screen that doesn't exist yet).
-- [ ] Un-mark → re-mark → tap COMPLETE WORKOUT a **second** time — it should succeed again without error (this is what "updates the same entry, never duplicates" looks like from the outside; there's no visible Ledger yet to double check the "never duplicates" part directly).
+- [x] With at least one exercise still pending, the **COMPLETE WORKOUT** button at the bottom is visible but disabled/greyed out.
+- [x] Mark every exercise DONE — the button becomes enabled (solid color).
+- [x] Un-mark just one exercise — the button **immediately** disables again.
+- [x] Re-mark it, then tap **COMPLETE WORKOUT** — the Completion Summary screen opens showing the correct exercise count, and no selfie section at all (expected — Story 06-04 is blocked, no selfie capability exists yet).
+- [x] Tapping **Done** on the Completion Summary returns you to Today's Exercise List (see the flagged decision above re: this should eventually go to a Workout Ledger screen that doesn't exist yet).
+- [x] Un-mark → re-mark → tap COMPLETE WORKOUT a **second** time — it should succeed again without error (this is what "updates the same entry, never duplicates" looks like from the outside; there's no visible Ledger yet to double check the "never duplicates" part directly).
 
 ---
 

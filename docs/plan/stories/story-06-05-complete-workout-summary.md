@@ -16,11 +16,11 @@ Per `docs/spec/spec.md#03` and `#06`: COMPLETE WORKOUT is disabled/hidden until 
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** COMPLETE WORKOUT is disabled/hidden until every exercise is DONE.
-- [ ] **Criterion 2:** Un-marking any exercise after all were DONE immediately re-disables it.
-- [ ] **Criterion 3:** Tapping it (when enabled) opens the Completion Summary showing Exercise Count and the selfie if one was taken (omitted, not blanked, if none).
-- [ ] **Criterion 4:** Completion Summary's Done action logs the session and navigates to the Workout Ledger.
-- [ ] **Criterion 5:** Re-completing after edits (un-mark → re-mark → Complete Workout again) updates the same day's Ledger entry — never creates a duplicate.
+- [x] **Criterion 1:** COMPLETE WORKOUT is disabled/hidden until every exercise is DONE.
+- [x] **Criterion 2:** Un-marking any exercise after all were DONE immediately re-disables it.
+- [x] **Criterion 3:** Tapping it (when enabled) opens the Completion Summary showing Exercise Count and the selfie if one was taken (omitted, not blanked, if none).
+- [x] **Criterion 4:** Completion Summary's Done action logs the session and navigates to the Workout Ledger. _(Amended 2026-09-29 by user decision: Done returns to Today's Exercise List instead of the Ledger; the session is logged either way and appears in the Ledger from the next day.)_
+- [x] **Criterion 5:** Re-completing after edits (un-mark → re-mark → Complete Workout again) updates the same day's Ledger entry — never creates a duplicate.
 
 ---
 
@@ -34,10 +34,10 @@ Per `docs/spec/spec.md#03` and `#06`: COMPLETE WORKOUT is disabled/hidden until 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `POST /workout-sessions/today/complete` — validates all exercises DONE, upserts (not inserts) today's Ledger entry with Exercise Count + selfie reference.
-- [ ] **iOS Task:** COMPLETE WORKOUT gating logic, Completion Summary screen, navigation to the Ledger on Done.
-- [ ] **Testing Task:** Backend e2e tests: gate rejection when incomplete, successful completion, and the update-in-place re-completion case (never a second Ledger row for one day).
-- [ ] **Migration/Seed Task:** First creation of the `workout-sessions`/Ledger collection.
+- [x] **Backend Task:** `POST /workout-sessions/today/complete` — validates all exercises DONE, upserts (not inserts) today's Ledger entry with Exercise Count + selfie reference.
+- [x] **iOS Task:** COMPLETE WORKOUT gating logic, Completion Summary screen, navigation to the Ledger on Done. _(Amended 2026-09-29 by user decision: Done returns to Today's Exercise List instead of the Ledger; the session is logged either way and appears in the Ledger from the next day.)_
+- [x] **Testing Task:** Backend e2e tests: gate rejection when incomplete, successful completion, and the update-in-place re-completion case (never a second Ledger row for one day).
+- [x] **Migration/Seed Task:** First creation of the `workout-sessions`/Ledger collection.
 
 ---
 

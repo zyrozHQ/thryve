@@ -24,18 +24,18 @@ Covers `docs/spec/idea.md`'s Dashboard workout card and "Today's Exercise List,"
 
 ### Stories in this Epic
 
-- [ ] [STORY-06-01 — View Dashboard Workout Card & Open Today's Exercise List](../stories/story-06-01-dashboard-workout-card-todays-list.md)
-- [ ] [STORY-06-02 — Mark an Exercise Done / Undone](../stories/story-06-02-mark-exercise-done.md)
-- [ ] [STORY-06-03 — View Exercise Detail from Today's List](../stories/story-06-03-view-exercise-detail-from-todays-list.md)
-- [ ] [STORY-06-04 — Capture a Workout Selfie](../stories/story-06-04-capture-workout-selfie.md)
-- [ ] [STORY-06-05 — Complete a Workout & View Completion Summary](../stories/story-06-05-complete-workout-summary.md)
+- [x] [STORY-06-01 — View Dashboard Workout Card & Open Today's Exercise List](../stories/story-06-01-dashboard-workout-card-todays-list.md)
+- [x] [STORY-06-02 — Mark an Exercise Done / Undone](../stories/story-06-02-mark-exercise-done.md)
+- [x] [STORY-06-03 — View Exercise Detail from Today's List](../stories/story-06-03-view-exercise-detail-from-todays-list.md)
+- [x] [STORY-06-04 — Capture a Workout Selfie](../stories/story-06-04-capture-workout-selfie.md)
+- [x] [STORY-06-05 — Complete a Workout & View Completion Summary](../stories/story-06-05-complete-workout-summary.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] A user can walk through an entire scheduled workout end-to-end on the live app — view it from the Dashboard, mark every exercise done (with the option to un-mark), optionally attach a selfie, and complete it into a summary that logs to the Ledger.
-- [ ] Every story above is complete per its own Acceptance Criteria.
+- [x] A user can walk through an entire scheduled workout end-to-end on the live app — view it from the Dashboard, mark every exercise done (with the option to un-mark), optionally attach a selfie, and complete it into a summary that logs to the Ledger.
+- [x] Every story above is complete per its own Acceptance Criteria.
 
 ---
 

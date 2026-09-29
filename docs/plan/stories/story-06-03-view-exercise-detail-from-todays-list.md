@@ -16,9 +16,9 @@ Per `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements` and `
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Tapping a card outside the DONE pill opens Exercise Video Demo for that exercise.
-- [ ] **Criterion 2:** No add CTA of any kind renders on this screen when reached from Today's Exercise List.
-- [ ] **Criterion 3:** Returning from this screen preserves Today's List's current DONE/pending state.
+- [x] **Criterion 1:** Tapping a card outside the DONE pill opens Exercise Video Demo for that exercise.
+- [x] **Criterion 2:** No add CTA of any kind renders on this screen when reached from Today's Exercise List.
+- [x] **Criterion 3:** Returning from this screen preserves Today's List's current DONE/pending state.
 
 ---
 
@@ -32,10 +32,10 @@ Per `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements` and `
 
 ### **Tasks**
 
-- [ ] **Backend Task:** None new — reuses Story 02-03's endpoint.
-- [ ] **iOS Task:** Wire Today's List's non-DONE-pill tap zone to Exercise Video Demo with the CTA suppressed for this entry context.
-- [ ] **Testing Task:** iOS test confirming the CTA is absent specifically for this navigation path (vs. present for the Library/Planner paths).
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** None new — reuses Story 02-03's endpoint.
+- [x] **iOS Task:** Wire Today's List's non-DONE-pill tap zone to Exercise Video Demo with the CTA suppressed for this entry context.
+- [x] **Testing Task:** iOS test confirming the CTA is absent specifically for this navigation path (vs. present for the Library/Planner paths).
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

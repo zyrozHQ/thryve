@@ -18,10 +18,10 @@ Per `docs/spec/idea.md`: the Current Workout CTA card (photo banner, category ta
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The Dashboard's workout card shows today's scheduled workout — category tag, name, exercise count — derived from the Planner's entry for the current weekday.
-- [ ] **Criterion 2:** VIEW WORKOUTS opens Today's Exercise List; tapping elsewhere on the card does nothing.
-- [ ] **Criterion 3:** The list's hero shows the workout name plus a dynamic, day-aware subtitle.
-- [ ] **Criterion 4:** A rest day (no Planner entry for today) renders an appropriate state on both the Dashboard card and would-be list access.
+- [x] **Criterion 1:** The Dashboard's workout card shows today's scheduled workout — category tag, name, exercise count — derived from the Planner's entry for the current weekday.
+- [x] **Criterion 2:** VIEW WORKOUTS opens Today's Exercise List; tapping elsewhere on the card does nothing.
+- [x] **Criterion 3:** The list's hero shows the workout name plus a dynamic, day-aware subtitle.
+- [x] **Criterion 4:** A rest day (no Planner entry for today) renders an appropriate state on both the Dashboard card and would-be list access.
 
 ---
 
@@ -35,10 +35,10 @@ Per `docs/spec/idea.md`: the Current Workout CTA card (photo banner, category ta
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Workout Session module scaffold — `GET /workout-sessions/today` resolving today's weekday against the Planner.
-- [ ] **iOS Task:** Dashboard workout card, Today's Exercise List screen shell (hero, header, exercise card list without done-toggle logic yet).
-- [ ] **Testing Task:** Backend e2e test for a scheduled day and a rest day.
-- [ ] **Migration/Seed Task:** N/A — reads from the existing Planner collection.
+- [x] **Backend Task:** Workout Session module scaffold — `GET /workout-sessions/today` resolving today's weekday against the Planner.
+- [x] **iOS Task:** Dashboard workout card, Today's Exercise List screen shell (hero, header, exercise card list without done-toggle logic yet).
+- [x] **Testing Task:** Backend e2e test for a scheduled day and a rest day.
+- [x] **Migration/Seed Task:** N/A — reads from the existing Planner collection.
 
 ---
 
