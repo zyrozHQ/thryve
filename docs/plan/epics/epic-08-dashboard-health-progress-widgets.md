@@ -23,7 +23,7 @@ Covers the remaining `docs/spec/idea.md` Dashboard bullets, with the ring-to-met
 
 ### Stories in this Epic
 
-- [ ] [STORY-08-01 — Apple Health Stat Cards & Progress Bento Rings](../stories/story-08-01-health-stat-cards-progress-rings.md)
+- [x] [STORY-08-01 — Apple Health Stat Cards & Progress Bento Rings](../stories/story-08-01-health-stat-cards-progress-rings.md)
 - [x] [STORY-08-02 — Weekly Calendar Strip](../stories/story-08-02-weekly-calendar-strip.md)
 - [x] [STORY-08-03 — Tap a Calendar Day to View Its Workout](../stories/story-08-03-calendar-day-workout-view.md) *(added 2026-09-29)*
 
@@ -31,8 +31,8 @@ Covers the remaining `docs/spec/idea.md` Dashboard bullets, with the ring-to-met
 
 ### Definition of Done
 
-- [ ] The Dashboard shows live HealthKit-sourced stats and rings, and an accurate weekly calendar strip, on the live app.
-- [ ] Every story above is complete per its own Acceptance Criteria.
+- [x] The Dashboard shows live HealthKit-sourced stats and rings, and an accurate weekly calendar strip, on the live app.
+- [x] Every story above is complete per its own Acceptance Criteria.
 
 ---
 

@@ -121,14 +121,14 @@ From the Ledger.
 
 ## Story 08-01 — Apple Health Stat Cards & Progress Rings
 
-> **⏸ 2026-09-29:** the ring and KCAL/MINUTES tile items below were removed from the Dashboard by user decision (pending a better design) — skip those two. The stat-card and sync-off items still apply.
+> **✅ 2026-09-29:** stat cards and sync-off verified; the ring and KCAL/MINUTES tile items were removed from the Dashboard (user decision) — struck through below. Redesign tracked as a deferred item in `docs/plan/todo.md`.
 
 Workout tab (Dashboard), with **Settings → Data & Sync → Apple Health Sync** turned on (Story 09-02).
 
-- [ ] Steps Today and Calories Burned cards show your real Apple Health values, each with a 7-day sparkline.
-- [ ] The triple ring: cyan = Steps, volt-green = Calories, pink = Active Minutes, each filling against its daily goal (10,000 steps / 500 kcal / 30 min).
-- [ ] The KCAL and MINUTES tiles next to the ring show real values.
-- [ ] Turn sync **off** in Settings, return to the Dashboard: widgets drop to zero with the "sync is off" note, no crash. Turn it back on afterwards.
+- [x] Steps Today and Calories Burned cards show your real Apple Health values, each with a 7-day sparkline.
+- ~~The triple ring: cyan = Steps, volt-green = Calories, pink = Active Minutes, each filling against its daily goal (10,000 steps / 500 kcal / 30 min).~~ — removed from the Dashboard, not applicable
+- ~~The KCAL and MINUTES tiles next to the ring show real values.~~ — removed from the Dashboard, not applicable
+- [x] Turn sync **off** in Settings, return to the Dashboard: widgets drop to zero with the "sync is off" note, no crash. Turn it back on afterwards.
 
 ## Story 08-02 — Weekly Calendar Strip
 

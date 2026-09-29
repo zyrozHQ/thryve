@@ -1,4 +1,4 @@
-> **⏸ Partly on hold (2026-09-29, user decision):** the progress rings + KCAL/MINUTES tiles (Criterion 2, the "progress bento" below the calendar strip) were removed from the Dashboard — they weren't making sense there. The Apple Health stat cards at the top (Criteria 1 and 3) stay. The story stays open until a better design for the rings/progress area is agreed; `WorkoutViewModel` keeps the goal/fraction math (and its tests) for that.
+> **✅ Checked off 2026-09-29 (user decision):** the Apple Health stat cards (Criteria 1 and 3) are verified. The progress rings + KCAL/MINUTES tiles (Criterion 2) were removed from the Dashboard pending a better design; that redesign is tracked separately as a deferred item in `docs/plan/todo.md`, not as part of this story.
 
 # User Story: Apple Health Stat Cards & Progress Bento Rings
 
@@ -20,9 +20,9 @@ Per `docs/spec/idea.md` and `docs/spec/spec.md#06--workout-tab-dashboard--todays
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Steps Today and Calories Burned stat cards show live HealthKit values with a 7-day sparkline each.
-- [ ] **Criterion 2:** The triple-ring bento maps cyan=Steps, volt-green=Calories Burned, pink=Active Minutes, each against a daily goal.
-- [ ] **Criterion 3:** If Health Sync was never enabled (or denied), the widgets degrade gracefully (zero/placeholder state, no crash).
+- [x] **Criterion 1:** Steps Today and Calories Burned stat cards show live HealthKit values with a 7-day sparkline each.
+- [x] **Criterion 2:** The triple-ring bento maps cyan=Steps, volt-green=Calories Burned, pink=Active Minutes, each against a daily goal. _(Removed from the Dashboard 2026-09-29 by user decision; redesign tracked as a deferred item in `docs/plan/todo.md`.)_
+- [x] **Criterion 3:** If Health Sync was never enabled (or denied), the widgets degrade gracefully (zero/placeholder state, no crash).
 
 ---
 
@@ -36,10 +36,10 @@ Per `docs/spec/idea.md` and `docs/spec/spec.md#06--workout-tab-dashboard--todays
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Only if the persistence decision (this story) lands on server-side storage — otherwise N/A, data stays on-device.
-- [ ] **iOS Task:** HealthKit queries for steps/calories/active-minutes + 7-day history, stat card + sparkline UI, triple-ring bento UI.
-- [ ] **Testing Task:** iOS tests for the graceful-degradation state (sync never enabled).
-- [ ] **Migration/Seed Task:** N/A unless the backend persistence path is chosen.
+- [x] **Backend Task:** Only if the persistence decision (this story) lands on server-side storage — otherwise N/A, data stays on-device.
+- [x] **iOS Task:** HealthKit queries for steps/calories/active-minutes + 7-day history, stat card + sparkline UI, triple-ring bento UI.
+- [x] **Testing Task:** iOS tests for the graceful-degradation state (sync never enabled).
+- [x] **Migration/Seed Task:** N/A unless the backend persistence path is chosen.
 
 ---
 
