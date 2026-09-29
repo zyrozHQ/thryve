@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { todayDateString } from '../habits/date.util';
+import { parseDateString, todayDateString } from '../habits/date.util';
 import { ProfileRepository } from '../profile/profile.repository';
 import { WeightLogResponseDto } from './dto/weight-log-response.dto';
 import { WeightLogsRepository } from './weight-logs.repository';
@@ -11,8 +11,11 @@ export class WeightLogsService {
     private readonly profileRepository: ProfileRepository,
   ) {}
 
-  async findAll(): Promise<WeightLogResponseDto[]> {
-    const docs = await this.repository.findAll();
+  /** Story 11-02 — `from` (validated format) narrows to the Dashboard
+   * trend's range; `parseDateString` rejects impossible dates with a 400. */
+  async findAll(from?: string): Promise<WeightLogResponseDto[]> {
+    if (from) parseDateString(from);
+    const docs = await this.repository.findAll(from);
     return docs.map((doc) => WeightLogResponseDto.from(doc));
   }
 

@@ -38,6 +38,11 @@ struct Endpoint {
     /// Story 11-01 — the daily weight log.
     static let weightLogs = Endpoint(path: "weight-logs", method: .get)
 
+    /// Story 11-02 — `from` must already be "YYYY-MM-DD".
+    static func weightLogs(from: String) -> Endpoint {
+        Endpoint(path: "weight-logs", method: .get, queryItems: [URLQueryItem(name: "from", value: from)])
+    }
+
     static func logTodayWeight(_ request: LogWeightRequest) throws -> Endpoint {
         let body = try JSONEncoder().encode(request)
         return Endpoint(path: "weight-logs/today", method: .put, body: body)

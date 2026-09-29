@@ -134,4 +134,38 @@ describe('Weight logs (e2e)', () => {
       .expect('Content-Type', /application\/problem\+json/);
     expect(await connection.collection('weight_logs').countDocuments({})).toBe(0);
   });
+
+  // Story 11-02 — the Dashboard trend asks only for its range.
+  describe('GET /api/weight-logs?from=', () => {
+    beforeEach(async () => {
+      await connection.collection('weight_logs').insertMany([
+        { date: dateNDaysAgo(40), weightKg: 88 },
+        { date: dateNDaysAgo(10), weightKg: 85 },
+        { date: dateNDaysAgo(6), weightKg: 84 },
+        { date: dateNDaysAgo(0), weightKg: 83 },
+      ]);
+    });
+
+    it('returns only entries on or after `from`, newest first', async () => {
+      const res = await request(app.getHttpServer()).get('/api/weight-logs').query({ from: dateNDaysAgo(6) }).expect(200);
+
+      expect((res.body as ApiSuccess<WeightLogData[]>).data).toEqual([
+        { date: dateNDaysAgo(0), weightKg: 83 },
+        { date: dateNDaysAgo(6), weightKg: 84 },
+      ]);
+    });
+
+    it('still returns everything without `from`', async () => {
+      const res = await request(app.getHttpServer()).get('/api/weight-logs').expect(200);
+      expect((res.body as ApiSuccess<WeightLogData[]>).data).toHaveLength(4);
+    });
+
+    it.each(['yesterday', '2026-13-01', '2026-02-30', '2026-9-1'])('rejects an invalid `from` (%s) with 400 RFC 9457 Problem Details', (from) => {
+      return request(app.getHttpServer())
+        .get('/api/weight-logs')
+        .query({ from })
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+  });
 });

@@ -6,6 +6,9 @@ import Foundation
 protocol WeightLogRepository {
     /// Every entry, newest first.
     func fetchWeightLogs() async throws -> [WeightLog]
+    /// Story 11-02 — entries on or after `date` ("YYYY-MM-DD"), newest
+    /// first; the Dashboard trend's range.
+    func fetchWeightLogs(from date: String) async throws -> [WeightLog]
     /// Logs or corrects today's weight (kg); also updates the profile's
     /// current weight server-side.
     func logTodayWeight(_ weightKg: Double) async throws -> WeightLog
@@ -16,6 +19,11 @@ struct APIWeightLogRepository: WeightLogRepository {
 
     func fetchWeightLogs() async throws -> [WeightLog] {
         let response: APIResponse<[WeightLog]> = try await apiClient.send(.weightLogs)
+        return response.data
+    }
+
+    func fetchWeightLogs(from date: String) async throws -> [WeightLog] {
+        let response: APIResponse<[WeightLog]> = try await apiClient.send(.weightLogs(from: date))
         return response.data
     }
 

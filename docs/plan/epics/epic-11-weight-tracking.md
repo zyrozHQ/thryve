@@ -17,13 +17,14 @@ Added 2026-09-29 at the user's request, after the original 11 epics were built. 
 
 - Log today's weight (kg) from a Weight Log screen reached from Settings; one entry per day, editable only today
 - Read-only history of past entries
-- A Dashboard weight trend — a later story, not designed yet
+- A Dashboard weight trend chart (Story 11-02)
 
 ---
 
 ### Stories in this Epic
 
 - [x] [STORY-11-01 — Log Today's Weight](../stories/story-11-01-log-todays-weight.md)
+- [x] [STORY-11-02 — Dashboard Weight Trend Chart](../stories/story-11-02-dashboard-weight-trend-chart.md)
 
 ---
 
@@ -36,5 +37,4 @@ Added 2026-09-29 at the user's request, after the original 11 epics were built. 
 
 ### Out of Scope
 
-* The Dashboard trend chart (a later story, once designed).
 * LBS entry; goal tracking; Apple Health weight import.

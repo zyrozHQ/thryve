@@ -60,6 +60,7 @@ struct AppRootNavigation: View {
                 exerciseRepository: exerciseRepository,
                 healthSyncSettingsStore: healthSyncSettingsStore,
                 cameraPermissionRepository: cameraPermissionRepository,
+                weightLogRepository: weightLogRepository,
                 onNavigateToHabits: { selectedTab = .habits }
             )
         case .habits:

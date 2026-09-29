@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Put } from '@nestjs/common';
+import { Body, Controller, Get, Put, Query } from '@nestjs/common';
+import { ListWeightLogsQueryDto } from './dto/list-weight-logs-query.dto';
 import { LogWeightDto } from './dto/log-weight.dto';
 import { WeightLogResponseDto } from './dto/weight-log-response.dto';
 import { WeightLogsService } from './weight-logs.service';
@@ -9,8 +10,8 @@ export class WeightLogsController {
   constructor(private readonly service: WeightLogsService) {}
 
   @Get()
-  async findAll(): Promise<WeightLogResponseDto[]> {
-    return this.service.findAll();
+  async findAll(@Query() query: ListWeightLogsQueryDto): Promise<WeightLogResponseDto[]> {
+    return this.service.findAll(query.from);
   }
 
   // The only write: today's entry, created or updated in place (PUT is

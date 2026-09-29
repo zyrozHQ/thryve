@@ -17,6 +17,9 @@ struct WorkoutView: View {
     private let workoutSessionRepository: WorkoutSessionRepository
     private let exerciseRepository: ExerciseRepository
     private let cameraPermissionRepository: CameraPermissionRepository
+    private let weightLogRepository: WeightLogRepository
+    /// Story 11-02 — the Weight card's own state.
+    @State private var weightTrendViewModel: WeightTrendViewModel
 
     /// Value-based push — `TodayExerciseListView` declares its own further
     /// `navigationDestination(item:)` calls one level deeper (Exercise
@@ -31,6 +34,8 @@ struct WorkoutView: View {
         case todaysExerciseList
         /// Story 08-03 — a tapped calendar day other than today (read-only).
         case workoutDay(Date)
+        /// Story 11-02 — tapping the Weight card.
+        case weightLog
     }
 
     init(
@@ -40,8 +45,11 @@ struct WorkoutView: View {
         exerciseRepository: ExerciseRepository,
         healthSyncSettingsStore: HealthSyncSettingsStore,
         cameraPermissionRepository: CameraPermissionRepository,
+        weightLogRepository: WeightLogRepository,
         onNavigateToHabits: @escaping () -> Void
     ) {
+        _weightTrendViewModel = State(initialValue: WeightTrendViewModel(weightLogRepository: weightLogRepository))
+        self.weightLogRepository = weightLogRepository
         _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository, healthSyncSettingsStore: healthSyncSettingsStore))
         self.workoutSessionRepository = workoutSessionRepository
         self.exerciseRepository = exerciseRepository
@@ -57,6 +65,12 @@ struct WorkoutView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.xl) {
                         appleHealthSection
+                        // Story 11-02 — full width, directly below the
+                        // Apple Health cards; opens the Weight Log.
+                        WeightTrendCard(viewModel: weightTrendViewModel, linkValue: Route.weightLog)
+                        // Re-runs on returning from the Weight Log, so a
+                        // new entry shows straight away.
+                        .task { await weightTrendViewModel.load() }
                         greetingSection
                         weeklyCalendarSection
                         // Story 08-01's progress rings + KCAL/MINUTES tiles
@@ -76,6 +90,8 @@ struct WorkoutView: View {
                 switch route {
                 case .todaysExerciseList:
                     TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository)
+                case .weightLog:
+                    WeightLogView(weightLogRepository: weightLogRepository)
                 case .workoutDay(let date):
                     TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository, date: date)
                 }

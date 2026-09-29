@@ -16,6 +16,8 @@ final class WeightLogViewModelTests: XCTestCase {
             return logsToReturn
         }
 
+        func fetchWeightLogs(from date: String) async throws -> [WeightLog] { fatalError("not used") }
+
         func logTodayWeight(_ weightKg: Double) async throws -> WeightLog {
             loggedWeights.append(weightKg)
             if shouldThrowOnLog { throw APIClientError.invalidResponse }

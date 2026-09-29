@@ -33,6 +33,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [10](#10--progress-tab-settings-simplification) | Progress Tab Settings Simplification | The Progress tab's home screen drops its never-designed, empty "Performance" section entirely and is renamed "Settings" to match — keeping it simple/settings-only rather than designing new charts/stats content. Bottom-nav tab label unaffected. |
 | [08-03](#08-03--calendar-day-workout-view) | Calendar Day Workout View | Weekly Calendar Strip days become tappable: today opens the interactive Today's Exercise List; any other day opens a read-only version (planned exercises, past-day DONE status and selfie, exercise detail on tap, no actions) |
 | [11-01](#11-01--log-todays-weight) | Log Today's Weight | Daily body-weight log from Settings → Weight Log: one entry per day (kg), editable only today, past entries read-only, no future dates; syncs the profile's current weight |
+| [11-02](#11-02--dashboard-weight-trend-chart) | Dashboard Weight Trend Chart | Full-width Weight card below the Dashboard's Apple Health cards: line chart of logged weight, 7D / 30D toggle, logged days connected, latest weight + change in the header, taps into Weight Log |
 
 ---
 
@@ -650,3 +651,43 @@ A daily body-weight log. The user records today's weight in kg — once per day,
 ### Out of scope / open questions
 - Dashboard trend chart (later story, needs design).
 - LBS entry; goal weight tracking against the log; Apple Health weight import.
+
+---
+
+## 11-02 — Dashboard Weight Trend Chart
+
+> Requested by the user on 2026-09-29 ("a full width chart next to the Apple Health data, last 7 days, option for 30 days max, line chart"). Gap handling and the card's extras were the user's picks from offered options.
+
+### Overview
+A full-width **Weight** card on the Dashboard showing logged body weight (Story 11-01) as a line chart, 7 or 30 days.
+
+### Entry points
+- The Dashboard (Workout tab), directly below the Apple Health cards.
+
+### Preconditions
+- None; with no entries it shows an empty state.
+
+### Flow
+1. The card loads the selected range (7 days by default): today and the 6 (or 29) days before it.
+2. Header: **WEIGHT**, the latest logged weight in the range, and the change over the range (latest − earliest, e.g. −1.2 kg). A **7D / 30D** toggle switches range.
+3. Chart: one point per logged day; the line connects logged days, skipping unlogged ones; the x-axis always spans the full range; y-axis in kg, padded around the data.
+4. Tapping the card opens the Weight Log screen; returning refreshes the chart.
+
+### UI states
+- Loading · data (one or more points) · empty ("Log your weight to see your trend") · failed load (treated as empty, no crash).
+- A single point shows as a dot with no change figure.
+
+### Edge cases
+- The range is by calendar day on the phone, matching the server's `YYYY-MM-DD` dates.
+- The change figure is neutral in colour — whether down is good depends on the user's goal.
+
+### Acceptance criteria
+- [ ] Full-width Weight card below the Apple Health cards.
+- [ ] Line chart of the last 7 days by default, with a 7D / 30D toggle.
+- [ ] Logged days connected, unlogged days skipped, x-axis spanning the whole range.
+- [ ] Header shows the latest weight and the change over the range (hidden with fewer than two points).
+- [ ] Empty state with nothing logged in the range.
+- [ ] Tapping opens Weight Log; returning refreshes.
+
+### Out of scope / open questions
+- Longer ranges; goal-weight reference line; moving averages; LBS.
