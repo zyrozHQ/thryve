@@ -71,11 +71,10 @@ targets:
         Debug-CLI:
           PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit2
           APP_DISPLAY_NAME: Thryve CLI
-        # Release build — not yet used for real distribution (no production
-        # backend is deployed; see Config/Release-Prod.xcconfig's
-        # API_BASE_URL placeholder and README's Tech Stack). Registered as
-        # its own explicit App ID so a future TestFlight/App Store archive
-        # doesn't collide with either dev-install id above.
+        # Release build — talks to the production backend
+        # (https://thryve.zyrozhq.com, see Config/Release-Prod.xcconfig).
+        # Registered as its own explicit App ID so a TestFlight/App Store
+        # archive doesn't collide with either dev-install id above.
         Release-Prod:
           PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit.prod
           APP_DISPLAY_NAME: Thryve

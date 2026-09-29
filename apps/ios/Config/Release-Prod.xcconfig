@@ -1,13 +1,11 @@
 // Checked into git (unlike Debug-Dev.xcconfig / Debug-CLI.xcconfig, which
-// are generated from apps/ios/.env and gitignored) — there is no per-
-// developer local value here, only a placeholder until a real production
-// backend exists. See README's Tech Stack (self-hosted VPS, not yet
-// deployed). Update this in place once that endpoint is live; keep the
-// trailing slash — APIClient resolves endpoint paths against it.
+// are generated from apps/ios/.env and gitignored): the production backend
+// on Render, behind the custom domain thryve.zyrozhq.com. Keep the trailing
+// slash — APIClient resolves endpoint paths against it.
 //
 // xcconfig treats an unescaped "//" as the start of a comment, so the URL's
 // "//" must be written as "/$()/" (the same escaping sync-env.sh applies).
-API_BASE_URL = https:/$()/TODO-production-backend-not-deployed-yet.example.com/api/
+API_BASE_URL = https:/$()/thryve.zyrozhq.com/api/
 
 // The backend's API key (X-API-Key) is a secret, so it never lives in this
 // tracked file. It comes from apps/ios/.env's API_KEY: scripts/sync-env.sh

@@ -19,7 +19,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 | iOS | Swift, SwiftUI — **current build focus** |
 | Android | Kotlin, Jetpack Compose — planned, but deferred; not active scope right now |
 | Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
-| Backend hosting | Self-hosted VPS |
+| Backend hosting | Render web service `thryve-backend` (Thryve workspace, Singapore) at **https://thryve.zyrozhq.com** — HTTPS only, every endpoint except `GET /api/health` needs the `X-API-Key` header |
 | API style | REST + RFC 9457 Problem Details ([`docs/standards/api.md`](docs/standards/api.md)) |
 | Auth | None — single-user app, no login/signup flow |
 | Offline strategy | Online-only, with light caching (not local-first) |
