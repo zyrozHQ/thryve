@@ -132,6 +132,17 @@ struct Endpoint {
 
     static let completeTodayWorkoutSession = Endpoint(path: "workout-sessions/today/complete", method: .post)
 
+    /// Story 06-04 — same presigned-URL round trip as the avatar.
+    static func createSelfieUploadUrl(contentType: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(["contentType": contentType])
+        return Endpoint(path: "workout-sessions/today/selfie/upload-url", method: .post, body: body)
+    }
+
+    static func confirmSelfieUpload(key: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(["key": key])
+        return Endpoint(path: "workout-sessions/today/selfie/confirm", method: .post, body: body)
+    }
+
     /// Story 07-01 — `from`/`to` must already be "YYYY-MM-DD" when present.
     static func workoutSessions(search: String?, from: String?, to: String?, page: Int, limit: Int) -> Endpoint {
         var items = [

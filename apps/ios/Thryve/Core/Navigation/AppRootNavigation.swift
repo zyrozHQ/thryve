@@ -28,6 +28,8 @@ struct AppRootNavigation: View {
     let notificationPermissionRepository: NotificationPermissionRepository
     /// Threaded down to the Habits tab's Edit Existing form (Story 10-01).
     let habitReminderScheduler: HabitReminderScheduler
+    /// Threaded down to Today's Exercise List's Selfie action (Story 06-04).
+    let cameraPermissionRepository: CameraPermissionRepository
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -55,6 +57,7 @@ struct AppRootNavigation: View {
                 workoutSessionRepository: workoutSessionRepository,
                 exerciseRepository: exerciseRepository,
                 healthSyncSettingsStore: healthSyncSettingsStore,
+                cameraPermissionRepository: cameraPermissionRepository,
                 onNavigateToHabits: { selectedTab = .habits }
             )
         case .habits:

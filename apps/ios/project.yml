@@ -104,6 +104,8 @@ targets:
         # Steps/Active Energy — read-only, so only the Share (not Update)
         # usage string is needed.
         NSHealthShareUsageDescription: "Thryve reads your Resting Heart Rate, Steps, and Active Energy to mirror them on your Dashboard."
+        # Story 06-04 — the optional workout selfie on Today's Exercise List.
+        NSCameraUsageDescription: "Thryve uses the camera to take an optional selfie as proof of your workout."
         # Bundled fonts: BebasNeue/ShareTechMono are the splash screen's
         # boot-sequence look (docs/ui/splash.html, Core/Theme/SplashTheme.swift);
         # HankenGrotesk/JetBrainsMono are the core app-wide design system's

@@ -16,11 +16,11 @@ Per `docs/spec/spec.md#03--workout-completion--selfie-spec`: the header Selfie b
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The Selfie button is tappable at any point during the session, regardless of exercise-completion state.
-- [ ] **Criterion 2:** Tapping it opens the camera, then a retake/confirm preview — never an instant auto-save.
-- [ ] **Criterion 3:** Confirming uploads and attaches the selfie to today's session.
-- [ ] **Criterion 4:** Only one selfie is retained per session — re-capturing replaces the prior one (old one deleted from storage).
-- [ ] **Criterion 5:** If no selfie is ever taken, nothing downstream mentions or prompts for one.
+- [x] **Criterion 1:** The Selfie button is tappable at any point during the session, regardless of exercise-completion state.
+- [x] **Criterion 2:** Tapping it opens the camera, then a retake/confirm preview — never an instant auto-save.
+- [x] **Criterion 3:** Confirming uploads and attaches the selfie to today's session.
+- [x] **Criterion 4:** Only one selfie is retained per session — re-capturing replaces the prior one (old one deleted from storage).
+- [x] **Criterion 5:** If no selfie is ever taken, nothing downstream mentions or prompts for one.
 
 ---
 
@@ -34,10 +34,10 @@ Per `docs/spec/spec.md#03--workout-completion--selfie-spec`: the header Selfie b
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Cloudflare R2 integration (upload client), `POST /workout-sessions/today/selfie` storing the R2 object key on the session, deleting the previous object on replace.
-- [ ] **iOS Task:** Camera capture flow, retake/confirm preview, upload wiring, header Selfie button.
-- [ ] **Testing Task:** Backend e2e test for upload-then-replace (confirming the old object is cleaned up, not orphaned).
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** Cloudflare R2 integration (upload client), `POST /workout-sessions/today/selfie` storing the R2 object key on the session, deleting the previous object on replace.
+- [x] **iOS Task:** Camera capture flow, retake/confirm preview, upload wiring, header Selfie button.
+- [x] **Testing Task:** Backend e2e test for upload-then-replace (confirming the old object is cleaned up, not orphaned).
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

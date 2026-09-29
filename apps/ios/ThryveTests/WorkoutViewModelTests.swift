@@ -68,6 +68,8 @@ final class WorkoutViewModelTests: XCTestCase {
             fatalError("not used")
         }
 
+        func uploadTodaySelfie(_ imageData: Data, contentType: String) async throws -> String { fatalError("not used") }
+
         func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary] {
             weekSummaryRequests.append((from, to))
             if shouldThrowOnWeekSummary { throw APIClientError.invalidResponse }

@@ -1,4 +1,4 @@
-# Manual Verification Checklist — Stories 05-01 through 06-05
+# Manual Verification Checklist — Stories 05-01 through 08-02
 
 One session's worth of work (Epic 05 fully, Epic 06 except the blocked 06-04), all backend-tested (123/123 e2e + 10/10 unit) and iOS compile-checked, but **never run on-device or approved live**. This is the walkthrough to do that — story by story, in the order they were built (each depends on the previous, so testing in order gives you working data to test the next one with).
 
@@ -13,7 +13,9 @@ One session's worth of work (Epic 05 fully, Epic 06 except the blocked 06-04), a
 These aren't bugs to check off — they're places I made a judgment call while you were unreachable, and they need your explicit direction.
 
 - [x] **Dashboard workout card content (Story 06-01).** The original mockup showed a category tag ("STRENGTH") and a per-day workout name ("HEAVY PUSH DAY"). Neither has any real data behind it anywhere in the app — the Planner has no name/category concept, just a list of exercises. I dropped both and show a generic "TODAY'S WORKOUT" label instead, with a real day-aware subtitle on the list screen ("It's Friday — 3 exercises on deck"). **Decide:** is generic-label-only fine, or do you want a real name/category concept designed (e.g., user-entered per-day name, or auto-derived from the day's exercises' body parts)? See `docs/workflow/06-01-dashboard-workout-card-todays-list.md` for the full reasoning.
-- [ ] **Completion Summary's "Done" destination (Story 06-05).** Spec says it should navigate to the Workout Ledger — that screen doesn't exist yet (Epic 07). Right now "Done" just pops back to Today's Exercise List instead. **Decide:** is that an acceptable placeholder until Epic 07, or do you want something else in the meantime (e.g., back to the Dashboard)? See `docs/workflow/06-05-complete-workout-summary.md`.
+- [ ] **Completion Summary's "Done" destination (Story 06-05).** Spec says it should navigate to the Workout Ledger. When 06-05 was built the Ledger didn't exist, so "Done" pops back to Today's Exercise List. **Update (2026-09-29):** the Ledger now exists (Epic 07) but Done was never re-pointed at it. **Decide:** wire Done → Workout Ledger as the spec says (note: the Ledger lists sessions *up to yesterday*, so today's just-completed workout won't be in it), or keep popping back to Today's List? See `docs/workflow/06-05-complete-workout-summary.md`.
+- [ ] **Ledger workout names (Story 07-01).** Same missing-name gap as 06-01: rows show a name derived from the session's weekday ("Monday Workout") rather than a stored name, and the tag is always "STRENGTH". **Decide:** is the derived name fine? See `docs/workflow/07-01-browse-workout-ledger.md`.
+- [ ] **"Scheduled but not done" day icon (Story 08-02).** The mockup only designs two calendar-strip icons (logged = dot, rest day = moon). A scheduled day that isn't logged yet (today, later this week, or missed) shows a third, outlined dot. **Decide:** is the outlined dot fine? See `docs/workflow/08-02-weekly-calendar-strip.md`.
 
 ---
 
@@ -96,7 +98,46 @@ On Today's Exercise List, same day you've been testing.
 
 ---
 
+## Story 07-01 — Browse the Workout Ledger
+
+Progress tab → **Workout Diary** row. **Note:** the Ledger lists completed sessions *up to yesterday* — a workout completed today (e.g. while testing 06-05 above) lives on the Dashboard and only appears here from tomorrow. You need at least one workout completed on an earlier day to test this.
+
+- [ ] Each completed past session is a row showing a name (e.g. "Monday Workout"), a STRENGTH tag, date/time, and Exercise Count.
+- [ ] The most recent entry is visually emphasized (lighter background + accent bar).
+- [ ] Typing in search narrows the list (e.g. "monday"); clearing it brings everything back.
+- [ ] Setting a date range narrows the list to sessions in that range.
+- [ ] With enough sessions, **LOAD PREVIOUS LOGS** loads older entries on tap (no infinite scroll). With only a few sessions it may not appear at all — that's fine.
+- [ ] The ⋮ on each row does nothing (reserved, not designed yet).
+
+## Story 07-02 — View a Past Workout Session Detail
+
+From the Ledger.
+
+- [ ] Tapping a row (not its ⋮) opens Session Detail for that session — name, category, date/time, Exercise Count.
+- [ ] No selfie section appears (expected until Story 06-04's R2 upload works).
+- [ ] There's no edit or delete control anywhere on the screen.
+
+## Story 08-01 — Apple Health Stat Cards & Progress Rings
+
+Workout tab (Dashboard), with **Settings → Data & Sync → Apple Health Sync** turned on (Story 09-02).
+
+- [ ] Steps Today and Calories Burned cards show your real Apple Health values, each with a 7-day sparkline.
+- [ ] The triple ring: cyan = Steps, volt-green = Calories, pink = Active Minutes, each filling against its daily goal (10,000 steps / 500 kcal / 30 min).
+- [ ] The KCAL and MINUTES tiles next to the ring show real values.
+- [ ] Turn sync **off** in Settings, return to the Dashboard: widgets drop to zero with the "sync is off" note, no crash. Turn it back on afterwards.
+
+## Story 08-02 — Weekly Calendar Strip
+
+Dashboard, top.
+
+- [ ] All 7 days of the current week are shown, today emphasized.
+- [ ] A day with no Planner exercises (a rest day) shows a **moon**.
+- [ ] A day with a completed workout shows a **filled dot** — e.g. today, after completing 06-05's workout.
+- [ ] A scheduled day not yet completed shows an **outlined dot** (see the decision above).
+
+---
+
 ## Not covered here
 
-- **Story 06-04 (Capture a Workout Selfie)** — not implemented at all, blocked on you providing real Cloudflare R2 credentials. Nothing to test.
+- **Story 06-04 (selfie) and 09-01 (avatar)** — both live-verified 2026-09-29 once R2 was unblocked. (09-02, 09-03 and 10-01 were verified live when built.) Worth a glance during 07-02: a past session with a selfie should show it on Session Detail.
 - Once everything above is checked off (or you've told me what's broken), I'll check the corresponding boxes in `docs/plan/todo.md` and each story's own file, and this work is ready to commit whenever you say so.

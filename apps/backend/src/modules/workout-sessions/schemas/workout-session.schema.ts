@@ -39,19 +39,11 @@ export class WorkoutSession {
   completedAt!: Date | null;
 
   /**
-   * Story 06-04 — the selfie's public URL, populated on capture. Modeled
-   * as a plain nullable field from the start (Story 06-05) so the
-   * Completion Summary could already handle "no selfie" correctly before
-   * this story unblocked, without a schema retrofit.
-   */
-  @Prop({ type: String, default: null })
-  selfieUrl!: string | null;
-
-  /**
-   * The R2 object key backing `selfieUrl` — needed (not derivable from the
-   * public URL alone, which may sit behind a custom domain) so a
-   * re-capture can delete the *previous* object from storage (Criterion 4)
-   * before writing the new one. Never exposed in any response DTO.
+   * Story 06-04 — the selfie's R2 object key, `null` until one is taken.
+   * Only the key is stored: the bucket is private, so responses mint a
+   * short-lived signed `selfieUrl` from it on every read (a stored signed
+   * URL would stop working once it expires). Also lets a re-capture delete
+   * the *previous* object from storage (Criterion 4). Never exposed itself.
    */
   @Prop({ type: String, default: null })
   selfieKey!: string | null;

@@ -19,8 +19,8 @@ export class ProfileService {
     private readonly storage: ObjectStorageService,
   ) {}
 
-  async updatePhysicalBaseline(dto: UpdatePhysicalBaselineDto): Promise<ProfileDocument> {
-    return this.repository.upsert(dto);
+  async updatePhysicalBaseline(dto: UpdatePhysicalBaselineDto): Promise<ProfileResponseDto> {
+    return this.toResponse(await this.repository.upsert(dto));
   }
 
   /** Story 09-01 — the Settings screen's own read; 404 before onboarding
@@ -30,7 +30,7 @@ export class ProfileService {
   async getProfile(): Promise<ProfileResponseDto> {
     const profile = await this.repository.findOne();
     if (!profile) throw new NotFoundException('Profile not found');
-    return ProfileResponseDto.from(profile);
+    return this.toResponse(profile);
   }
 
   /** Criteria 2/3/4 — a partial update; any subset of `name` and the
@@ -38,7 +38,7 @@ export class ProfileService {
    * this is the same document `getProfile` reads from. */
   async updateProfile(dto: UpdateProfileDto): Promise<ProfileResponseDto> {
     const updated = await this.repository.upsert(dto);
-    return ProfileResponseDto.from(updated);
+    return this.toResponse(updated);
   }
 
   /** Criterion 2, step 1 of the presigned-URL flow — same shape as Story
@@ -52,7 +52,7 @@ export class ProfileService {
    * (the client's upload claim is never trusted on its own), then deletes
    * the *previous* avatar object last, best-effort. */
   async confirmAvatar(key: string): Promise<AvatarResponseDto> {
-    let confirmed: { url: string; size: number };
+    let confirmed: { size: number };
     try {
       confirmed = await this.storage.confirmUpload(key);
     } catch {
@@ -64,10 +64,16 @@ export class ProfileService {
       throw new BadRequestException(`Uploaded file exceeds the ${MAX_AVATAR_BYTES}-byte limit`);
     }
 
-    const { previousKey } = await this.repository.setAvatar(key, confirmed.url);
+    const { previousKey } = await this.repository.setAvatar(key);
     if (previousKey) {
       await this.storage.delete(previousKey);
     }
-    return AvatarResponseDto.from(confirmed.url);
+    return AvatarResponseDto.from(await this.storage.createDownloadUrl(key));
+  }
+
+  /** The bucket is private — every read gets a fresh signed avatar URL. */
+  private async toResponse(doc: ProfileDocument): Promise<ProfileResponseDto> {
+    const avatarUrl = doc.avatarKey ? await this.storage.createDownloadUrl(doc.avatarKey) : null;
+    return ProfileResponseDto.from(doc, avatarUrl);
   }
 }

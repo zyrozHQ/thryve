@@ -50,11 +50,11 @@ export class WorkoutSessionsRepository {
    * *previous* `selfieKey` to delete from storage without a separate read
    * racing the write.
    */
-  async setSelfie(date: string, key: string, url: string): Promise<{ previousKey: string | null }> {
+  async setSelfie(date: string, key: string): Promise<{ previousKey: string | null }> {
     const before = await this.model
       .findOneAndUpdate(
         { date },
-        { $set: { selfieKey: key, selfieUrl: url }, $setOnInsert: { date } },
+        { $set: { selfieKey: key }, $setOnInsert: { date } },
         { upsert: true, returnDocument: 'before' },
       )
       .exec();

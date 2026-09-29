@@ -29,6 +29,12 @@ protocol WorkoutSessionRepository {
     /// Story 08-02 — the Dashboard's Weekly Calendar Strip; `from`/`to`
     /// already "YYYY-MM-DD".
     func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary]
+
+    /// Story 06-04 — the full presigned-URL round trip, same as the avatar:
+    /// mint a URL, PUT the image straight to R2, then confirm (which
+    /// attaches it to today's session and deletes any previous selfie).
+    /// Returns the selfie's short-lived signed URL.
+    func uploadTodaySelfie(_ imageData: Data, contentType: String) async throws -> String
 }
 
 struct APIWorkoutSessionRepository: WorkoutSessionRepository {
@@ -43,6 +49,18 @@ struct APIWorkoutSessionRepository: WorkoutSessionRepository {
         let endpoint = try Endpoint.setWorkoutExerciseDone(exerciseId: exerciseId, isDone: isDone)
         let response: APIResponse<TodayWorkoutExercise> = try await apiClient.send(endpoint)
         return response.data
+    }
+
+    func uploadTodaySelfie(_ imageData: Data, contentType: String) async throws -> String {
+        let urlResponse: APIResponse<SelfieUploadUrlResponse> = try await apiClient.send(try Endpoint.createSelfieUploadUrl(contentType: contentType))
+        guard let uploadUrl = URL(string: urlResponse.data.uploadUrl) else {
+            throw APIClientError.invalidResponse
+        }
+
+        try await PresignedUploader.upload(imageData, to: uploadUrl, contentType: contentType)
+
+        let confirmResponse: APIResponse<SelfieResponse> = try await apiClient.send(try Endpoint.confirmSelfieUpload(key: urlResponse.data.key))
+        return confirmResponse.data.selfieUrl
     }
 
     func completeToday() async throws -> WorkoutCompletionSummary {

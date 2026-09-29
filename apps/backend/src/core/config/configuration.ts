@@ -10,7 +10,6 @@ export interface R2Config {
   accessKeyId: string;
   secretAccessKey: string;
   bucketName: string;
-  publicUrl: string;
 }
 
 export default (): { app: AppConfig; r2: R2Config } => ({
@@ -24,6 +23,5 @@ export default (): { app: AppConfig; r2: R2Config } => ({
     accessKeyId: process.env.R2_ACCESS_KEY_ID ?? '',
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? '',
     bucketName: process.env.R2_BUCKET_NAME ?? '',
-    publicUrl: process.env.R2_PUBLIC_URL ?? '',
   },
 });

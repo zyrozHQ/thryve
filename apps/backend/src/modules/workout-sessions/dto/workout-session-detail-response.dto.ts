@@ -20,7 +20,9 @@ export class WorkoutSessionDetailResponseDto {
   exerciseCount!: number;
   selfieUrl!: string | null;
 
-  static from(doc: WorkoutSessionDocument, day: DayOfWeek): WorkoutSessionDetailResponseDto {
+  /** `selfieUrl` is a short-lived signed URL minted by the service on each
+   * read (the bucket is private), or `null` when no selfie was taken. */
+  static from(doc: WorkoutSessionDocument, day: DayOfWeek, selfieUrl: string | null): WorkoutSessionDetailResponseDto {
     const dto = new WorkoutSessionDetailResponseDto();
     dto.id = doc._id.toString();
     dto.name = workoutNameFor(day);
@@ -28,7 +30,7 @@ export class WorkoutSessionDetailResponseDto {
     dto.date = doc.date;
     dto.time = formatTime(doc.completedAt!);
     dto.exerciseCount = doc.doneExerciseIds.length;
-    dto.selfieUrl = doc.selfieUrl;
+    dto.selfieUrl = selfieUrl;
     return dto;
   }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Today's Exercise List (`docs/spec/idea.md`) — reached only via the
 /// Dashboard's VIEW WORKOUTS (Story 06-01, Criterion 2). A pushed screen,
@@ -8,8 +9,8 @@ struct TodayExerciseListView: View {
     @State private var viewModel: TodayExerciseListViewModel
     private let exerciseRepository: ExerciseRepository
 
-    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository) {
-        _viewModel = State(initialValue: TodayExerciseListViewModel(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository))
+    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, cameraPermissionRepository: CameraPermissionRepository) {
+        _viewModel = State(initialValue: TodayExerciseListViewModel(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository))
         self.exerciseRepository = exerciseRepository
     }
 
@@ -39,6 +40,44 @@ struct TodayExerciseListView: View {
         .navigationTitle("TODAY'S WORKOUTS")
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.onAppear() }
+        // Story 06-04, Criterion 1: header Selfie action (camera icon +
+        // label), available at any point — never gated on exercise state.
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Task { await viewModel.selfieTapped() }
+                } label: {
+                    Label("Selfie", systemImage: "camera.fill")
+                        .labelStyle(.titleAndIcon)
+                        .font(.thryveLabelCaps)
+                        .foregroundStyle(Color.thryvePrimaryContainer)
+                }
+                .disabled(viewModel.isUploadingSelfie)
+            }
+        }
+        .fullScreenCover(isPresented: $viewModel.isShowingCamera) {
+            SelfieCameraView(
+                onCapture: { image in
+                    guard let jpeg = SelfieImageProcessor.jpegData(from: image) else {
+                        viewModel.cameraCancelled()
+                        return
+                    }
+                    Task { await viewModel.confirmSelfie(jpeg) }
+                },
+                onCancel: { viewModel.cameraCancelled() }
+            )
+            .ignoresSafeArea()
+        }
+        .alert("Camera Access Off", isPresented: $viewModel.isShowingCameraDeniedAlert) {
+            Button("Open iOS Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Allow Thryve to use the camera in iOS Settings to take a workout selfie.")
+        }
         // Story 06-03, Criterion 1: the non-DONE-pill tap zone opens
         // Exercise Video Demo, CTA suppressed (`.todaysList` context).
         .navigationDestination(item: selectedExerciseBinding) { exercise in
@@ -125,6 +164,41 @@ struct TodayExerciseListView: View {
             Text(subtitle)
                 .font(.thryveBodyMedium)
                 .foregroundStyle(Color.thryveOnSurfaceVariant)
+
+            selfieStatus
+        }
+    }
+
+    // MARK: - Story 06-04: selfie status — nothing shown until one is taken
+    // (Criterion 5).
+
+    @ViewBuilder
+    private var selfieStatus: some View {
+        if viewModel.isUploadingSelfie {
+            HStack(spacing: Spacing.xs) {
+                ProgressView().tint(Color.thryvePrimaryContainer)
+                Text("Saving selfie…")
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
+        } else if let error = viewModel.selfieErrorMessage {
+            Text(error)
+                .font(.thryveBodyMedium)
+                .foregroundStyle(.red)
+        } else if let urlString = viewModel.selfieUrl, let url = URL(string: urlString) {
+            HStack(spacing: Spacing.sm) {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.thryveSurfaceContainerHigh
+                }
+                .frame(width: 44, height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                Text("Selfie saved — tap Selfie to replace it")
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
         }
     }
 

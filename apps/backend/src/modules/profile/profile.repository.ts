@@ -33,9 +33,9 @@ export class ProfileRepository {
    * *previous* `avatarKey` to delete from storage without a racing
    * separate read.
    */
-  async setAvatar(key: string, url: string): Promise<{ previousKey: string | null }> {
+  async setAvatar(key: string): Promise<{ previousKey: string | null }> {
     const before = await this.model
-      .findOneAndUpdate({ deletedAt: null }, { $set: { avatarKey: key, avatarUrl: url } }, { upsert: true, returnDocument: 'before' })
+      .findOneAndUpdate({ deletedAt: null }, { $set: { avatarKey: key } }, { upsert: true, returnDocument: 'before' })
       .exec();
     return { previousKey: before?.avatarKey ?? null };
   }

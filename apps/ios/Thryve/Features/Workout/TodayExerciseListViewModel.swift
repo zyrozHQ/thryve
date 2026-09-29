@@ -13,6 +13,7 @@ import Foundation
 final class TodayExerciseListViewModel {
     private let workoutSessionRepository: WorkoutSessionRepository
     private let exerciseRepository: ExerciseRepository
+    private let cameraPermissionRepository: CameraPermissionRepository
     /// Always the device's real current weekday — known immediately,
     /// without waiting on the network fetch, since "today" is deterministic
     /// client-side (same `DayOfWeek.today` the Planner already uses).
@@ -39,9 +40,30 @@ final class TodayExerciseListViewModel {
     private(set) var isCompleting = false
     private(set) var completionErrorMessage: String?
 
-    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, day: DayOfWeek = .today) {
+    // MARK: Story 06-04 — workout selfie
+
+    /// Drives the camera sheet — settable so the sheet's own dismissal
+    /// (swipe down) keeps it in sync.
+    var isShowingCamera = false
+    var isShowingCameraDeniedAlert = false
+    private(set) var isUploadingSelfie = false
+    /// The latest selfie taken on this screen visit (a short-lived signed
+    /// URL). `nil` until one is taken — nothing mentions a selfie before
+    /// that (Criterion 5).
+    private(set) var selfieUrl: String?
+    private(set) var selfieErrorMessage: String?
+
+    var hasSelfie: Bool { selfieUrl != nil }
+
+    init(
+        workoutSessionRepository: WorkoutSessionRepository,
+        exerciseRepository: ExerciseRepository,
+        cameraPermissionRepository: CameraPermissionRepository,
+        day: DayOfWeek = .today
+    ) {
         self.workoutSessionRepository = workoutSessionRepository
         self.exerciseRepository = exerciseRepository
+        self.cameraPermissionRepository = cameraPermissionRepository
         self.day = day
     }
 
@@ -113,5 +135,49 @@ final class TodayExerciseListViewModel {
 
     func clearCompletionSummary() {
         completionSummary = nil
+    }
+
+    /// Criterion 1: the header Selfie button — never gated on exercise
+    /// state. Opens the camera, asking for access the first time.
+    func selfieTapped() async {
+        selfieErrorMessage = nil
+        switch cameraPermissionRepository.currentStatus() {
+        case .authorized:
+            isShowingCamera = true
+        case .notDetermined:
+            if await cameraPermissionRepository.requestAccess() {
+                isShowingCamera = true
+            } else {
+                isShowingCameraDeniedAlert = true
+            }
+        case .denied:
+            // iOS never re-prompts after a denial — only iOS Settings can
+            // change it, so say so rather than silently doing nothing.
+            isShowingCameraDeniedAlert = true
+        case .unavailable:
+            selfieErrorMessage = "This device has no camera."
+        }
+    }
+
+    /// Criterion 2: backing out of the camera (or its preview) saves nothing.
+    func cameraCancelled() {
+        isShowingCamera = false
+    }
+
+    /// Criteria 3/4: called only after the camera's own Retake / Use Photo
+    /// preview confirms the shot. Uploads and attaches it to today's
+    /// session, replacing any earlier one (the backend deletes the old
+    /// object). A failure keeps whatever selfie was there before.
+    func confirmSelfie(_ jpegData: Data) async {
+        isShowingCamera = false
+        guard !isUploadingSelfie else { return }
+        isUploadingSelfie = true
+        selfieErrorMessage = nil
+        defer { isUploadingSelfie = false }
+        do {
+            selfieUrl = try await workoutSessionRepository.uploadTodaySelfie(jpegData, contentType: "image/jpeg")
+        } catch {
+            selfieErrorMessage = "Couldn't save your selfie. Try again."
+        }
     }
 }

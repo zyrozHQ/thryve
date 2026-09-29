@@ -18,10 +18,16 @@ export abstract class ObjectStorageService {
 
   /** Confirms `key` actually landed in the bucket (`HeadObject`) — the
    * client's "I uploaded it" claim is never trusted on its own — returning
-   * its public URL and byte size for the caller's own post-hoc size check
-   * (a simple presigned PUT URL can't enforce a max size up front the way
-   * a presigned POST policy could). Throws if the object doesn't exist. */
-  abstract confirmUpload(key: string): Promise<{ url: string; size: number }>;
+   * its byte size for the caller's own post-hoc size check (a simple
+   * presigned PUT URL can't enforce a max size up front the way a
+   * presigned POST policy could). Throws if the object doesn't exist. */
+  abstract confirmUpload(key: string): Promise<{ size: number }>;
+
+  /** The bucket is private — objects are only readable through a
+   * short-lived presigned GET URL, minted on every read. Callers store the
+   * object key, never a URL (a stored signed URL would stop working once
+   * it expires). */
+  abstract createDownloadUrl(key: string): Promise<string>;
 
   abstract delete(key: string): Promise<void>;
 }

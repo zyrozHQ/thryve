@@ -1,6 +1,6 @@
 # 06-04 — Capture a Workout Selfie
 
-**Status: PARTIAL — backend implemented and unit/e2e-tested, but not yet live-verified against real R2 (invalid credentials); iOS camera-capture UI not started.** Parked per user direction to move on to the next story; resume once R2 credentials are fixed.
+**Status: COMPLETE (2026-09-29)** — the backend below was built first and parked on invalid R2 credentials; resumed once the user regenerated the token, switched to a private bucket with signed read URLs, and built the iOS capture flow. See "Resumed" below.
 
 ## What was done
 
@@ -22,6 +22,18 @@ This two-step shape was a mid-implementation pivot from an initial direct-multip
 
 **iOS — nothing started.** Camera capture, retake/confirm preview, and the header Selfie button all remain to be built once the presigned-URL contract is confirmed working end-to-end against real R2.
 
+## Resumed (2026-09-29) — R2 unblocked, private bucket, iOS capture
+
+**R2:** the user regenerated the API token (a probe confirmed the old one got 403 on every operation, the new one passes bucket/put/signed-GET/delete) and asked that images stay **private, read via signed URLs** — not a public bucket URL. So `R2_PUBLIC_URL` (the misconfiguration noted above) was removed entirely rather than fixed: only the object key is stored (`selfieKey`; the stored `selfieUrl` field is gone) and every read mints a 1-hour presigned GET URL via the new `ObjectStorageService.createDownloadUrl` — selfie confirm, Completion Summary, Session Detail. Shared with Story 09-01's avatar; full detail in `docs/workflow/09-01-view-edit-profile.md`'s update.
+
+**iOS capture flow:**
+- **Header Selfie action** (camera icon + label, top-right of Today's Exercise List), never gated on exercise state (Criterion 1).
+- **Camera:** `SelfieCameraView` wraps `UIImagePickerController`, front camera when available. Its built-in **Retake / Use Photo** screen *is* Criterion 2's preview step — nothing is handed back until Use Photo; cancelling uploads nothing. (A second custom preview on top would have meant confirming twice.)
+- **Permission:** `CameraPermissionRepository` (AVFoundation) — first tap asks; denied/restricted → alert with Open iOS Settings (iOS never re-prompts); no camera → message. `NSCameraUsageDescription` added in `project.yml`.
+- **Upload:** `SelfieImageProcessor` downsizes to 1600px on the longer side (never upscales) and JPEG-compresses at 0.8, baking in orientation; `WorkoutSessionRepository.uploadTodaySelfie` runs the same mint → PUT (`PresignedUploader`) → confirm round trip as the avatar.
+- **On screen:** "Saving selfie…" → a thumbnail + "Selfie saved — tap Selfie to replace it"; a failed upload shows an error and keeps the previous selfie. Nothing mentions a selfie before one is taken (Criterion 5).
+- Completion Summary / Session Detail already rendered `selfieUrl` when present (built that way in 06-05/07-02) — no changes needed there.
+
 ## Affected files
 
 - `apps/backend/.env.example` — added `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`.
@@ -38,11 +50,17 @@ This two-step shape was a mid-implementation pivot from an initial direct-multip
 - `apps/backend/test/workout-sessions.e2e-spec.ts` — 7 new tests, `FakeSelfieStorageService`.
 - `package.json` — added `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`.
 
+- Resumed (2026-09-29) — backend: `apps/backend/src/core/storage/*` (`createDownloadUrl`, `confirmUpload` → size only), config/`.env.example` (`R2_PUBLIC_URL` removed), workout-sessions schema/repository/service/detail DTO (key-only + signed URL on read), `test/workout-sessions.e2e-spec.ts` (fake `createDownloadUrl`, key-only + signed-URL assertions).
+- Resumed — iOS: `Thryve/Data/Repositories/CameraPermissionRepository.swift` (new), `Thryve/Features/Workout/SelfieCameraView.swift` (new), `Thryve/Features/Workout/SelfieImageProcessor.swift` (new), `TodayExerciseListViewModel.swift` (selfie state/actions), `TodayExerciseListView.swift` (toolbar button, camera cover, denied alert, status), `WorkoutSessionRepository.swift` (`uploadTodaySelfie`), `Endpoint.swift` (selfie upload-url/confirm), `Models/WorkoutSession.swift` (response types), `WorkoutView.swift` / `AppRootNavigation.swift` / `AppRootView.swift` / `AppEnvironment.swift` (thread the camera repository), `project.yml` (`NSCameraUsageDescription`); tests: `SelfieImageProcessorTests.swift` (new), `TodayExerciseListViewModelTests.swift` (+11, fake camera/upload), stub `uploadTodaySelfie` in three other test fakes.
+
 ## Changelog
 
 - Backend: presigned-URL selfie upload flow (mint URL → client PUTs to R2 directly → confirm), TDD'd red→green (130/130 e2e, up from 123/123; 10/10 unit unchanged)
 - Mid-session design pivot: direct multipart proxy upload → presigned URLs, per explicit direction
 - R2 credentials wired end-to-end but not yet valid — real-R2 verification blocked, see Follow-ups
+
+- 2026-09-29: R2 token replaced; key-only storage + signed read URLs; iOS tests written first (red: `SelfieImageProcessor`/`CameraPermissionRepository` missing), then the capture flow to green
+- Live-verified by the user on a physical iPhone: Selfie always available, camera permission prompt, front camera, Retake/Use Photo, saved thumbnail, cancel saves nothing, re-capture replaces, selfie shown on Completion Summary — **story complete**
 
 ## Tests
 
@@ -50,7 +68,13 @@ This two-step shape was a mid-implementation pivot from an initial direct-multip
 - **Not yet run against real Cloudflare R2** — the one thing this story's tests can't cover by design (that's what `FakeSelfieStorageService` deliberately stands in for). Manually verified the presigned-URL generation path returns a well-formed, real R2-endpoint URL; the actual PUT currently fails at R2 itself with 403 (see above), not from anything in this backend's code.
 - iOS: no code, so nothing to test.
 
+- After resuming: backend `157/157` e2e; iOS `199/199` on a physical device (up from 184) — 15 new: `TodayExerciseListViewModelTests` (11: camera opens with none/all exercises done; first tap asks then opens; declining → denied alert; previously denied → alert without asking; no camera → message; confirm uploads JPEG; second selfie replaces; failed upload keeps the previous one; cancel uploads nothing; no selfie state before one is taken) and `SelfieImageProcessorTests` (4: landscape/portrait scale to 1600 by the longer side, never upscales, output is JPEG). `SelfieCameraView`/`AVCameraPermissionRepository` (thin UIKit/AVFoundation wrappers) are covered by the on-device check.
+
 ## Follow-ups
+
+- **Resolved 2026-09-29** — everything below was the pre-resume plan; kept for history.
+- Session Detail only lists past days, so today's selfie there is worth a glance tomorrow during the walkthrough.
+- The Selfie status line reflects selfies taken on this screen visit; re-opening the list doesn't fetch an earlier selfie (`GET /workout-sessions/today` doesn't return one). Fine per spec (the button is the same control either way) — add it to that response if a persistent thumbnail is ever wanted.
 
 - **Immediate next step once resumed:** user regenerates the R2 API token (fresh Access Key ID + Secret) and fixes `R2_PUBLIC_URL` to a genuinely public URL (r2.dev or custom domain), then re-run the direct-SDK verification script before trusting the app-level flow again.
 - Once real R2 access works: manually exercise `POST .../selfie/upload-url` → real `PUT` → `POST .../selfie/confirm` once by hand (curl or Postman) to confirm an object really appears in the bucket and a real selfie URL is genuinely fetchable in a browser, before building iOS against it.

@@ -36,12 +36,10 @@ export class Profile {
   @Prop({ type: String, default: null })
   name!: string | null;
 
-  @Prop({ type: String, default: null })
-  avatarUrl!: string | null;
-
-  /** The R2 object key behind `avatarUrl` — needed to delete the
-   * *previous* avatar object on replace, same pattern as
-   * `WorkoutSession.selfieKey`. Never exposed in any response DTO. */
+  /** The R2 object key of the avatar. Only the key is stored — the bucket
+   * is private, so responses mint a short-lived signed `avatarUrl` from it
+   * on every read. Also used to delete the *previous* avatar on replace,
+   * same pattern as `WorkoutSession.selfieKey`. Never exposed itself. */
   @Prop({ type: String, default: null })
   avatarKey!: string | null;
 

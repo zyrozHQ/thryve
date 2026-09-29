@@ -17,7 +17,7 @@ Per `docs/spec/idea.md`'s Settings screen (renamed from "Performance & Settings"
 ### **Acceptance Criteria**
 
 - [x] **Criterion 1:** The Settings screen's Profile card shows the current avatar and name.
-- [ ] **Criterion 2:** Name is editable inline; avatar is replaceable via photo picker/camera. _(name live-verified; avatar blocked on R2 credentials — see [log](../../workflow/09-01-view-edit-profile.md))_
+- [x] **Criterion 2:** Name is editable inline; avatar is replaceable via photo picker/camera. _(avatar live-verified 2026-09-29 — private bucket, signed read URLs)_
 - [x] **Criterion 3:** Physical baseline values (weight, goal, height, body fat) from onboarding are viewable and editable somewhere reachable from this screen.
 - [x] **Criterion 4:** Changes persist and are reflected immediately on return to Settings.
 
@@ -33,7 +33,7 @@ Per `docs/spec/idea.md`'s Settings screen (renamed from "Performance & Settings"
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Flesh out the Profile module from Story 01-02's minimal version — `GET`/`PATCH /profile` covering name, avatar, and physical-baseline fields; Cloudflare R2 upload for the avatar photo. _(done; real R2 upload unverified pending credentials)_
+- [x] **Backend Task:** Flesh out the Profile module from Story 01-02's minimal version — `GET`/`PATCH /profile` covering name, avatar, and physical-baseline fields; Cloudflare R2 upload for the avatar photo. _(done; verified against real R2 2026-09-29)_
 - [x] **iOS Task:** Settings screen's Profile card — display + inline edit, avatar picker.
 - [x] **Testing Task:** Backend e2e tests for profile read/update, including avatar upload/replace.
 - [x] **Migration/Seed Task:** N/A — extends the existing Profile schema from Story 01-02.

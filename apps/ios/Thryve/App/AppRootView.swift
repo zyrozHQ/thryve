@@ -35,7 +35,8 @@ struct AppRootView: View {
                     profileRepository: appEnvironment.profileRepository,
                     healthSyncSettingsStore: appEnvironment.healthSyncSettingsStore,
                     notificationPermissionRepository: appEnvironment.notificationPermissionRepository,
-                    habitReminderScheduler: appEnvironment.habitReminderScheduler
+                    habitReminderScheduler: appEnvironment.habitReminderScheduler,
+                    cameraPermissionRepository: appEnvironment.cameraPermissionRepository
                 )
             }
         }

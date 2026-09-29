@@ -93,7 +93,7 @@ export class WorkoutSessionsService {
     }
 
     const updated = await this.repository.markCompleted(todayDateString());
-    return CompletionSummaryResponseDto.from(plannerDay.exercises.length, updated.selfieUrl);
+    return CompletionSummaryResponseDto.from(plannerDay.exercises.length, await this.signedSelfieUrl(updated.selfieKey));
   }
 
   /** Story 06-04, step 1 of the presigned-URL flow — mints a fresh R2 object
@@ -113,7 +113,7 @@ export class WorkoutSessionsService {
    * losing the live reference to it.
    */
   async confirmTodaysSelfie(key: string): Promise<SelfieResponseDto> {
-    let confirmed: { url: string; size: number };
+    let confirmed: { size: number };
     try {
       confirmed = await this.storage.confirmUpload(key);
     } catch {
@@ -125,11 +125,16 @@ export class WorkoutSessionsService {
       throw new BadRequestException(`Uploaded file exceeds the ${MAX_SELFIE_BYTES}-byte limit`);
     }
 
-    const { previousKey } = await this.repository.setSelfie(todayDateString(), key, confirmed.url);
+    const { previousKey } = await this.repository.setSelfie(todayDateString(), key);
     if (previousKey) {
       await this.storage.delete(previousKey);
     }
-    return SelfieResponseDto.from(confirmed.url);
+    return SelfieResponseDto.from(await this.storage.createDownloadUrl(key));
+  }
+
+  /** The bucket is private — every read gets a fresh signed selfie URL. */
+  private async signedSelfieUrl(key: string | null): Promise<string | null> {
+    return key ? this.storage.createDownloadUrl(key) : null;
   }
 
   /**
@@ -167,7 +172,7 @@ export class WorkoutSessionsService {
   async findSessionDetail(id: string): Promise<WorkoutSessionDetailResponseDto> {
     const doc = await this.repository.findCompletedById(id);
     if (!doc) throw new NotFoundException(`Workout session ${id} not found`);
-    return WorkoutSessionDetailResponseDto.from(doc, dayOfWeekFor(parseDateString(doc.date)));
+    return WorkoutSessionDetailResponseDto.from(doc, dayOfWeekFor(parseDateString(doc.date)), await this.signedSelfieUrl(doc.selfieKey));
   }
 
   /**

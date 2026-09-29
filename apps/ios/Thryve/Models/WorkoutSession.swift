@@ -84,3 +84,15 @@ struct WorkoutDaySummary: Decodable, Hashable {
     let isRestDay: Bool
     let isLogged: Bool
 }
+
+/// Story 06-04 — mirrors backend `SelfieUploadUrlResponseDto`.
+struct SelfieUploadUrlResponse: Decodable {
+    let uploadUrl: String
+    let key: String
+}
+
+/// Story 06-04 — mirrors backend `SelfieResponseDto`. `selfieUrl` is a
+/// short-lived signed URL (the bucket is private).
+struct SelfieResponse: Decodable {
+    let selfieUrl: String
+}

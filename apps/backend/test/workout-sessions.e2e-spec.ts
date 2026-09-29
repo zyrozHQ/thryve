@@ -20,6 +20,7 @@ import { ObjectStorageService } from '../src/core/storage/object-storage.service
 class FakeObjectStorageService implements ObjectStorageService {
   createdUploadUrls: { key: string; contentType: string }[] = [];
   deletedKeys: string[] = [];
+  signedKeys: string[] = [];
   private uploadedSizes = new Map<string, number>();
   private counter = 0;
 
@@ -33,10 +34,17 @@ class FakeObjectStorageService implements ObjectStorageService {
     this.uploadedSizes.set(key, sizeBytes);
   }
 
-  async confirmUpload(key: string): Promise<{ url: string; size: number }> {
+  async confirmUpload(key: string): Promise<{ size: number }> {
     const size = this.uploadedSizes.get(key);
     if (size === undefined) throw new Error(`No object at key ${key}`);
-    return { url: `https://fake-r2.example.com/${key}`, size };
+    return { size };
+  }
+
+  /** Deterministic stand-in for a presigned GET URL; `signedKeys` records
+   * each read so tests can assert URLs are minted at read time. */
+  async createDownloadUrl(key: string): Promise<string> {
+    this.signedKeys.push(key);
+    return signedUrlFor(key);
   }
 
   async delete(key: string): Promise<void> {
@@ -47,8 +55,14 @@ class FakeObjectStorageService implements ObjectStorageService {
   reset(): void {
     this.createdUploadUrls = [];
     this.deletedKeys = [];
+    this.signedKeys = [];
     this.uploadedSizes.clear();
   }
+}
+
+/** What `FakeObjectStorageService.createDownloadUrl` returns for `key`. */
+function signedUrlFor(key: string): string {
+  return `https://fake-r2.example.com/signed/${key}`;
 }
 
 interface TodayWorkoutExerciseData {
@@ -408,14 +422,17 @@ describe('WorkoutSessions (e2e)', () => {
 
     // Criterion 1/3: available regardless of exercise-completion state —
     // no Planner/session document is seeded for today in this block.
-    it('confirms a selfie upload and attaches its url to a session document, creating it lazily', async () => {
+    // Private bucket: served through a signed, expiring URL; only the key
+    // is stored (a stored signed URL would stop working once it expires).
+    it('confirms a selfie upload, stores only its key on a lazily-created session, and serves a signed URL', async () => {
       const { key, selfieUrl } = await uploadAndConfirm();
 
-      expect(selfieUrl).toBe(`https://fake-r2.example.com/${key}`);
+      expect(selfieUrl).toBe(signedUrlFor(key));
       expect(fakeStorage.createdUploadUrls).toEqual([{ key, contentType: 'image/jpeg' }]);
 
       const session = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
-      expect(session?.selfieUrl).toBe(selfieUrl);
+      expect(session?.selfieKey).toBe(key);
+      expect(session).not.toHaveProperty('selfieUrl');
     });
 
     // Criterion 4: re-capturing replaces the prior selfie and deletes the
@@ -428,7 +445,7 @@ describe('WorkoutSessions (e2e)', () => {
       expect(fakeStorage.deletedKeys).toEqual([first.key]);
 
       const session = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
-      expect(session?.selfieUrl).toBe(second.selfieUrl);
+      expect(session?.selfieKey).toBe(second.key);
     });
 
     // Criterion 4/5: reflected on the Completion Summary once the workout is completed.
@@ -489,18 +506,17 @@ describe('WorkoutSessions (e2e)', () => {
 
       expect(fakeStorage.deletedKeys).toEqual([key]);
       const session = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
-      expect(session?.selfieUrl ?? null).toBeNull();
+      expect(session?.selfieKey ?? null).toBeNull();
     });
   });
 
   // Shared by 07-01 and 07-02's `describe` blocks below.
-  async function seedCompletedSession(daysAgo: number, doneExerciseIds: string[], selfieUrl: string | null = null): Promise<Types.ObjectId> {
+  async function seedCompletedSession(daysAgo: number, doneExerciseIds: string[], selfieKey: string | null = null): Promise<Types.ObjectId> {
     const result = await connection.collection('workout_sessions').insertOne({
       date: dateNDaysAgo(daysAgo),
       doneExerciseIds,
       completedAt: new Date(),
-      selfieUrl,
-      selfieKey: null,
+      selfieKey,
     });
     return result.insertedId;
   }
@@ -539,7 +555,6 @@ describe('WorkoutSessions (e2e)', () => {
         date: dateNDaysAgo(2),
         doneExerciseIds: [squatId.toString()],
         completedAt: null,
-        selfieUrl: null,
         selfieKey: null,
       });
 
@@ -638,11 +653,12 @@ describe('WorkoutSessions (e2e)', () => {
     });
 
     // Criterion 2
-    it('returns the selfieUrl when one was taken that session', async () => {
-      const id = await seedCompletedSession(2, [squatId.toString()], 'https://fake-r2.example.com/selfies/abc');
+    it('returns a signed selfieUrl, minted on read, when one was taken that session', async () => {
+      const id = await seedCompletedSession(2, [squatId.toString()], 'selfies/abc');
 
       const res = await request(app.getHttpServer()).get(`/api/workout-sessions/${id.toString()}`).expect(200);
-      expect((res.body as ApiSuccess<WorkoutSessionDetailData>).data.selfieUrl).toBe('https://fake-r2.example.com/selfies/abc');
+      expect((res.body as ApiSuccess<WorkoutSessionDetailData>).data.selfieUrl).toBe(signedUrlFor('selfies/abc'));
+      expect(fakeStorage.signedKeys).toContain('selfies/abc');
     });
 
     it('returns 404 RFC 9457 Problem Details for an unknown id', () => {
@@ -663,7 +679,6 @@ describe('WorkoutSessions (e2e)', () => {
         date: dateNDaysAgo(3),
         doneExerciseIds: [],
         completedAt: null,
-        selfieUrl: null,
         selfieKey: null,
       });
 
@@ -695,7 +710,6 @@ describe('WorkoutSessions (e2e)', () => {
         date: dateNDaysAgo(2),
         doneExerciseIds: [squatId.toString()],
         completedAt: new Date(),
-        selfieUrl: null,
         selfieKey: null,
       });
 
@@ -729,7 +743,6 @@ describe('WorkoutSessions (e2e)', () => {
         date: dateNDaysAgo(1),
         doneExerciseIds: [],
         completedAt: null,
-        selfieUrl: null,
         selfieKey: null,
       });
 

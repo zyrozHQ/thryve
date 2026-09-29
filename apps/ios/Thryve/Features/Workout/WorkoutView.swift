@@ -28,6 +28,7 @@ struct WorkoutView: View {
     let onNavigateToHabits: () -> Void
     private let workoutSessionRepository: WorkoutSessionRepository
     private let exerciseRepository: ExerciseRepository
+    private let cameraPermissionRepository: CameraPermissionRepository
 
     /// Value-based push — `TodayExerciseListView` declares its own further
     /// `navigationDestination(item:)` calls one level deeper (Exercise
@@ -48,11 +49,13 @@ struct WorkoutView: View {
         workoutSessionRepository: WorkoutSessionRepository,
         exerciseRepository: ExerciseRepository,
         healthSyncSettingsStore: HealthSyncSettingsStore,
+        cameraPermissionRepository: CameraPermissionRepository,
         onNavigateToHabits: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository, healthSyncSettingsStore: healthSyncSettingsStore))
         self.workoutSessionRepository = workoutSessionRepository
         self.exerciseRepository = exerciseRepository
+        self.cameraPermissionRepository = cameraPermissionRepository
         self.onNavigateToHabits = onNavigateToHabits
     }
 
@@ -79,7 +82,7 @@ struct WorkoutView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .todaysExerciseList:
-                    TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository)
+                    TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository)
                 }
             }
         }

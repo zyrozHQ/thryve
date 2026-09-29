@@ -41,8 +41,7 @@ export class ProfileController {
   @Post('physical-baseline')
   @HttpCode(200)
   async updatePhysicalBaseline(@Body() dto: UpdatePhysicalBaselineDto): Promise<ProfileResponseDto> {
-    const profile = await this.service.updatePhysicalBaseline(dto);
-    return ProfileResponseDto.from(profile);
+    return this.service.updatePhysicalBaseline(dto);
   }
 
   // Story 09-01 — presigned-URL avatar upload, step 1.

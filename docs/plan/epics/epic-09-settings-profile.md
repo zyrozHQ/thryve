@@ -24,16 +24,16 @@ Covers `docs/spec/idea.md`'s Progress-tab home screen, renamed and simplified in
 
 ### Stories in this Epic
 
-- [ ] [STORY-09-01 — View & Edit Profile](../stories/story-09-01-view-edit-profile.md)
-- [ ] [STORY-09-02 — Toggle Apple Health Data & Sync](../stories/story-09-02-toggle-health-sync.md)
-- [ ] [STORY-09-03 — Notifications Settings Entry Point](../stories/story-09-03-notifications-settings-entry.md)
+- [x] [STORY-09-01 — View & Edit Profile](../stories/story-09-01-view-edit-profile.md)
+- [x] [STORY-09-02 — Toggle Apple Health Data & Sync](../stories/story-09-02-toggle-health-sync.md)
+- [x] [STORY-09-03 — Notifications Settings Entry Point](../stories/story-09-03-notifications-settings-entry.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] The Settings screen is fully functional on the live app — profile editable, sync toggleable, notifications entry point navigable.
-- [ ] Every story above is complete per its own Acceptance Criteria.
+- [x] The Settings screen is fully functional on the live app — profile editable, sync toggleable, notifications entry point navigable.
+- [x] Every story above is complete per its own Acceptance Criteria.
 
 ---
 

@@ -17,6 +17,11 @@ interface ProfileData {
   avatarUrl: string | null;
 }
 
+/** What `FakeObjectStorageService.createDownloadUrl` returns for `key`. */
+function signedUrlFor(key: string): string {
+  return `https://fake-r2.example.com/signed/${key}`;
+}
+
 const validBody = {
   currentWeightKg: 78.5,
   goalWeightKg: 72,
@@ -33,6 +38,7 @@ const validBody = {
  */
 class FakeObjectStorageService implements ObjectStorageService {
   deletedKeys: string[] = [];
+  signedKeys: string[] = [];
   private uploadedSizes = new Map<string, number>();
   private counter = 0;
 
@@ -46,10 +52,17 @@ class FakeObjectStorageService implements ObjectStorageService {
     this.uploadedSizes.set(key, sizeBytes);
   }
 
-  async confirmUpload(key: string): Promise<{ url: string; size: number }> {
+  async confirmUpload(key: string): Promise<{ size: number }> {
     const size = this.uploadedSizes.get(key);
     if (size === undefined) throw new Error(`No object at key ${key}`);
-    return { url: `https://fake-r2.example.com/${key}`, size };
+    return { size };
+  }
+
+  /** Deterministic stand-in for a presigned GET URL; `signedKeys` records
+   * each read so tests can assert URLs are minted at read time. */
+  async createDownloadUrl(key: string): Promise<string> {
+    this.signedKeys.push(key);
+    return signedUrlFor(key);
   }
 
   async delete(key: string): Promise<void> {
@@ -59,6 +72,7 @@ class FakeObjectStorageService implements ObjectStorageService {
 
   reset(): void {
     this.deletedKeys = [];
+    this.signedKeys = [];
     this.uploadedSizes.clear();
   }
 }
@@ -238,11 +252,26 @@ describe('Profile (e2e)', () => {
       return { key, avatarUrl: (confirmRes.body as ApiSuccess<{ avatarUrl: string }>).data.avatarUrl };
     }
 
-    it('confirms an avatar upload and attaches its url to the profile', async () => {
-      const { avatarUrl } = await uploadAndConfirm();
+    // Private bucket: the avatar is only ever readable through a signed,
+    // expiring URL — minted on each read, never a permanent public one.
+    it('confirms an avatar upload and serves it through a signed URL', async () => {
+      const { key, avatarUrl } = await uploadAndConfirm();
+      expect(avatarUrl).toBe(signedUrlFor(key));
 
+      fakeStorage.signedKeys = [];
       const res = await request(app.getHttpServer()).get('/api/profile').expect(200);
-      expect((res.body as ApiSuccess<ProfileData>).data.avatarUrl).toBe(avatarUrl);
+      expect((res.body as ApiSuccess<ProfileData>).data.avatarUrl).toBe(signedUrlFor(key));
+      expect(fakeStorage.signedKeys).toEqual([key]);
+    });
+
+    // A stored signed URL would stop working once it expires — only the key
+    // is persisted.
+    it('stores only the object key on the profile, never a URL', async () => {
+      const { key } = await uploadAndConfirm();
+
+      const doc = await connection.collection('profiles').findOne({});
+      expect(doc?.avatarKey).toBe(key);
+      expect(doc).not.toHaveProperty('avatarUrl');
     });
 
     it('replaces the previous avatar on a second capture, deleting the old object from storage', async () => {
