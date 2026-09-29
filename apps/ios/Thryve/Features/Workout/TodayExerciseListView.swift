@@ -45,18 +45,30 @@ struct TodayExerciseListView: View {
         // Story 06-04, Criterion 1: header Selfie action (camera icon +
         // label), available at any point — never gated on exercise state.
         .toolbar {
+            // `docs/ui/excercise-list.html`'s header: centered Bebas title.
+            ToolbarItem(placement: .principal) {
+                Text(viewModel.isReadOnly ? "WORKOUT" : "TODAY'S WORKOUTS")
+                    .font(.thryveHeadlineMedium)
+                    .tracking(1.2)
+                    .foregroundStyle(Color.thryveOnSurface)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 // Story 08-03 — no Selfie on any other day.
                 if !viewModel.isReadOnly {
-                Button {
-                    Task { await viewModel.selfieTapped() }
-                } label: {
-                    Label("Selfie", systemImage: "camera.fill")
-                        .labelStyle(.titleAndIcon)
-                        .font(.thryveLabelCaps)
-                        .foregroundStyle(Color.thryvePrimaryContainer)
-                }
-                .disabled(viewModel.isUploadingSelfie)
+                    Button {
+                        Task { await viewModel.selfieTapped() }
+                    } label: {
+                        // The mockup's stacked camera icon over a tiny label.
+                        VStack(spacing: 0) {
+                            Image(systemName: "camera")
+                                .font(.system(size: 16))
+                            Text("SELFIE")
+                                .font(.custom("JetBrainsMono-Bold", size: 8))
+                        }
+                        .foregroundStyle(Color.thryvePrimaryFixedDim)
+                    }
+                    .disabled(viewModel.isUploadingSelfie)
+                    .accessibilityLabel("Take a selfie")
                 }
             }
         }
@@ -163,9 +175,14 @@ struct TodayExerciseListView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            // The mockup's large cyan day title ("HEAVY PUSH DAY" there —
+            // no per-day workout name exists, so it names the day instead).
             Text(heroTitle)
-                .font(.thryveHeadlineLarge)
-                .foregroundStyle(Color.thryveOnSurface)
+                .font(.thryveDisplayLarge)
+                .tracking(0.96)
+                .foregroundStyle(Color.thryvePrimaryFixedDim)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
             Text(subtitle)
                 .font(.thryveBodyMedium)
                 .foregroundStyle(Color.thryveOnSurfaceVariant)

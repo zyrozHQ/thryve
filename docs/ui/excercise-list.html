@@ -1,0 +1,315 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Heavy Push Day | Kinetic Pulse</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@100..900&amp;family=Hanken+Grotesk:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#2f3034",
+                        "on-surface": "#e2e2e6",
+                        "outline": "#849495",
+                        "tertiary-container": "#ffcdd4",
+                        "surface-dim": "#111316",
+                        "background": "#111316",
+                        "on-secondary": "#283500",
+                        "surface-variant": "#333538",
+                        "surface-container-lowest": "#0c0e11",
+                        "on-secondary-fixed": "#161e00",
+                        "on-background": "#e2e2e6",
+                        "surface-tint": "#00dbe9",
+                        "secondary": "#ffffff",
+                        "on-tertiary-container": "#ba0f50",
+                        "primary-container": "#00f0ff",
+                        "surface-container": "#1e2023",
+                        "on-primary-fixed-variant": "#004f54",
+                        "surface": "#111316",
+                        "tertiary-fixed": "#ffd9de",
+                        "on-surface-variant": "#b9cacb",
+                        "on-error-container": "#ffdad6",
+                        "secondary-container": "#c3f400",
+                        "tertiary": "#fff3f4",
+                        "surface-container-low": "#1a1c1f",
+                        "on-primary": "#00363a",
+                        "secondary-fixed": "#c3f400",
+                        "on-secondary-fixed-variant": "#3c4d00",
+                        "on-tertiary-fixed-variant": "#90003b",
+                        "inverse-primary": "#006970",
+                        "surface-container-high": "#282a2d",
+                        "primary-fixed": "#7df4ff",
+                        "inverse-surface": "#e2e2e6",
+                        "outline-variant": "#3b494b",
+                        "secondary-fixed-dim": "#abd600",
+                        "on-primary-fixed": "#002022",
+                        "tertiary-fixed-dim": "#ffb2bf",
+                        "on-tertiary": "#660027",
+                        "error-container": "#93000a",
+                        "primary-fixed-dim": "#00dbe9",
+                        "on-tertiary-fixed": "#3f0016",
+                        "primary": "#dbfcff",
+                        "surface-bright": "#37393d",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "on-primary-container": "#006970",
+                        "on-secondary-container": "#556d00",
+                        "surface-container-highest": "#333538"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "12px",
+                        "xs": "4px",
+                        "xl": "40px",
+                        "lg": "24px",
+                        "container-margin": "20px",
+                        "unit": "4px",
+                        "sm": "8px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Bebas Neue"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-md": ["Bebas Neue"],
+                        "label-caps": ["JetBrains Mono"],
+                        "stat-value": ["Bebas Neue"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Bebas Neue"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "36px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "28px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "stat-value": ["40px", { "lineHeight": "40px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "48px", "letterSpacing": "0.02em", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #111316;
+            color: #e2e2e6;
+            font-family: 'Hanken Grotesk', sans-serif;
+        }
+        .kinetic-gradient {
+            background: linear-gradient(135deg, #00dbe9 0%, #006970 100%);
+        }
+        .exercise-card {
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .exercise-card:active {
+            transform: scale(0.98);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col min-h-screen">
+<!-- Header Section (Context: Process View - Back to Main) -->
+<header class="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-outline-variant px-container-margin py-md flex items-center justify-between">
+<button class="flex items-center justify-center p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-on-surface uppercase tracking-wider">Today's Workouts</h1>
+<button class="flex items-center justify-center p-2 rounded-full hover:bg-surface-container transition-colors"><div class="flex flex-col items-center gap-0">
+  <span class="material-symbols-outlined text-primary-fixed-dim text-sm">photo_camera</span>
+  <span class="font-label-caps text-[8px] text-primary-fixed-dim uppercase">Selfie</span>
+</div></button>
+</header>
+<main class="flex-grow pb-xl pb-24">
+<!-- Hero Branding -->
+<section class="px-container-margin pt-lg pb-md">
+<div class="flex items-baseline gap-2 mb-1">
+
+
+</div>
+<h2 class="font-display-lg text-primary-fixed-dim uppercase leading-none mb-2">Heavy Push Day</h2>
+<p class="text-on-surface-variant font-body-md max-w-md">Its wednesday and its your chest day !!!</p>
+</section>
+<!-- Exercise List -->
+<section class="px-container-margin space-y-md">
+<!-- Card 1: Bench Press -->
+<div class="exercise-card group flex flex-col md:flex-row gap-md p-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<div class="w-full md:w-32 aspect-square rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<div class="w-full h-full bg-cover bg-center" data-alt="A professional fitness athlete performing a heavy barbell bench press in a gritty, high-contrast industrial gym setting. The lighting is cinematic, highlighting muscle definition with deep shadows and sharp cyan highlights that match the Kinetic Pulse aesthetic. The atmosphere is intense and focused, capturing the apex of the lift with chalk dust visible in the air." style="background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuBe8D6PC5V_6DjPiAvB33y4csPNkMdTGuNffrBOfRVNJth6TvOzdHuErlnCuFRRh2pfn1w4j1KiCxDJwnifhjScPNCX3GvsaK3VS8ODbkcv7hsCYg-_FVkdExs7hGz6IWq_QhgLPeOpMe7rMUEEjuLmzoxVW-bnIPDpO7l99YufZvV2RWAh-eMUwYxIfokmhLSU3XhQQx0SaGmnWUC03RtCWAUqGW5NmfBA9SaqMJjXiK4TFo7f9IPSijCngMVnOuHE-Mc&quot;); background-size: contain; background-repeat: no-repeat; background-color: rgb(17, 19, 22);"></div>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<div class="flex justify-between items-start mb-sm">
+<h3 class="font-headline-md text-on-surface uppercase">Barbell Bench Press</h3>
+<button class="flex items-center gap-xs px-4 py-1 rounded-full bg-surface-container-high text-primary-fixed-dim border border-primary-fixed-dim/30 font-label-caps text-[10px] uppercase transition-all">
+  <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">check_circle</span>
+  <span class="">DONE</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Sets</span>
+<span class="font-stat-value text-2xl text-on-surface">5</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Reps</span>
+<span class="font-stat-value text-2xl text-on-surface">5</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Target</span>
+<span class="font-stat-value text-2xl text-primary-fixed-dim">225<span style="font-size: 14px;" class="">kg</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Overhead Press -->
+<div class="exercise-card group flex flex-col md:flex-row gap-md p-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<div class="w-full md:w-32 aspect-square rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<div class="w-full h-full bg-cover bg-center" data-alt="Close-up shot of a muscular individual performing an overhead barbell press. The background is a dark, modern fitness studio with sleek equipment. Teal neon light strips along the ceiling create a futuristic, energetic vibe. The camera angle is low to emphasize power and stature, keeping with the Kinetic Pulse design system's focus on strength and precision." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB6TZI2QgY9SX78SJhWyy1wXWJPdgiYkQZxJG50F8zI6cBWiKdp5kU1ycEG6JsxCM2yeTq8mi6GbtzcYuHCTYqbG0HbouivSRsiNEHhWw8R9XoGT3hLhLnrJ52kK8feIBYP3hsIvEAoEfC8UKeOE0YQdvChrdGUF_zuEyhR0V-eHBFxHt9rvzyCPAKhwUAMkWP7cWxD_KZeyHX3_oJ3Zr_zQ3p3ivEjIaKU9dV4EiZFO_SzmuYtuYqZrA')"></div>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<div class="flex justify-between items-start mb-sm">
+<h3 class="font-headline-md text-on-surface uppercase">Overhead Press</h3>
+<button class="flex items-center gap-xs px-4 py-1 rounded-full bg-primary-container text-on-primary-container font-label-caps text-[10px] uppercase hover:scale-105 active:scale-95 transition-all">
+  <span class="">MARK AS DONE</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Sets</span>
+<span class="font-stat-value text-2xl text-on-surface">4</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Reps</span>
+<span class="font-stat-value text-2xl text-on-surface">8</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Target</span>
+<span class="font-stat-value text-2xl text-primary-fixed-dim">135<small class="text-sm">lbs</small></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Incline DB Flyes -->
+<div class="exercise-card group flex flex-col md:flex-row gap-md p-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<div class="w-full md:w-32 aspect-square rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<div class="w-full h-full bg-cover bg-center" data-alt="Action shot of a fitness model performing incline dumbbell flyes on a premium adjustable bench. The gym is dimly lit with focused spotlights casting dramatic shadows across the chest muscles. The color grade is cool, featuring deep blacks and cyan accents that represent the Kinetic Pulse brand. High-end dumbbells with chrome finishes catch the light." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCBguOkvBeJ4e5U4qKs01c4cD3TkakZbFHS-lEc19tYlwx-HBNlUtqySJhsTrb8ZeEGvJdFsw7eYnzNlzmgkzlZWQg53IpmHigdIMAYuXSi4BFHnR_nERgXS3PkexGbOKdHvPB14S9gRXLWv8o2asoDoi4a952QbaM1PaKDerTWrhGETf6k1mEI76ySwmO5ToG26iMb--O97P888qFamzPksxS_e_-xB4_iIXzHL2ri1JwmZgEaPhk8NQ')"></div>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<div class="flex justify-between items-start mb-sm">
+<h3 class="font-headline-md text-on-surface uppercase">Incline DB Flyes</h3>
+<button class="flex items-center gap-xs px-4 py-1 rounded-full bg-surface-container-high text-primary-fixed-dim border border-primary-fixed-dim/30 font-label-caps text-[10px] uppercase transition-all">
+  <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">check_circle</span>
+  <span class="">DONE</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Sets</span>
+<span class="font-stat-value text-2xl text-on-surface">3</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Reps</span>
+<span class="font-stat-value text-2xl text-on-surface">12</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Target</span>
+<span class="font-stat-value text-2xl text-primary-fixed-dim">45<small class="text-sm">lbs</small></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4: Tricep Extensions -->
+<div class="exercise-card group flex flex-col md:flex-row gap-md p-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
+<div class="w-full md:w-32 aspect-square rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<div class="w-full h-full bg-cover bg-center" data-alt="Detailed close-up of triceps during a cable pushdown exercise. The focus is on the muscle contraction, with sweat glistening under harsh, clinical blue-toned gym lighting. The machinery is sleek carbon-fiber and steel, conveying a modern, high-tech fitness environment consistent with the Kinetic Pulse dark-mode aesthetic and industrial feel." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA7OUY12ZiIYuQSbwalLHOfmiPaLq61JLMhb3U2uw0i-fLF3c9FPgGh5-D6_F0fBL6a0yhLabq68mLAtMu9iZhDaJnZ_UE8NV3JKiZaX9g68Ma26xXdS0Iwdgz0Xfror7e3fwdKlP5mJ_VyeepbdwswhrJA_LjPD-PTK0EaJFzDMMYZX7MGgWEPnN5Sl1Ihx2_Xa0os1aVGCo10D2fLMP6mOByvQX1hLkN9KaDXiGHoHi62Q1liDjE-XQ')"></div>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<div class="flex justify-between items-start mb-sm">
+<h3 class="font-headline-md text-on-surface uppercase">Cable Rope Pushdowns</h3>
+<button class="flex items-center gap-xs px-4 py-1 rounded-full bg-primary-container text-on-primary-container font-label-caps text-[10px] uppercase hover:scale-105 active:scale-95 transition-all">
+  <span class="">MARK AS DONE</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Sets</span>
+<span class="font-stat-value text-2xl text-on-surface">3</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Reps</span>
+<span class="font-stat-value text-2xl text-on-surface">15</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-on-surface-variant text-[10px] uppercase">Target</span>
+<span class="font-stat-value text-2xl text-primary-fixed-dim">60<small class="text-sm">lbs</small></span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Action Button (Floating) -->
+<div class="fixed bottom-6 left-0 right-0 px-container-margin z-50">
+
+</div>
+<!-- Micro-interaction Script -->
+<script>
+        // Simple ripple-like effect on cards
+        document.querySelectorAll('.exercise-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const icon = card.querySelector('.material-symbols-outlined');
+                if (icon.textContent === 'circle') {
+                    icon.textContent = 'check_circle';
+                    icon.classList.remove('text-outline-variant');
+                    icon.classList.add('text-primary-fixed-dim');
+                    icon.style.fontVariationSettings = "'FILL' 1";
+                } else if (icon.textContent === 'check_circle') {
+                    icon.textContent = 'circle';
+                    icon.classList.add('text-outline-variant');
+                    icon.classList.remove('text-primary-fixed-dim');
+                    icon.style.fontVariationSettings = "'FILL' 0";
+                }
+            });
+        });
+    </script>
+
+
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center h-20 px-2 bg-surface-container-lowest border-t border-outline-variant z-50 pb-safe">
+<div class="flex flex-col items-center justify-center text-secondary-container dark:text-secondary-fixed bg-on-secondary-container/10 rounded-xl px-4 py-1 hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fitness_center</span>
+<span class="font-label-caps text-label-caps mt-xs">Workout</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">check_circle</span>
+<span class="font-label-caps text-label-caps mt-xs">Habits</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu_book</span>
+<span class="font-label-caps text-label-caps mt-xs">Library</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-90 transition-transform duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">insights</span>
+<span class="font-label-caps text-label-caps mt-xs">Progress</span>
+</div>
+</nav>
+
+
+
+
+
+</body></html>

@@ -12,6 +12,7 @@ extension Color {
     static let thryveOnSurface = Color(hex: 0xE2E2E6)
     static let thryveOnSurfaceVariant = Color(hex: 0xB9CACB)
     static let thryveOutline = Color(hex: 0x849495)
+    static let thryveOutlineVariant = Color(hex: 0x3B494B) // subtle card borders
     static let thryvePrimaryContainer = Color(hex: 0x00F0FF) // cyan
     static let thryveOnPrimary = Color(hex: 0x00363A)
     static let thryveOnPrimaryContainer = Color(hex: 0x006970)
