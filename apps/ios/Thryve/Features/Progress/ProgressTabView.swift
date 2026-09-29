@@ -20,6 +20,7 @@ struct ProgressTabView: View {
     let workoutSessionRepository: WorkoutSessionRepository
     let profileRepository: ProfileRepository
     let notificationPermissionRepository: NotificationPermissionRepository
+    let weightLogRepository: WeightLogRepository
 
     /// SwiftUI's `NavigationStack` requires *one consistent* navigation
     /// mechanism all the way down a given push chain — mixing the classic
@@ -41,7 +42,8 @@ struct ProgressTabView: View {
         profileRepository: ProfileRepository,
         healthMetricsRepository: HealthMetricsRepository,
         healthSyncSettingsStore: HealthSyncSettingsStore,
-        notificationPermissionRepository: NotificationPermissionRepository
+        notificationPermissionRepository: NotificationPermissionRepository,
+        weightLogRepository: WeightLogRepository
     ) {
         _viewModel = State(initialValue: ProgressTabViewModel(onClearCache: onClearCache))
         _healthSyncViewModel = State(initialValue: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository, healthSyncSettingsStore: healthSyncSettingsStore))
@@ -50,6 +52,7 @@ struct ProgressTabView: View {
         self.workoutSessionRepository = workoutSessionRepository
         self.profileRepository = profileRepository
         self.notificationPermissionRepository = notificationPermissionRepository
+        self.weightLogRepository = weightLogRepository
     }
 
     var body: some View {
@@ -101,6 +104,8 @@ struct ProgressTabView: View {
                     EditPhysicalBaselineView(profileRepository: profileRepository)
                 case .notifications:
                     NotificationsView(notificationPermissionRepository: notificationPermissionRepository)
+                case .weightLog:
+                    WeightLogView(weightLogRepository: weightLogRepository)
                 }
             }
         }
@@ -141,6 +146,12 @@ struct ProgressTabView: View {
 
             NavigationLink(value: SettingsRoute.workoutLedger) {
                 row(title: "Workout Diary", systemImage: "chevron.right")
+            }
+            .buttonStyle(.plain)
+
+            // Story 11-01 — the daily weight log.
+            NavigationLink(value: SettingsRoute.weightLog) {
+                row(title: "Weight Log", systemImage: "chevron.right")
             }
             .buttonStyle(.plain)
         }

@@ -9,5 +9,7 @@ import { ProfileRepository } from './profile.repository';
   imports: [MongooseModule.forFeature([{ name: Profile.name, schema: ProfileSchema }])],
   controllers: [ProfileController],
   providers: [ProfileService, ProfileRepository],
+  // Story 11-01 — the weight log keeps the profile's current weight in sync.
+  exports: [ProfileRepository],
 })
 export class ProfileModule {}

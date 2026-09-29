@@ -19,6 +19,7 @@ final class AppEnvironment {
     let habitReminderScheduler: HabitReminderScheduler
     let habitReminderSync: HabitReminderSync
     let cameraPermissionRepository: CameraPermissionRepository
+    let weightLogRepository: WeightLogRepository
     private let foregroundNotificationPresenter = ForegroundNotificationPresenter()
 
     init() {
@@ -37,6 +38,7 @@ final class AppEnvironment {
         habitReminderScheduler = LocalHabitReminderScheduler(notificationPermissionRepository: notificationPermissionRepository)
         habitReminderSync = HabitReminderSync(habitRepository: habitRepository, reminderScheduler: habitReminderScheduler)
         cameraPermissionRepository = AVCameraPermissionRepository()
+        weightLogRepository = APIWeightLogRepository(apiClient: client)
         // `delegate` is weak — this environment lives for the whole app, so
         // it keeps the presenter alive.
         UNUserNotificationCenter.current().delegate = foregroundNotificationPresenter

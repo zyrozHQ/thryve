@@ -1,0 +1,40 @@
+# Epic: Weight Tracking
+
+**Epic Goal:** Let the user log their body weight once a day and, later, see how it trends.
+
+---
+
+### Overview & Context
+
+Added 2026-09-29 at the user's request, after the original 11 epics were built. Spec: [`docs/spec/spec.md#11-01`](../../spec/spec.md#11-01--log-todays-weight).
+
+* **Execution Order:** Epic 11 (added after the MVP plan)
+* **Depends On:** Epic 09 (Settings screen, Profile module)
+
+---
+
+### Scope
+
+- Log today's weight (kg) from a Weight Log screen reached from Settings; one entry per day, editable only today
+- Read-only history of past entries
+- A Dashboard weight trend — a later story, not designed yet
+
+---
+
+### Stories in this Epic
+
+- [x] [STORY-11-01 — Log Today's Weight](../stories/story-11-01-log-todays-weight.md)
+
+---
+
+### Definition of Done
+
+- [x] Today's weight can be logged and corrected on the live app; past days are read-only and future days can't be logged.
+- [x] Every story above is complete per its own Acceptance Criteria.
+
+---
+
+### Out of Scope
+
+* The Dashboard trend chart (a later story, once designed).
+* LBS entry; goal tracking; Apple Health weight import.

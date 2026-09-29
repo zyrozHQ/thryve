@@ -9,6 +9,8 @@ enum SettingsRoute: Hashable {
     case workoutLedger
     case editPhysicalBaseline
     case notifications
+    /// Story 11-01.
+    case weightLog
 }
 
 struct SettingsRow: Hashable {

@@ -35,6 +35,14 @@ struct Endpoint {
 
     static let profile = Endpoint(path: "profile", method: .get)
 
+    /// Story 11-01 — the daily weight log.
+    static let weightLogs = Endpoint(path: "weight-logs", method: .get)
+
+    static func logTodayWeight(_ request: LogWeightRequest) throws -> Endpoint {
+        let body = try JSONEncoder().encode(request)
+        return Endpoint(path: "weight-logs/today", method: .put, body: body)
+    }
+
     static func updateProfile(_ request: UpdateProfileRequest) throws -> Endpoint {
         let body = try JSONEncoder().encode(request)
         return Endpoint(path: "profile", method: .patch, body: body)

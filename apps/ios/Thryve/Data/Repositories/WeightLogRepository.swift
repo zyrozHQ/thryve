@@ -1,0 +1,26 @@
+import Foundation
+
+/// Story 11-01 — the daily weight log. There's deliberately no way to
+/// write a specific date: the only write is today's entry, created or
+/// updated in place by the backend.
+protocol WeightLogRepository {
+    /// Every entry, newest first.
+    func fetchWeightLogs() async throws -> [WeightLog]
+    /// Logs or corrects today's weight (kg); also updates the profile's
+    /// current weight server-side.
+    func logTodayWeight(_ weightKg: Double) async throws -> WeightLog
+}
+
+struct APIWeightLogRepository: WeightLogRepository {
+    let apiClient: APIClient
+
+    func fetchWeightLogs() async throws -> [WeightLog] {
+        let response: APIResponse<[WeightLog]> = try await apiClient.send(.weightLogs)
+        return response.data
+    }
+
+    func logTodayWeight(_ weightKg: Double) async throws -> WeightLog {
+        let response: APIResponse<WeightLog> = try await apiClient.send(try Endpoint.logTodayWeight(LogWeightRequest(weightKg: weightKg)))
+        return response.data
+    }
+}

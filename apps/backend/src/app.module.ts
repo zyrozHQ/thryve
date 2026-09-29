@@ -12,6 +12,7 @@ import { ExercisesModule } from './modules/exercises/exercises.module';
 import { HabitsModule } from './modules/habits/habits.module';
 import { PlannerModule } from './modules/planner/planner.module';
 import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessions.module';
+import { WeightLogsModule } from './modules/weight-logs/weight-logs.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessio
     HabitsModule,
     PlannerModule,
     WorkoutSessionsModule,
+    WeightLogsModule,
   ],
 })
 export class AppModule implements NestModule {

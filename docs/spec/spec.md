@@ -32,6 +32,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [09](#09--library-tab-data-reconciliation) | Library Tab Data Reconciliation | Reconciled the Library/Exercise Video Demo spec against the real 5,125-exercise dataset (`dataset/massaged_excersise.json`): filter chips match real `body_parts` exactly (no grouping), all color-coding dropped, Description/Instructions/Key Tips dropped (100% absent in data), video and Target Muscles sections drop per-exercise when missing, no filtering by `exercise_type`, `related_exercises` left unused |
 | [10](#10--progress-tab-settings-simplification) | Progress Tab Settings Simplification | The Progress tab's home screen drops its never-designed, empty "Performance" section entirely and is renamed "Settings" to match — keeping it simple/settings-only rather than designing new charts/stats content. Bottom-nav tab label unaffected. |
 | [08-03](#08-03--calendar-day-workout-view) | Calendar Day Workout View | Weekly Calendar Strip days become tappable: today opens the interactive Today's Exercise List; any other day opens a read-only version (planned exercises, past-day DONE status and selfie, exercise detail on tap, no actions) |
+| [11-01](#11-01--log-todays-weight) | Log Today's Weight | Daily body-weight log from Settings → Weight Log: one entry per day (kg), editable only today, past entries read-only, no future dates; syncs the profile's current weight |
 
 ---
 
@@ -604,3 +605,48 @@ The Weekly Calendar Strip (Story 08-02) becomes tappable. Tapping a day **select
 - Swiping to other weeks.
 - Editing a past day's done status or completing a missed workout.
 - A distinct icon for missed past days (still the open 08-02 icon question).
+
+---
+
+## 11-01 — Log Today's Weight
+
+> Designed in a short Q&A with the user on 2026-09-29: the rules (one entry a day, today editable, past locked, no future dates) are the user's; the placement (a Weight Log row → its own screen), kg-only, and syncing the profile's current weight were the user's picks from offered options.
+
+### Overview
+A daily body-weight log. The user records today's weight in kg — once per day, correctable only on the day itself — building a history to track progress. A Dashboard trend is a later story.
+
+### Entry points
+- Progress tab → Settings → tools group → **Weight Log** (alongside Exercise Planner and Workout Diary).
+
+### Preconditions
+- None.
+
+### Flow
+1. User opens **Weight Log**.
+2. **Nothing logged today:** a "Today" card with a kg field and **LOG** button. Logging saves today's entry.
+3. **Already logged today:** the card shows today's weight with **EDIT**; editing and saving updates today's entry in place.
+4. Below: **History** — every past entry, newest first, each showing its date and weight. Read-only.
+5. Logging or editing today's weight also sets the profile's current weight (the physical baseline).
+
+### UI states
+- Today not logged (field + LOG) · today logged (value + EDIT) · editing today (field prefilled + SAVE/CANCEL) · saving · error (validation or network, the entered value kept).
+- History: list of past entries, or an empty state ("No past entries yet").
+
+### Edge cases
+- "Today" is the server's local date — the same convention as habits and workouts.
+- Re-saving the same day never creates a second entry (one per date, enforced by a unique index).
+- Past and future days can't be written at all: the only write endpoint is today's.
+- Just after midnight, the previous day's entry becomes history and a new "today" starts empty.
+- Rejected values: empty, zero, negative, or above 500 kg.
+
+### Acceptance criteria
+- [ ] Settings' tools group has a Weight Log row that opens the Weight Log screen.
+- [ ] With nothing logged today, a kg field and Log button create today's entry.
+- [ ] With today logged, it's shown and editable; saving updates the same entry.
+- [ ] Past entries are listed newest first, read-only; past and future days can't be written.
+- [ ] Logging or editing today's weight also sets the profile's current weight.
+- [ ] Invalid values are rejected with a clear message.
+
+### Out of scope / open questions
+- Dashboard trend chart (later story, needs design).
+- LBS entry; goal weight tracking against the log; Apple Health weight import.

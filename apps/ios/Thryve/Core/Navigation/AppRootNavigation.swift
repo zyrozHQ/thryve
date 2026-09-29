@@ -28,6 +28,8 @@ struct AppRootNavigation: View {
     let notificationPermissionRepository: NotificationPermissionRepository
     /// Threaded down to the Habits tab's Edit Existing form (Story 10-01).
     let habitReminderScheduler: HabitReminderScheduler
+    /// Threaded down to the Progress tab's Weight Log (Story 11-01).
+    let weightLogRepository: WeightLogRepository
     /// Threaded down to Today's Exercise List's Selfie action (Story 06-04).
     let cameraPermissionRepository: CameraPermissionRepository
 
@@ -79,7 +81,8 @@ struct AppRootNavigation: View {
                 profileRepository: profileRepository,
                 healthMetricsRepository: healthMetricsRepository,
                 healthSyncSettingsStore: healthSyncSettingsStore,
-                notificationPermissionRepository: notificationPermissionRepository
+                notificationPermissionRepository: notificationPermissionRepository,
+                weightLogRepository: weightLogRepository
             )
         }
     }
