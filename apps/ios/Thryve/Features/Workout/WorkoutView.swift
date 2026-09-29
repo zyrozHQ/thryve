@@ -1,28 +1,16 @@
 import SwiftUI
 
-/// The Dashboard — the Workout tab's home view. Port of a user-supplied
-/// `docs/ui/dashboard.html` reference, which matches `docs/spec/idea.md`'s
-/// confirmed Dashboard content exactly (Apple Health Data cards, greeting,
-/// weekly calendar strip, progress bento, Current Workout CTA, Daily
-/// Habits preview).
+/// The Dashboard — the Workout tab's home view, ported from
+/// `docs/ui/dashboard.html`. Sections, top to bottom: Apple Health stat
+/// cards with 7-day sparklines (Story 08-01, live HealthKit, gated by the
+/// Settings sync toggle — Story 09-02), greeting, weekly calendar strip
+/// (Story 08-02), Current Workout card (Story 06-01, static hero image),
+/// Daily Habits preview (Stories 04-01/04-02).
 ///
-/// Per an explicit user decision, the full visual shell is built now, with
-/// real data wherever it already exists and clearly-flagged static
-/// placeholders everywhere else — most of this screen's content depends on
-/// data models that don't exist until later epics:
-///
-/// - **Real:** Apple Health current-day steps/calories (`HealthMetrics`,
-///   Story 01-03's live HealthKit integration), the day navigator, the
-///   Daily Habits section (Stories 04-01/04-02's real due-habits + toggle),
-///   and the Current Workout CTA card (Story 06-01's real Planner-derived
-///   session — see `TodayWorkoutSession`'s doc comment for what's
-///   deliberately *not* modeled, though).
-/// - **Static placeholder:** the 7-day sparklines (no history fetch exists
-///   yet), the greeting headline (still generic — Epic 06/08's scheduled-
-///   workout-aware copy hasn't landed here), the weekly calendar's per-day
-///   status dots (no workout-log data — Epic 06/07), and the progress
-///   bento's ring percentages/stat tiles (no configured goals — Epic 08's
-///   Story 08-01). Each is commented at its own definition below.
+/// Story 08-01's progress rings + KCAL/MINUTES tiles (the "progress bento"
+/// below the calendar) were removed on 2026-09-29 by user decision, pending
+/// a better design; `WorkoutViewModel` keeps the goal/fraction math for
+/// when they return.
 struct WorkoutView: View {
     @State private var viewModel: WorkoutViewModel
     let onNavigateToHabits: () -> Void
@@ -69,7 +57,10 @@ struct WorkoutView: View {
                         appleHealthSection
                         greetingSection
                         weeklyCalendarSection
-                        progressBentoSection
+                        // Story 08-01's progress rings + KCAL/MINUTES tiles
+                        // were removed from here (2026-09-29, user decision)
+                        // until a better design is agreed. The Apple Health
+                        // cards above stay.
                         workoutCTASection
                         dailyHabitsSection
                     }
@@ -330,80 +321,6 @@ struct WorkoutView: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "'Week of' MMMM d"
         return formatter.string(from: first)
-    }
-
-    // MARK: - Progress bento — Criterion 2: real goal-relative ring
-    // percentages/stat tiles now (`WorkoutViewModel`'s fractions, against
-    // the fixed `DailyHealthGoals` — see that enum's doc comment for why
-    // fixed, not user-configured). Ring mapping per
-    // `docs/spec/spec.md#06`: cyan = Steps, volt-green = Calories, pink =
-    // Active Minutes. Criterion 3: a never-enabled/denied Health Sync
-    // yields 0-fraction rings and "--" tiles, never a crash.
-
-    private var progressBentoSection: some View {
-        HStack(spacing: Spacing.md) {
-            progressRingsCard
-            VStack(spacing: Spacing.md) {
-                statTile(systemImage: "flame", value: formatted(viewModel.healthMetrics?.activeEnergyBurnedKcal), label: "KCAL BURNED", tint: Color.thryveSecondaryContainer)
-                statTile(systemImage: "timer", value: formatted(viewModel.healthMetrics?.activeMinutes), label: "MINUTES", tint: Color.thryveTertiaryFixedDim)
-            }
-        }
-    }
-
-    private var progressRingsCard: some View {
-        VStack(spacing: Spacing.sm) {
-            ZStack {
-                progressRing(fraction: viewModel.stepsFraction, color: Color.thryvePrimaryFixedDim, lineWidth: 8, diameter: 128)
-                progressRing(fraction: viewModel.caloriesFraction, color: Color.thryveSecondaryContainer, lineWidth: 8, diameter: 96)
-                progressRing(fraction: viewModel.activeMinutesFraction, color: Color.thryveTertiaryFixedDim, lineWidth: 8, diameter: 64)
-                VStack(spacing: 0) {
-                    // The outer (Steps) ring is this card's "primary" metric
-                    // — same convention as the mockup's single centered
-                    // percentage sitting inside the outermost ring.
-                    Text("\(Int(viewModel.stepsFraction * 100))%")
-                        .font(.thryveStatValue)
-                        .foregroundStyle(Color.thryvePrimaryFixedDim)
-                    Text("DAILY GOAL")
-                        .font(.thryveLabelCaps)
-                        .foregroundStyle(Color.thryveOnSurfaceVariant)
-                }
-            }
-            .frame(width: 128, height: 128)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(Spacing.md)
-        .background(Color(hex: 0x2C3036))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-
-    private func progressRing(fraction: Double, color: Color, lineWidth: CGFloat, diameter: CGFloat) -> some View {
-        ZStack {
-            Circle()
-                .stroke(color.opacity(0.1), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: CGFloat(fraction))
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .frame(width: diameter, height: diameter)
-    }
-
-    private func statTile(systemImage: String, value: String, label: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Image(systemName: systemImage)
-                .foregroundStyle(tint)
-            Spacer()
-            Text(value)
-                .font(.thryveStatValue)
-                .foregroundStyle(Color.thryveOnSurface)
-            Text(label)
-                .font(.thryveLabelCaps)
-                .foregroundStyle(Color.thryveOnSurfaceVariant)
-        }
-        .padding(Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: 0x1E2126))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     // MARK: - Story 06-01: Current Workout CTA card — real Planner-derived

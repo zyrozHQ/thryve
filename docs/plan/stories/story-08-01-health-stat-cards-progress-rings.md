@@ -1,3 +1,5 @@
+> **⏸ Partly on hold (2026-09-29, user decision):** the progress rings + KCAL/MINUTES tiles (Criterion 2, the "progress bento" below the calendar strip) were removed from the Dashboard — they weren't making sense there. The Apple Health stat cards at the top (Criteria 1 and 3) stay. The story stays open until a better design for the rings/progress area is agreed; `WorkoutViewModel` keeps the goal/fraction math (and its tests) for that.
+
 # User Story: Apple Health Stat Cards & Progress Bento Rings
 
 **As a** user

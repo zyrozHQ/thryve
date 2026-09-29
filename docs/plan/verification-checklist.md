@@ -120,6 +120,8 @@ From the Ledger.
 
 ## Story 08-01 — Apple Health Stat Cards & Progress Rings
 
+> **⏸ 2026-09-29:** the ring and KCAL/MINUTES tile items below were removed from the Dashboard by user decision (pending a better design) — skip those two. The stat-card and sync-off items still apply.
+
 Workout tab (Dashboard), with **Settings → Data & Sync → Apple Health Sync** turned on (Story 09-02).
 
 - [ ] Steps Today and Calories Burned cards show your real Apple Health values, each with a 7-day sparkline.
