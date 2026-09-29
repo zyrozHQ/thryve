@@ -47,10 +47,15 @@ final class WorkoutViewModel {
     /// and on a fetch failure — `daySummary(for:)` already treats a missing
     /// entry as "nothing known yet," never a crash.
     private(set) var weekSummaryByDate: [String: WorkoutDaySummary] = [:]
-    /// Story 06-01: today's real Planner-derived scheduled workout for the
-    /// Dashboard's Current Workout CTA card. `nil` only on a fetch failure
-    /// — not the same as a rest day, which is `isRestDay == true`.
-    private(set) var todayWorkoutSession: TodayWorkoutSession?
+    /// Story 08-03 — the day picked on the week strip. Only the Current
+    /// Workout card follows it; the Apple Health cards and Daily Habits keep
+    /// using `selectedDate` (today), per user decision.
+    private(set) var selectedWorkoutDate: Date = Calendar.current.startOfDay(for: Date())
+    /// Story 06-01: the Planner-derived workout behind the Dashboard's
+    /// Current Workout card — for `selectedWorkoutDate` (today unless
+    /// another day was tapped on the week strip, Story 08-03). `nil` only on a fetch
+    /// failure — not the same as a rest day, which is `isRestDay == true`.
+    private(set) var dayWorkoutSession: TodayWorkoutSession?
 
     init(healthMetricsRepository: HealthMetricsRepository, habitRepository: HabitRepository, workoutSessionRepository: WorkoutSessionRepository, healthSyncSettingsStore: HealthSyncSettingsStore) {
         self.healthMetricsRepository = healthMetricsRepository
@@ -74,7 +79,7 @@ final class WorkoutViewModel {
     func onAppear() async {
         async let health: Void = loadHealthMetrics()
         async let due: Void = loadDueHabits()
-        async let workout: Void = loadTodayWorkoutSession()
+        async let workout: Void = loadDayWorkoutSession()
         async let week: Void = loadWeekSummary()
         _ = await (health, due, workout, week)
     }
@@ -100,8 +105,31 @@ final class WorkoutViewModel {
 
     // MARK: - Story 06-01: Current Workout CTA card
 
-    func loadTodayWorkoutSession() async {
-        todayWorkoutSession = try? await workoutSessionRepository.fetchToday()
+    var isWorkoutDayToday: Bool {
+        Calendar.current.isDateInToday(selectedWorkoutDate)
+    }
+
+    func loadDayWorkoutSession() async {
+        if isWorkoutDayToday {
+            dayWorkoutSession = try? await workoutSessionRepository.fetchToday()
+        } else {
+            dayWorkoutSession = try? await workoutSessionRepository.fetchDay(date: Self.dueDateFormatter.string(from: selectedWorkoutDate))
+        }
+    }
+
+    // MARK: - Story 08-03: tap a day on the week strip
+
+    /// Selects a day on the week strip: only the Current Workout card
+    /// switches to it (user decision — the Apple Health cards and Daily
+    /// Habits stay on today). The card's workout list opens read-only for
+    /// any day other than today.
+    func selectDay(_ date: Date) async {
+        selectedWorkoutDate = Calendar.current.startOfDay(for: date)
+        await loadDayWorkoutSession()
+    }
+
+    func isSelected(_ date: Date) -> Bool {
+        Calendar.current.isDate(date, inSameDayAs: selectedWorkoutDate)
     }
 
     /// Requesting authorization again here is a harmless no-op if it was

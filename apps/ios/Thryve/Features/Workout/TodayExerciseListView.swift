@@ -9,8 +9,10 @@ struct TodayExerciseListView: View {
     @State private var viewModel: TodayExerciseListViewModel
     private let exerciseRepository: ExerciseRepository
 
-    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, cameraPermissionRepository: CameraPermissionRepository) {
-        _viewModel = State(initialValue: TodayExerciseListViewModel(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository))
+    /// `date`: Story 08-03 — `nil` (or today) is the interactive list; any
+    /// other day opens it read-only.
+    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, cameraPermissionRepository: CameraPermissionRepository, date: Date? = nil) {
+        _viewModel = State(initialValue: TodayExerciseListViewModel(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository, date: date))
         self.exerciseRepository = exerciseRepository
     }
 
@@ -29,21 +31,23 @@ struct TodayExerciseListView: View {
                 .padding(Spacing.containerMargin)
                 // Room for the floating COMPLETE WORKOUT button so the
                 // last card is never hidden behind it.
-                .padding(.bottom, viewModel.exercises.isEmpty ? 0 : 80)
+                .padding(.bottom, viewModel.exercises.isEmpty || viewModel.isReadOnly ? 0 : 80)
             }
 
-            if !viewModel.exercises.isEmpty {
+            if !viewModel.exercises.isEmpty && !viewModel.isReadOnly {
                 completeWorkoutButton
             }
         }
         .background(Color.thryveSurface)
-        .navigationTitle("TODAY'S WORKOUTS")
+        .navigationTitle(viewModel.isReadOnly ? "WORKOUT" : "TODAY'S WORKOUTS")
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.onAppear() }
         // Story 06-04, Criterion 1: header Selfie action (camera icon +
         // label), available at any point — never gated on exercise state.
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                // Story 08-03 — no Selfie on any other day.
+                if !viewModel.isReadOnly {
                 Button {
                     Task { await viewModel.selfieTapped() }
                 } label: {
@@ -53,6 +57,7 @@ struct TodayExerciseListView: View {
                         .foregroundStyle(Color.thryvePrimaryContainer)
                 }
                 .disabled(viewModel.isUploadingSelfie)
+                }
             }
         }
         .fullScreenCover(isPresented: $viewModel.isShowingCamera) {
@@ -158,7 +163,7 @@ struct TodayExerciseListView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("TODAY'S WORKOUT")
+            Text(heroTitle)
                 .font(.thryveHeadlineLarge)
                 .foregroundStyle(Color.thryveOnSurface)
             Text(subtitle)
@@ -195,7 +200,7 @@ struct TodayExerciseListView: View {
                 .frame(width: 44, height: 44)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                Text("Selfie saved — tap Selfie to replace it")
+                Text(viewModel.isReadOnly ? "Selfie from this day" : "Selfie saved — tap Selfie to replace it")
                     .font(.thryveBodyMedium)
                     .foregroundStyle(Color.thryveOnSurfaceVariant)
             }
@@ -205,7 +210,19 @@ struct TodayExerciseListView: View {
     private var subtitle: String {
         let count = viewModel.exercises.count
         let exerciseWord = count == 1 ? "exercise" : "exercises"
-        return "It's \(viewModel.day.fullName.capitalized) — \(count) \(exerciseWord) on deck."
+        guard viewModel.isReadOnly, let date = viewModel.date else {
+            return "It's \(viewModel.day.fullName.capitalized) — \(count) \(exerciseWord) on deck."
+        }
+        let dateText = date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+        return viewModel.showsDoneStatus
+            ? "\(dateText) — \(count) \(exerciseWord) planned. View only."
+            : "\(dateText) — \(count) \(exerciseWord) coming up. View only."
+    }
+
+    /// Story 08-03 — which day this is, at a glance.
+    private var heroTitle: String {
+        guard viewModel.isReadOnly else { return "TODAY'S WORKOUT" }
+        return viewModel.showsDoneStatus ? "PAST WORKOUT" : "UPCOMING WORKOUT"
     }
 
     // MARK: - Criterion 4 (would-be list access on a rest day)
@@ -235,7 +252,9 @@ struct TodayExerciseListView: View {
                     },
                     onSelect: {
                         Task { await viewModel.selectExercise(exercise) }
-                    }
+                    },
+                    isReadOnly: viewModel.isReadOnly,
+                    showsDoneStatus: viewModel.showsDoneStatus
                 )
             }
         }

@@ -7,6 +7,7 @@ import { ListWorkoutSessionsQueryDto } from './dto/list-workout-sessions-query.d
 import { SelfieResponseDto } from './dto/selfie-response.dto';
 import { SelfieUploadUrlResponseDto } from './dto/selfie-upload-url-response.dto';
 import { TodayWorkoutExerciseResponseDto, TodayWorkoutSessionResponseDto } from './dto/today-workout-session-response.dto';
+import { WorkoutDayParamDto } from './dto/workout-day-param.dto';
 import { UpdateWorkoutSessionExerciseDto } from './dto/update-workout-session-exercise.dto';
 import { WeekSummaryQueryDto } from './dto/week-summary-query.dto';
 import { WorkoutDaySummaryResponseDto } from './dto/workout-day-summary-response.dto';
@@ -30,6 +31,13 @@ export class WorkoutSessionsController {
   @Get('today')
   async getToday(): Promise<TodayWorkoutSessionResponseDto> {
     return this.service.getToday();
+  }
+
+  // Story 08-03 — any calendar day's workout (read-only), for the
+  // Dashboard's tappable week strip. Declared before `:id`.
+  @Get('day/:date')
+  async getDay(@Param() params: WorkoutDayParamDto): Promise<TodayWorkoutSessionResponseDto> {
+    return this.service.getDay(params.date);
   }
 
   @Patch('today/exercises/:exerciseId')

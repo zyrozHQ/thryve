@@ -29,6 +29,8 @@ struct WorkoutView: View {
     /// `ProgressTabView.Route`'s doc comment for the full story.
     private enum Route: Hashable {
         case todaysExerciseList
+        /// Story 08-03 — a tapped calendar day other than today (read-only).
+        case workoutDay(Date)
     }
 
     init(
@@ -74,6 +76,8 @@ struct WorkoutView: View {
                 switch route {
                 case .todaysExerciseList:
                     TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository)
+                case .workoutDay(let date):
+                    TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository, date: date)
                 }
             }
         }
@@ -259,8 +263,15 @@ struct WorkoutView: View {
                 .foregroundStyle(Color.thryveOnSurfaceVariant)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Spacing.sm) {
+                    // Story 08-03 — tapping a day selects it; only the
+                    // Current Workout card switches to that day.
                     ForEach(currentWeekDates, id: \.self) { date in
-                        dayChip(date)
+                        Button {
+                            Task { await viewModel.selectDay(date) }
+                        } label: {
+                            dayChip(date)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -286,6 +297,13 @@ struct WorkoutView: View {
         .frame(width: 64, height: 84)
         .background(isToday ? Color(hex: 0x2C3036) : Color.thryveSurfaceContainer)
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        // Story 08-03 — the selected day gets an outline (today keeps its
+        // own cyan text either way).
+        .overlay {
+            if viewModel.isSelected(date) {
+                RoundedRectangle(cornerRadius: 12).strokeBorder(Color.thryvePrimaryContainer, lineWidth: 1.5)
+            }
+        }
         .scaleEffect(isToday ? 1.05 : 1)
     }
 
@@ -324,7 +342,7 @@ struct WorkoutView: View {
     }
 
     // MARK: - Story 06-01: Current Workout CTA card — real Planner-derived
-    // data (`WorkoutViewModel.todayWorkoutSession`). No category tag/
+    // data (`WorkoutViewModel.dayWorkoutSession`). No category tag/
     // per-day workout name ("STRENGTH"/"HEAVY PUSH DAY" in the mockup) —
     // neither has any real backing data anywhere in this app's model, so
     // both are dropped rather than fabricated (see `TodayWorkoutSession`'s
@@ -355,7 +373,7 @@ struct WorkoutView: View {
                 )
                 .frame(height: 180)
 
-                Text(isRestDay ? "REST DAY" : "TODAY'S WORKOUT")
+                Text(workoutCardTitle)
                     .font(.thryveHeadlineLarge)
                     .foregroundStyle(Color.thryveOnSurface)
                     .padding(Spacing.md)
@@ -363,10 +381,10 @@ struct WorkoutView: View {
 
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("EXERCISES TODAY")
+                    Text(viewModel.isWorkoutDayToday ? "EXERCISES TODAY" : "EXERCISES")
                         .font(.thryveLabelCaps)
                         .foregroundStyle(Color.thryveOnSurfaceVariant)
-                    Text("\(viewModel.todayWorkoutSession?.exercises.count ?? 0)")
+                    Text("\(viewModel.dayWorkoutSession?.exercises.count ?? 0)")
                         .font(.thryveBodyLarge)
                         .foregroundStyle(Color.thryveOnSurface)
                 }
@@ -374,7 +392,9 @@ struct WorkoutView: View {
                 // Criterion 2: the *only* way into Today's Exercise List —
                 // and only present at all on a scheduled day (Criterion 4).
                 if !isRestDay {
-                    NavigationLink(value: Route.todaysExerciseList) {
+                    // Story 08-03 — opens the selected day's list: today's
+                    // is interactive, any other day's read-only.
+                    NavigationLink(value: viewModel.isWorkoutDayToday ? Route.todaysExerciseList : Route.workoutDay(viewModel.selectedWorkoutDate)) {
                         Text("VIEW WORKOUTS")
                             .font(.thryveHeadlineMedium)
                             .tracking(0.5)
@@ -398,8 +418,15 @@ struct WorkoutView: View {
     /// turns out to be a rest day; tapping it in that narrow window still
     /// lands safely on Today's Exercise List's own correct rest-day empty
     /// state (it re-fetches independently), not a broken screen.
+    /// Story 08-03 — says which day the card is showing.
+    private var workoutCardTitle: String {
+        if isRestDay { return "REST DAY" }
+        if viewModel.isWorkoutDayToday { return "TODAY'S WORKOUT" }
+        return viewModel.selectedWorkoutDate < Calendar.current.startOfDay(for: Date()) ? "PAST WORKOUT" : "UPCOMING WORKOUT"
+    }
+
     private var isRestDay: Bool {
-        viewModel.todayWorkoutSession?.isRestDay ?? false
+        viewModel.dayWorkoutSession?.isRestDay ?? false
     }
 
     // MARK: - Story 04-01/04-02: Daily Habits preview — real due-habits +

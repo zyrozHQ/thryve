@@ -27,6 +27,8 @@ final class WorkoutLedgerViewModelTests: XCTestCase {
 
         func uploadTodaySelfie(_ imageData: Data, contentType: String) async throws -> String { fatalError("not used") }
 
+        func fetchDay(date: String) async throws -> TodayWorkoutSession { fatalError("not used") }
+
         func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary] {
             fatalError("not used")
         }

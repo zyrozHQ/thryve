@@ -31,6 +31,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [08](#08--habits-tab-gap-closing) | Habits Tab Gap Closing | Closed the Habits tab's remaining flagged gaps: icon picker gains the missing "pill" option, the decorative colored underline bar is dropped, DELETE HABIT confirmed edit-mode-only with a confirmation prompt, and empty states added for both the Icon-Anchored List and the Dashboard's Daily Habits preview |
 | [09](#09--library-tab-data-reconciliation) | Library Tab Data Reconciliation | Reconciled the Library/Exercise Video Demo spec against the real 5,125-exercise dataset (`dataset/massaged_excersise.json`): filter chips match real `body_parts` exactly (no grouping), all color-coding dropped, Description/Instructions/Key Tips dropped (100% absent in data), video and Target Muscles sections drop per-exercise when missing, no filtering by `exercise_type`, `related_exercises` left unused |
 | [10](#10--progress-tab-settings-simplification) | Progress Tab Settings Simplification | The Progress tab's home screen drops its never-designed, empty "Performance" section entirely and is renamed "Settings" to match — keeping it simple/settings-only rather than designing new charts/stats content. Bottom-nav tab label unaffected. |
+| [08-03](#08-03--calendar-day-workout-view) | Calendar Day Workout View | Weekly Calendar Strip days become tappable: today opens the interactive Today's Exercise List; any other day opens a read-only version (planned exercises, past-day DONE status and selfie, exercise detail on tap, no actions) |
 
 ---
 
@@ -550,3 +551,56 @@ The Progress tab's home screen ("Performance & Settings" in the Stitch source) h
 
 - **Future performance content**: if workout/habit/health performance metrics are wanted on this screen later, that's a fresh design pass against real data sources (Ledger, habit streaks, HealthKit) — not attempted here; this step deliberately simplifies rather than designs that.
 - **Reserved placeholder slots** (extra Tools/Data & Sync/Account items, including a commented-out "Log Out") — still undesigned, unchanged from the original pass; not addressed by this step.
+
+---
+
+## 08-03 — Calendar Day Workout View
+
+> Designed in a short Q&A with the user on 2026-09-29 (not a full interview). Every decision below was the user's pick. **Revised the same day:** tapping a day first opened the list directly; the user asked instead that it *select* the day and change the Dashboard below the strip.
+
+### Overview
+The Weekly Calendar Strip (Story 08-02) becomes tappable. Tapping a day **selects** it: only the Current Workout card below the strip switches to that day — the Apple Health cards and Daily Habits stay on today (user decision). From the card, VIEW WORKOUTS opens that day's workout list — the existing, fully interactive Today's Exercise List for today, or the same screen in a **read-only** mode for any other day.
+
+### Entry points
+- Tapping any of the 7 day chips on the Dashboard's Weekly Calendar Strip.
+
+### Preconditions
+- None. Every day is tappable, including rest days and days with nothing logged.
+
+### Flow
+1. User taps a day chip. It becomes the **selected** day (outlined); today is selected by default.
+2. The Current Workout card shows the selected day's workout — titled TODAY'S / PAST / UPCOMING WORKOUT (or REST DAY) with its exercise count. Nothing else on the Dashboard changes.
+3. VIEW WORKOUTS on the card opens the selected day's list:
+4. **Today** → Today's Exercise List, exactly as before (Mark as Done, Selfie, Complete Workout).
+5. **Past or future day** → the same list screen in read-only mode:
+   - The exercises planned for that weekday, from the Exercise Planner.
+   - **Past days:** each exercise shows whether it was marked DONE that day (a status only — not tappable). If a selfie was taken that day, it's shown (no replace).
+   - **Future days:** exercises shown without done status (nothing has happened yet).
+   - Tapping an exercise opens its Exercise Video Demo (view only, no add button) — same as from today's list.
+   - No Mark as Done, no Selfie button, no Complete Workout.
+6. A **rest day** (nothing planned for that weekday) shows REST DAY on the card, with no VIEW WORKOUTS button.
+
+### UI states
+- **Today:** unchanged interactive list.
+- **Read-only (past):** header names the date; exercises with a DONE / not-done status; selfie if taken.
+- **Read-only (future):** header names the date; exercises with no status.
+- **Rest day:** existing rest-day empty state.
+- **Loading / failed fetch:** the same states the list already has (a failed fetch reads as an empty list — no crash).
+
+### Edge cases
+- The Planner is a per-weekday template, not a history. A past day shows **today's** plan for that weekday; if the plan changed since, it may not match exactly what was scheduled then. Done status comes from that date's own record, so an exercise marked done then but since removed from the plan won't be listed. Accepted for now.
+- Days are whatever the strip renders (the current week, which starts on Sunday or Monday per the phone's region).
+
+### Acceptance criteria
+- [ ] Tapping a day chip selects it (outlined) without leaving the Dashboard; only the Current Workout card switches to that day (Apple Health cards and Daily Habits stay on today).
+- [ ] With today selected, VIEW WORKOUTS opens the interactive Today's Exercise List, unchanged.
+- [ ] With any other day selected, VIEW WORKOUTS opens a read-only view: no Mark as Done, no Selfie, no Complete Workout.
+- [ ] A past day shows its planned exercises with that day's DONE status, and its selfie if one was taken.
+- [ ] A future day shows its planned exercises without status.
+- [ ] Tapping an exercise in the read-only view opens its Exercise Video Demo without an add button.
+- [ ] A rest day shows the rest-day state.
+
+### Out of scope / open questions
+- Swiping to other weeks.
+- Editing a past day's done status or completing a missed workout.
+- A distinct icon for missed past days (still the open 08-02 icon question).

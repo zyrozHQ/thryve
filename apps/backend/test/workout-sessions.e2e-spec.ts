@@ -786,4 +786,95 @@ describe('WorkoutSessions (e2e)', () => {
         .expect('Content-Type', /application\/problem\+json/);
     });
   });
+
+  // Story 08-03 — any calendar day's workout, for the Dashboard strip's
+  // tappable days. Same shape as GET /today; read-only.
+  describe('GET /api/workout-sessions/day/:date', () => {
+    // Past (2 days ago), future (2 days ahead) and a rest day (3 days ago)
+    // are always three different weekdays, and none of them is today's.
+    const pastDaysAgo = 2;
+    const futureDaysAgo = -2;
+    const restDaysAgo = 3;
+
+    afterEach(async () => {
+      await connection.collection('planner').deleteMany({
+        day: { $in: [dayOfWeekNDaysAgo(pastDaysAgo), dayOfWeekNDaysAgo(futureDaysAgo), dayOfWeekNDaysAgo(restDaysAgo)] },
+      });
+      await connection.collection('workout_sessions').deleteMany({ date: { $ne: todayDateString() } });
+    });
+
+    async function planDay(daysAgo: number): Promise<void> {
+      await connection.collection('planner').insertOne({
+        day: dayOfWeekNDaysAgo(daysAgo),
+        entries: [
+          { _id: new Types.ObjectId(), exerciseId: squatId, sets: 5, reps: 5, weight: 100, addedAt: new Date() },
+          { _id: new Types.ObjectId(), exerciseId: benchPressId, sets: 3, reps: 8, weight: 60, addedAt: new Date() },
+        ],
+      });
+    }
+
+    // Criterion 4: a past day's planned exercises carry that day's own done
+    // status, plus its selfie (signed on read).
+    it("returns a past day's planned exercises with that day's done status and selfie", async () => {
+      await planDay(pastDaysAgo);
+      await connection.collection('workout_sessions').insertOne({
+        date: dateNDaysAgo(pastDaysAgo),
+        doneExerciseIds: [squatId.toString()],
+        completedAt: null,
+        selfieKey: 'selfies/past',
+      });
+
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/day/${dateNDaysAgo(pastDaysAgo)}`).expect(200);
+      const body: ApiSuccess<{ day: string; isRestDay: boolean; exercises: TodayWorkoutExerciseData[]; selfieUrl: string | null }> = res.body;
+
+      expect(body.data.day).toBe(dayOfWeekNDaysAgo(pastDaysAgo));
+      expect(body.data.isRestDay).toBe(false);
+      expect(body.data.exercises.map((e) => [e.exerciseId, e.isDone])).toEqual([
+        [squatId.toString(), true],
+        [benchPressId.toString(), false],
+      ]);
+      expect(body.data.selfieUrl).toBe(signedUrlFor('selfies/past'));
+    });
+
+    // Criterion 5: nothing has happened on a future day yet.
+    it("returns a future day's planned exercises, none done, no selfie", async () => {
+      await planDay(futureDaysAgo);
+
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/day/${dateNDaysAgo(futureDaysAgo)}`).expect(200);
+      const body: ApiSuccess<{ day: string; exercises: TodayWorkoutExerciseData[]; selfieUrl: string | null }> = res.body;
+
+      expect(body.data.day).toBe(dayOfWeekNDaysAgo(futureDaysAgo));
+      expect(body.data.exercises).toHaveLength(2);
+      expect(body.data.exercises.every((e) => !e.isDone)).toBe(true);
+      expect(body.data.selfieUrl).toBeNull();
+    });
+
+    // Criterion 7
+    it('returns a rest day as isRestDay with no exercises', async () => {
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/day/${dateNDaysAgo(restDaysAgo)}`).expect(200);
+
+      expect(res.body.data.isRestDay).toBe(true);
+      expect(res.body.data.exercises).toEqual([]);
+    });
+
+    // Criterion 2: today through this endpoint is exactly GET /today.
+    it("returns the same as GET /today for today's date", async () => {
+      await connection.collection('planner').insertOne({
+        day: todayDayOfWeek(),
+        entries: [{ _id: new Types.ObjectId(), exerciseId: squatId, sets: 5, reps: 5, weight: 100, addedAt: new Date() }],
+      });
+
+      const byDate = await request(app.getHttpServer()).get(`/api/workout-sessions/day/${todayDateString()}`).expect(200);
+      const today = await request(app.getHttpServer()).get('/api/workout-sessions/today').expect(200);
+
+      expect(byDate.body.data).toEqual(today.body.data);
+    });
+
+    it.each(['not-a-date', '2026-13-01', '2026-02-30', '2026-9-1'])('returns 400 RFC 9457 Problem Details for an invalid date (%s)', (date) => {
+      return request(app.getHttpServer())
+        .get(`/api/workout-sessions/day/${date}`)
+        .expect(400)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+  });
 });

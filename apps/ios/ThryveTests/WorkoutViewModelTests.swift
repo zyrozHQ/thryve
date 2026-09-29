@@ -48,6 +48,7 @@ final class WorkoutViewModelTests: XCTestCase {
         private(set) var weekSummaryRequests: [(from: String, to: String)] = []
 
         func fetchToday() async throws -> TodayWorkoutSession {
+            fetchTodayCount += 1
             if shouldThrow { throw APIClientError.invalidResponse }
             return sessionToReturn
         }
@@ -69,6 +70,16 @@ final class WorkoutViewModelTests: XCTestCase {
         }
 
         func uploadTodaySelfie(_ imageData: Data, contentType: String) async throws -> String { fatalError("not used") }
+
+        // Story 08-03
+        private(set) var fetchTodayCount = 0
+        private(set) var fetchedDays: [String] = []
+        var daySessionToReturn = TodayWorkoutSession(day: .mon, isRestDay: false, exercises: makeExercises(count: 2))
+
+        func fetchDay(date: String) async throws -> TodayWorkoutSession {
+            fetchedDays.append(date)
+            return daySessionToReturn
+        }
 
         func fetchWeekSummary(from: String, to: String) async throws -> [WorkoutDaySummary] {
             weekSummaryRequests.append((from, to))
@@ -370,11 +381,11 @@ final class WorkoutViewModelTests: XCTestCase {
         repository.sessionToReturn = TodayWorkoutSession(day: .fri, isRestDay: false, exercises: FakeWorkoutSessionRepository.makeExercises(count: 5))
         let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: repository, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
 
-        await viewModel.loadTodayWorkoutSession()
+        await viewModel.loadDayWorkoutSession()
 
-        XCTAssertEqual(viewModel.todayWorkoutSession?.day, .fri)
-        XCTAssertEqual(viewModel.todayWorkoutSession?.isRestDay, false)
-        XCTAssertEqual(viewModel.todayWorkoutSession?.exercises.count, 5)
+        XCTAssertEqual(viewModel.dayWorkoutSession?.day, .fri)
+        XCTAssertEqual(viewModel.dayWorkoutSession?.isRestDay, false)
+        XCTAssertEqual(viewModel.dayWorkoutSession?.exercises.count, 5)
     }
 
     // Criterion 2/4 (VIEW WORKOUTS as the only path in, hidden on a rest
@@ -586,6 +597,77 @@ final class WorkoutViewModelTests: XCTestCase {
         store.isHealthSyncEnabled = true
         await viewModel.loadHealthMetrics()
         XCTAssertTrue(viewModel.isHealthSyncEnabled)
+    }
+
+    // MARK: - Story 08-03: tap a day on the calendar strip to select it
+
+    private func daysFromToday(_ n: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: n, to: Calendar.current.startOfDay(for: Date()))!
+    }
+
+    private func yearMonthDay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: date)
+    }
+
+    // Selecting another day changes the workout card below the strip to
+    // that day's workout.
+    @MainActor
+    func testSelectingAnotherDayShowsThatDaysWorkout() async {
+        let sessions = FakeWorkoutSessionRepository()
+        let past = daysFromToday(-2)
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: sessions, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
+
+        await viewModel.selectDay(past)
+
+        XCTAssertTrue(Calendar.current.isDate(viewModel.selectedWorkoutDate, inSameDayAs: past))
+        XCTAssertFalse(viewModel.isWorkoutDayToday)
+        XCTAssertEqual(sessions.fetchedDays, [yearMonthDay(past)])
+        XCTAssertEqual(sessions.fetchTodayCount, 0)
+        XCTAssertEqual(viewModel.dayWorkoutSession?.exercises.count, 2)
+    }
+
+    // Only the workout card switches — the Apple Health cards and Daily
+    // Habits stay on today (user decision): nothing else is refetched and
+    // their date doesn't move.
+    @MainActor
+    func testSelectingAnotherDaySwitchesOnlyTheWorkout() async {
+        let habits = FakeHabitRepository()
+        let health = FakeHealthMetricsRepository()
+        let viewModel = WorkoutViewModel(healthMetricsRepository: health, habitRepository: habits, workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
+
+        await viewModel.selectDay(daysFromToday(2))
+
+        XCTAssertTrue(viewModel.isViewingToday)
+        XCTAssertTrue(habits.requestedDates.isEmpty)
+        XCTAssertTrue(health.requestedDates.isEmpty)
+    }
+
+    // Selecting today again uses today's normal, interactive data.
+    @MainActor
+    func testSelectingTodayLoadsTodaysWorkout() async {
+        let sessions = FakeWorkoutSessionRepository()
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: sessions, healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
+        await viewModel.selectDay(daysFromToday(-1))
+
+        await viewModel.selectDay(daysFromToday(0))
+
+        XCTAssertTrue(viewModel.isWorkoutDayToday)
+        XCTAssertEqual(sessions.fetchTodayCount, 1)
+        XCTAssertEqual(sessions.fetchedDays.count, 1)
+    }
+
+    @MainActor
+    func testOnlyTheSelectedDayIsMarkedSelected() async {
+        let viewModel = WorkoutViewModel(healthMetricsRepository: FakeHealthMetricsRepository(), habitRepository: FakeHabitRepository(), workoutSessionRepository: FakeWorkoutSessionRepository(), healthSyncSettingsStore: FakeHealthSyncSettingsStore(isHealthSyncEnabled: true))
+        XCTAssertTrue(viewModel.isSelected(daysFromToday(0)))
+
+        await viewModel.selectDay(daysFromToday(-3))
+
+        XCTAssertTrue(viewModel.isSelected(daysFromToday(-3)))
+        XCTAssertFalse(viewModel.isSelected(daysFromToday(0)))
     }
 }
 

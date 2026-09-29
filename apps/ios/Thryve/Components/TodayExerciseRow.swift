@@ -17,6 +17,11 @@ struct TodayExerciseRow: View {
     let isLoadingDetail: Bool
     let onToggleDone: () -> Void
     let onSelect: () -> Void
+    /// Story 08-03 — another calendar day: the pill becomes a plain status
+    /// label (not tappable).
+    var isReadOnly = false
+    /// Story 08-03 — `false` for a future day: no status shown at all.
+    var showsDoneStatus = true
 
     var body: some View {
         HStack(spacing: Spacing.md) {
@@ -44,7 +49,11 @@ struct TodayExerciseRow: View {
 
             Spacer()
 
-            donePill
+            if !isReadOnly {
+                donePill
+            } else if showsDoneStatus {
+                doneStatusLabel
+            }
         }
         .padding(Spacing.md)
         .background(Color.thryveSurfaceContainerLow)
@@ -110,5 +119,22 @@ struct TodayExerciseRow: View {
         }
         .buttonStyle(.plain)
         .disabled(isToggling)
+    }
+
+    // MARK: - Story 08-03: a past day's status, read-only
+
+    private var doneStatusLabel: some View {
+        HStack(spacing: 4) {
+            Image(systemName: exercise.isDone ? "checkmark" : "xmark")
+            Text(exercise.isDone ? "DONE" : "NOT DONE")
+        }
+        .font(.thryveLabelCaps)
+        .foregroundStyle(exercise.isDone ? Color.thryvePrimaryContainer : Color.thryveOutline)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
+        .overlay {
+            Capsule().strokeBorder(exercise.isDone ? Color.thryvePrimaryContainer : Color.thryveOutline.opacity(0.5), lineWidth: 1)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

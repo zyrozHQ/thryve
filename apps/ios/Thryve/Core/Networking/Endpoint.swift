@@ -132,6 +132,11 @@ struct Endpoint {
 
     static let completeTodayWorkoutSession = Endpoint(path: "workout-sessions/today/complete", method: .post)
 
+    /// Story 08-03 — `date` must already be "YYYY-MM-DD".
+    static func workoutDay(date: String) -> Endpoint {
+        Endpoint(path: "workout-sessions/day/\(date)", method: .get)
+    }
+
     /// Story 06-04 — same presigned-URL round trip as the avatar.
     static func createSelfieUploadUrl(contentType: String) throws -> Endpoint {
         let body = try JSONEncoder().encode(["contentType": contentType])

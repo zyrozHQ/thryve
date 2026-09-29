@@ -14,8 +14,17 @@ final class TodayExerciseListViewModelTests: XCTestCase {
         private(set) var completeCallCount = 0
         var summaryToReturnFromComplete = WorkoutCompletionSummary(exerciseCount: 0, selfieUrl: nil)
 
+        private(set) var fetchTodayCount = 0
         func fetchToday() async throws -> TodayWorkoutSession {
-            sessionToReturn
+            fetchTodayCount += 1
+            return sessionToReturn
+        }
+
+        // Story 08-03
+        private(set) var fetchedDays: [String] = []
+        func fetchDay(date: String) async throws -> TodayWorkoutSession {
+            fetchedDays.append(date)
+            return sessionToReturn
         }
 
         func setExerciseDone(exerciseId: String, isDone: Bool) async throws -> TodayWorkoutExercise {
@@ -513,5 +522,109 @@ final class TodayExerciseListViewModelTests: XCTestCase {
         await viewModel.onAppear()
 
         XCTAssertFalse(viewModel.hasSelfie)
+    }
+
+    // MARK: - Story 08-03: read-only view of another calendar day
+
+    private func daysFromToday(_ n: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: n, to: Calendar.current.startOfDay(for: Date()))!
+    }
+
+    private func yearMonthDay(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter.string(from: date)
+    }
+
+    @MainActor
+    private func makeDayViewModel(_ date: Date?, repository: FakeWorkoutSessionRepository, camera: FakeCameraPermissionRepository = FakeCameraPermissionRepository()) -> TodayExerciseListViewModel {
+        TodayExerciseListViewModel(workoutSessionRepository: repository, exerciseRepository: FakeExerciseRepository(), cameraPermissionRepository: camera, date: date)
+    }
+
+    // Criterion 3: any day other than today is read-only; today isn't.
+    @MainActor
+    func testOnlyTodayIsInteractive() {
+        let repository = FakeWorkoutSessionRepository()
+
+        XCTAssertFalse(makeDayViewModel(nil, repository: repository).isReadOnly)
+        XCTAssertFalse(makeDayViewModel(daysFromToday(0), repository: repository).isReadOnly)
+        XCTAssertTrue(makeDayViewModel(daysFromToday(-2), repository: repository).isReadOnly)
+        XCTAssertTrue(makeDayViewModel(daysFromToday(3), repository: repository).isReadOnly)
+    }
+
+    // Criteria 4/5: another day's workout comes from that date, not today's.
+    @MainActor
+    func testAnotherDayLoadsThatDatesWorkout() async {
+        let repository = FakeWorkoutSessionRepository()
+        let past = daysFromToday(-2)
+        let viewModel = makeDayViewModel(past, repository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertEqual(repository.fetchedDays, [yearMonthDay(past)])
+        XCTAssertEqual(repository.fetchTodayCount, 0)
+    }
+
+    // Criterion 2: today, even when passed as a date, is the normal list.
+    @MainActor
+    func testTodayAsADateStillLoadsTodaysInteractiveList() async {
+        let repository = FakeWorkoutSessionRepository()
+        let viewModel = makeDayViewModel(daysFromToday(0), repository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertEqual(repository.fetchTodayCount, 1)
+        XCTAssertTrue(repository.fetchedDays.isEmpty)
+    }
+
+    @MainActor
+    func testTheWeekdayComesFromTheViewedDate() {
+        let date = daysFromToday(-3)
+        let expected = DayOfWeek.allCases.first { $0.calendarWeekday == Calendar.current.component(.weekday, from: date) }
+
+        XCTAssertEqual(makeDayViewModel(date, repository: FakeWorkoutSessionRepository()).day, expected)
+    }
+
+    // Criterion 3: no Mark as Done, no Complete Workout, no Selfie.
+    @MainActor
+    func testReadOnlyDayIgnoresEveryAction() async {
+        let repository = FakeWorkoutSessionRepository()
+        repository.sessionToReturn = TodayWorkoutSession(day: .fri, isRestDay: false, exercises: [makeExercise(id: "1", isDone: true)])
+        let viewModel = makeDayViewModel(daysFromToday(-2), repository: repository)
+        await viewModel.onAppear()
+
+        await viewModel.toggleDone(makeExercise(id: "1", isDone: true))
+        await viewModel.completeWorkout()
+        await viewModel.selfieTapped()
+        await viewModel.confirmSelfie(jpegData)
+
+        XCTAssertTrue(repository.setDoneCalls.isEmpty)
+        XCTAssertFalse(viewModel.canComplete)
+        XCTAssertEqual(repository.completeCallCount, 0)
+        XCTAssertFalse(viewModel.isShowingCamera)
+        XCTAssertTrue(repository.selfieUploads.isEmpty)
+    }
+
+    // Criteria 4/5: done status means something for past days only.
+    @MainActor
+    func testDoneStatusShowsForTodayAndPastDaysButNotFutureOnes() {
+        let repository = FakeWorkoutSessionRepository()
+
+        XCTAssertTrue(makeDayViewModel(nil, repository: repository).showsDoneStatus)
+        XCTAssertTrue(makeDayViewModel(daysFromToday(-1), repository: repository).showsDoneStatus)
+        XCTAssertFalse(makeDayViewModel(daysFromToday(1), repository: repository).showsDoneStatus)
+    }
+
+    // Criterion 4: a past day's selfie is shown.
+    @MainActor
+    func testAPastDaysSelfieIsShown() async {
+        let repository = FakeWorkoutSessionRepository()
+        repository.sessionToReturn = TodayWorkoutSession(day: .mon, isRestDay: false, exercises: [makeExercise(id: "1")], selfieUrl: "https://signed.example.com/selfies/past")
+        let viewModel = makeDayViewModel(daysFromToday(-2), repository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertEqual(viewModel.selfieUrl, "https://signed.example.com/selfies/past")
     }
 }

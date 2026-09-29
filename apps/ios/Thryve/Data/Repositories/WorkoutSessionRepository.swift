@@ -5,6 +5,10 @@ protocol WorkoutSessionRepository {
     /// list) is the rest-day signal, never a 404.
     func fetchToday() async throws -> TodayWorkoutSession
 
+    /// Story 08-03 — any calendar day's workout, same shape as `fetchToday`
+    /// (read-only use); `date` already "YYYY-MM-DD".
+    func fetchDay(date: String) async throws -> TodayWorkoutSession
+
     /// Story 06-02 — idempotent; scoped to the literal current date, so
     /// there's no way to address a past day's session through this call at
     /// all (Criterion 4 falls out of that structurally).
@@ -61,6 +65,11 @@ struct APIWorkoutSessionRepository: WorkoutSessionRepository {
 
         let confirmResponse: APIResponse<SelfieResponse> = try await apiClient.send(try Endpoint.confirmSelfieUpload(key: urlResponse.data.key))
         return confirmResponse.data.selfieUrl
+    }
+
+    func fetchDay(date: String) async throws -> TodayWorkoutSession {
+        let response: APIResponse<TodayWorkoutSession> = try await apiClient.send(.workoutDay(date: date))
+        return response.data
     }
 
     func completeToday() async throws -> WorkoutCompletionSummary {

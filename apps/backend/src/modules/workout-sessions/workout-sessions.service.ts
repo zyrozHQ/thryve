@@ -38,10 +38,21 @@ export class WorkoutSessionsService {
   ) {}
 
   async getToday(): Promise<TodayWorkoutSessionResponseDto> {
-    const day = dayOfWeekFor(new Date());
+    return this.getDay(todayDateString());
+  }
+
+  /**
+   * Story 08-03 — any calendar day's workout: that weekday's Planner
+   * entries merged with that date's own done state and selfie. The Planner
+   * is a per-weekday template, so a past date shows the *current* plan for
+   * its weekday (an accepted limitation — see `docs/spec/spec.md#08-03`).
+   * Throws 400 for an impossible date.
+   */
+  async getDay(date: string): Promise<TodayWorkoutSessionResponseDto> {
+    const day = dayOfWeekFor(parseDateString(date));
     const [plannerDay, session] = await Promise.all([
       this.plannerService.findByDay(day),
-      this.repository.findByDate(todayDateString()),
+      this.repository.findByDate(date),
     ]);
     const doneIds = new Set(session?.doneExerciseIds ?? []);
 

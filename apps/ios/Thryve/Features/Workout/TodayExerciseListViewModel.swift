@@ -14,10 +14,18 @@ final class TodayExerciseListViewModel {
     private let workoutSessionRepository: WorkoutSessionRepository
     private let exerciseRepository: ExerciseRepository
     private let cameraPermissionRepository: CameraPermissionRepository
-    /// Always the device's real current weekday — known immediately,
-    /// without waiting on the network fetch, since "today" is deterministic
-    /// client-side (same `DayOfWeek.today` the Planner already uses).
+    /// The viewed day's weekday — known immediately, without waiting on the
+    /// network fetch. Today's by default (same `DayOfWeek.today` the Planner
+    /// uses); the viewed date's own weekday for Story 08-03's other days.
     let day: DayOfWeek
+    /// Story 08-03 — the calendar day being viewed; `nil` means today.
+    let date: Date?
+    /// Story 08-03 — any day other than today is view-only: no Mark as
+    /// Done, no Selfie, no Complete Workout (every action below is a no-op).
+    let isReadOnly: Bool
+    /// Story 08-03 — DONE status only means something for today and past
+    /// days; a future day hasn't happened yet.
+    let showsDoneStatus: Bool
 
     private(set) var exercises: [TodayWorkoutExercise] = []
     private(set) var isLoading = false
@@ -59,18 +67,41 @@ final class TodayExerciseListViewModel {
         workoutSessionRepository: WorkoutSessionRepository,
         exerciseRepository: ExerciseRepository,
         cameraPermissionRepository: CameraPermissionRepository,
-        day: DayOfWeek = .today
+        day: DayOfWeek? = nil,
+        date: Date? = nil
     ) {
         self.workoutSessionRepository = workoutSessionRepository
         self.exerciseRepository = exerciseRepository
         self.cameraPermissionRepository = cameraPermissionRepository
+        let calendar = Calendar.current
+        let viewedDate = date.map { calendar.startOfDay(for: $0) }
+        let isToday = viewedDate.map { calendar.isDateInToday($0) } ?? true
+        self.date = viewedDate
+        self.isReadOnly = !isToday
+        self.showsDoneStatus = isToday || (viewedDate.map { $0 < calendar.startOfDay(for: Date()) } ?? true)
+        let viewedWeekday = viewedDate.map { calendar.component(.weekday, from: $0) }
         self.day = day
+            ?? viewedWeekday.flatMap { weekday in DayOfWeek.allCases.first { $0.calendarWeekday == weekday } }
+            ?? .today
     }
+
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        return formatter
+    }()
 
     func onAppear() async {
         isLoading = true
         defer { isLoading = false }
-        let session = try? await workoutSessionRepository.fetchToday()
+        let session: TodayWorkoutSession?
+        if isReadOnly, let date {
+            session = try? await workoutSessionRepository.fetchDay(date: Self.dateFormatter.string(from: date))
+        } else {
+            session = try? await workoutSessionRepository.fetchToday()
+        }
         exercises = session?.exercises ?? []
         // Story 06-04 — a selfie attached earlier today is still shown on
         // coming back, not only right after taking it. Never overwrite one
@@ -84,7 +115,7 @@ final class TodayExerciseListViewModel {
     /// only ever replaces the one matching array element, by `exerciseId`
     /// — every other card's state is untouched.
     func toggleDone(_ exercise: TodayWorkoutExercise) async {
-        guard !togglingExerciseIds.contains(exercise.exerciseId) else { return }
+        guard !isReadOnly, !togglingExerciseIds.contains(exercise.exerciseId) else { return }
         togglingExerciseIds.insert(exercise.exerciseId)
         defer { togglingExerciseIds.remove(exercise.exerciseId) }
 
@@ -121,7 +152,7 @@ final class TodayExerciseListViewModel {
     /// `exercises` on every access, never cached, so un-marking one
     /// immediately re-disables it.
     var canComplete: Bool {
-        !exercises.isEmpty && exercises.allSatisfy(\.isDone)
+        !isReadOnly && !exercises.isEmpty && exercises.allSatisfy(\.isDone)
     }
 
     /// Criterion 3: opens Completion Summary on success. The server
@@ -147,6 +178,7 @@ final class TodayExerciseListViewModel {
     /// Criterion 1: the header Selfie button — never gated on exercise
     /// state. Opens the camera, asking for access the first time.
     func selfieTapped() async {
+        guard !isReadOnly else { return }
         selfieErrorMessage = nil
         switch cameraPermissionRepository.currentStatus() {
         case .authorized:
@@ -177,7 +209,7 @@ final class TodayExerciseListViewModel {
     /// object). A failure keeps whatever selfie was there before.
     func confirmSelfie(_ jpegData: Data) async {
         isShowingCamera = false
-        guard !isUploadingSelfie else { return }
+        guard !isReadOnly, !isUploadingSelfie else { return }
         isUploadingSelfie = true
         selfieErrorMessage = nil
         defer { isUploadingSelfie = false }
