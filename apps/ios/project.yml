@@ -23,7 +23,8 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "0.1.0"
+    # 1.0.0 — first production release (Firebase App Distribution).
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     # Paid Apple Developer Program team ("Pulse") — needed for on-device
     # signing/running (both this app target and ThryveTests), and required
@@ -78,9 +79,20 @@ targets:
         Release-Prod:
           PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit.prod
           APP_DISPLAY_NAME: Thryve
+          # The production build is signed and distributed (Firebase App
+          # Distribution, Ad Hoc) under the Pulse Auto Dealer App Inc. team —
+          # user's decision, 2026-09-29: the personal team PLV3CNX63U isn't
+          # permitted to create Ad Hoc profiles. Debug-Dev/Debug-CLI stay on
+          # PLV3CNX63U, where their bundle ids are registered.
+          DEVELOPMENT_TEAM: 22G49VWYYZ
     info:
       path: Generated/Info.plist
       properties:
+        # Without these XcodeGen writes a fixed 1.0 (1), ignoring the
+        # settings above; distribute-firebase.sh overrides
+        # CURRENT_PROJECT_VERSION with a timestamp so each upload is unique.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         API_BASE_URL: $(API_BASE_URL)
         # Production readiness — the backend's shared secret, sent as
         # X-API-Key (see APIClient). Empty = not sent (local development).

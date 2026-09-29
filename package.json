@@ -17,7 +17,8 @@
     "lint:backend": "nx run-many -t lint -p backend",
     "seed:exercises": "ts-node --project apps/backend/tsconfig.app.json apps/backend/src/scripts/seed-exercises.ts",
     "ios:generate": "bash apps/ios/scripts/sync-env.sh && cd apps/ios && xcodegen generate",
-    "ios:run": "bash apps/ios/scripts/run-device.sh"
+    "ios:run": "bash apps/ios/scripts/run-device.sh",
+    "ios:distribute": "bash apps/ios/scripts/distribute-firebase.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.8.0",

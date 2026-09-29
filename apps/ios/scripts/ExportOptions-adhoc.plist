@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/PropertyList-1.0.dtd">
+<!-- Ad Hoc export for Firebase App Distribution (scripts/distribute-firebase.sh).
+     "release-testing" is Xcode 15+'s name for Ad Hoc: installable on devices
+     registered to the team. Team 22G49VWYYZ (Pulse Auto Dealer App Inc.) —
+     the Release-Prod team in project.yml. Automatic signing +
+     -allowProvisioningUpdates creates/renews the Ad Hoc profile as needed. -->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>release-testing</string>
+	<key>teamID</key>
+	<string>22G49VWYYZ</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>thinning</key>
+	<string>&lt;none&gt;</string>
+	<key>compileBitcode</key>
+	<false/>
+</dict>
+</plist>
