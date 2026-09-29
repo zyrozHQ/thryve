@@ -27,12 +27,17 @@ export class TodayWorkoutSessionResponseDto {
   day!: DayOfWeek;
   isRestDay!: boolean;
   exercises!: TodayWorkoutExerciseResponseDto[];
+  /** Story 06-04 — today's selfie as a short-lived signed URL (the bucket
+   * is private), so Today's Exercise List shows it whenever it's opened;
+   * `null` until one is taken. */
+  selfieUrl!: string | null;
 
-  static from(day: DayOfWeek, exercises: TodayWorkoutExerciseResponseDto[]): TodayWorkoutSessionResponseDto {
+  static from(day: DayOfWeek, exercises: TodayWorkoutExerciseResponseDto[], selfieUrl: string | null): TodayWorkoutSessionResponseDto {
     const dto = new TodayWorkoutSessionResponseDto();
     dto.day = day;
     dto.isRestDay = exercises.length === 0;
     dto.exercises = exercises;
+    dto.selfieUrl = selfieUrl;
     return dto;
   }
 }

@@ -463,6 +463,22 @@ describe('WorkoutSessions (e2e)', () => {
       expect(body.data.selfieUrl).toBe(selfieUrl);
     });
 
+    // Today's Exercise List shows the attached selfie whenever it's opened —
+    // not only right after taking it — so GET /today carries it too, signed
+    // on read like everywhere else.
+    it('includes today\'s selfie in GET /today as a signed URL once one is attached', async () => {
+      const { key } = await uploadAndConfirm();
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions/today').expect(200);
+      expect((res.body as ApiSuccess<{ selfieUrl: string | null }>).data.selfieUrl).toBe(signedUrlFor(key));
+    });
+
+    // Criterion 5: nothing mentions a selfie until one is taken.
+    it('returns a null selfieUrl from GET /today before any selfie is taken', async () => {
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions/today').expect(200);
+      expect((res.body as ApiSuccess<{ selfieUrl: string | null }>).data.selfieUrl).toBeNull();
+    });
+
     it('returns 400 RFC 9457 Problem Details for an unsupported content type', () => {
       return request(app.getHttpServer())
         .post('/api/workout-sessions/today/selfie/upload-url')

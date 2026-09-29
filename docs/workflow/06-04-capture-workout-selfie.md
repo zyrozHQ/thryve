@@ -74,7 +74,8 @@ This two-step shape was a mid-implementation pivot from an initial direct-multip
 
 - **Resolved 2026-09-29** — everything below was the pre-resume plan; kept for history.
 - Session Detail only lists past days, so today's selfie there is worth a glance tomorrow during the walkthrough.
-- The Selfie status line reflects selfies taken on this screen visit; re-opening the list doesn't fetch an earlier selfie (`GET /workout-sessions/today` doesn't return one). Fine per spec (the button is the same control either way) — add it to that response if a persistent thumbnail is ever wanted.
+- ~~The Selfie status line only reflected selfies taken on this screen visit~~ — **fixed 2026-09-29** after the user reported the selfie "clearing" on returning to the list: `GET /workout-sessions/today` now returns `selfieUrl` (signed on read, `null` until one is taken) and `TodayExerciseListViewModel.onAppear` shows it (never overwriting one just taken with a failed fetch's `nil`). +2 backend e2e (159/159), +2 iOS (201/201), user-confirmed on device. The user's DB check showed the selfie was never lost — their second upload had replaced the first, by design (one per session).
+- **Test-suite flake worth fixing:** `MongoMemoryServer` startup intermittently fails whole e2e suites (no individual test fails; re-runs pass). Likely fix: one shared in-memory server via Jest `globalSetup` instead of one per spec file.
 
 - **Immediate next step once resumed:** user regenerates the R2 API token (fresh Access Key ID + Secret) and fixes `R2_PUBLIC_URL` to a genuinely public URL (r2.dev or custom domain), then re-run the direct-SDK verification script before trusting the app-level flow again.
 - Once real R2 access works: manually exercise `POST .../selfie/upload-url` → real `PUT` → `POST .../selfie/confirm` once by hand (curl or Postman) to confirm an object really appears in the bucket and a real selfie URL is genuinely fetchable in a browser, before building iOS against it.

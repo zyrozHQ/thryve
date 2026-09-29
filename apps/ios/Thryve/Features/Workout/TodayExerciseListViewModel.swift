@@ -70,7 +70,14 @@ final class TodayExerciseListViewModel {
     func onAppear() async {
         isLoading = true
         defer { isLoading = false }
-        exercises = (try? await workoutSessionRepository.fetchToday())?.exercises ?? []
+        let session = try? await workoutSessionRepository.fetchToday()
+        exercises = session?.exercises ?? []
+        // Story 06-04 — a selfie attached earlier today is still shown on
+        // coming back, not only right after taking it. Never overwrite one
+        // just taken on this visit with a failed fetch's nil.
+        if let savedSelfieUrl = session?.selfieUrl {
+            selfieUrl = savedSelfieUrl
+        }
     }
 
     /// Criterion 1: reversible any number of times, same day. Criterion 2:

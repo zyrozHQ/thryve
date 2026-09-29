@@ -25,6 +25,9 @@ struct TodayWorkoutSession: Decodable, Equatable {
     let day: DayOfWeek
     let isRestDay: Bool
     let exercises: [TodayWorkoutExercise]
+    /// Story 06-04 — today's selfie as a short-lived signed URL, `nil`
+    /// until one is taken. Defaulted so existing call sites needn't pass it.
+    var selfieUrl: String? = nil
 }
 
 /// Mirrors backend `UpdateWorkoutSessionExerciseDto` — the

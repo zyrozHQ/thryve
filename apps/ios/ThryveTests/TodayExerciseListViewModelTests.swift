@@ -489,4 +489,29 @@ final class TodayExerciseListViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.selfieUrl)
         XCTAssertNil(viewModel.selfieErrorMessage)
     }
+
+    // A selfie attached earlier today (then leaving the screen) is still
+    // shown when the list is opened again — it's saved on the session.
+    @MainActor
+    func testOpeningTheListShowsTheSelfieAlreadyAttachedToday() async {
+        let repository = FakeWorkoutSessionRepository()
+        repository.sessionToReturn = TodayWorkoutSession(day: .fri, isRestDay: false, exercises: [makeExercise(id: "1")], selfieUrl: "https://signed.example.com/selfies/earlier")
+        let viewModel = makeSelfieViewModel(repository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertTrue(viewModel.hasSelfie)
+        XCTAssertEqual(viewModel.selfieUrl, "https://signed.example.com/selfies/earlier")
+    }
+
+    @MainActor
+    func testOpeningTheListWithNoSelfieTodayShowsNone() async {
+        let repository = FakeWorkoutSessionRepository()
+        repository.sessionToReturn = TodayWorkoutSession(day: .fri, isRestDay: false, exercises: [makeExercise(id: "1")], selfieUrl: nil)
+        let viewModel = makeSelfieViewModel(repository: repository)
+
+        await viewModel.onAppear()
+
+        XCTAssertFalse(viewModel.hasSelfie)
+    }
 }

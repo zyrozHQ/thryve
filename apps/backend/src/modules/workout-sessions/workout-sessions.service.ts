@@ -49,7 +49,7 @@ export class WorkoutSessionsService {
       TodayWorkoutExerciseResponseDto.fromEntry(entry, doneIds.has(entry.exerciseId)),
     );
 
-    return TodayWorkoutSessionResponseDto.from(day, exercises);
+    return TodayWorkoutSessionResponseDto.from(day, exercises, await this.signedSelfieUrl(session?.selfieKey ?? null));
   }
 
   /**

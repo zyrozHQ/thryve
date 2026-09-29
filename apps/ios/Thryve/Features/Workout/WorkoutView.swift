@@ -417,10 +417,24 @@ struct WorkoutView: View {
     private var workoutCTASection: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .bottomLeading) {
+                // Static hero image from `docs/ui/dashboard.html`'s Current
+                // Workout card, bundled rather than hotlinked (the mockup's
+                // generated-image URL isn't guaranteed to last). Same for
+                // every day for now — no per-workout imagery exists.
+                Image("WorkoutCardHero")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 180)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+                    .accessibilityHidden(true)
+
+                // The mockup's `bg-gradient-to-t from-background
+                // to-transparent` — keeps the title readable over the photo.
                 LinearGradient(
-                    colors: [Color.thryveSurfaceContainerHigh, Color(hex: 0x2C3036)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+                    colors: [Color.thryveSurface, .clear],
+                    startPoint: .bottom,
+                    endPoint: .top
                 )
                 .frame(height: 180)
 
