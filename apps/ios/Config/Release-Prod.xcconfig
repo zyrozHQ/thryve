@@ -10,10 +10,10 @@
 API_BASE_URL = https:/$()/TODO-production-backend-not-deployed-yet.example.com/api/
 
 // The backend's API key (X-API-Key) is a secret, so it never lives in this
-// tracked file. Put it in the gitignored Release-Prod.secrets.xcconfig next
-// to this one (copy Release-Prod.secrets.xcconfig.example):
-//   API_KEY = <the same value as the backend's API_KEY>
-// "#include?" makes the file optional — without it API_KEY is empty and no
-// key is sent, which a production backend will reject with 401.
+// tracked file. It comes from apps/ios/.env's API_KEY: scripts/sync-env.sh
+// (run by `pnpm run ios:run` / `ios:generate`) writes it into the
+// gitignored Release-Prod.secrets.xcconfig next to this one. "#include?"
+// makes that file optional — without it API_KEY is empty and no key is
+// sent, which a production backend rejects with 401.
 API_KEY =
 #include? "Release-Prod.secrets.xcconfig"

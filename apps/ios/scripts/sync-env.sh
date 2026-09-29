@@ -7,9 +7,10 @@
 # gitignored, never hand-edited, and identical to each other — only the
 # schemes' bundle ids differ, not their API_BASE_URL.
 #
-# Release-Prod.xcconfig is NOT touched here — it's checked into git with its
-# own placeholder value until a real production backend exists (see
-# README's Tech Stack).
+# Release-Prod.xcconfig itself is NOT touched here — it's checked into git
+# (its API_BASE_URL is set there). Only its gitignored companion,
+# Release-Prod.secrets.xcconfig, is written: the API_KEY from .env, so the
+# one key in .env is used by every build without ever entering git.
 #
 # Run automatically by run-device.sh and `pnpm run ios:generate`. If you're
 # opening Xcode directly instead of using either of those, run
@@ -36,7 +37,9 @@ render_xcconfig() {
     echo "// Edit .env instead, then re-run \`pnpm run ios:generate\` (or ios:run)."
     echo
 
-    while IFS='=' read -r key value; do
+    # "|| [ -n ... ]" keeps a last line that has no trailing newline —
+    # plain `read` returns non-zero for it and would silently drop it.
+    while IFS='=' read -r key value || [ -n "${key}" ]; do
       [ -z "${key}" ] && continue
       case "${key}" in
         \#*) continue ;;
@@ -52,4 +55,12 @@ render_xcconfig() {
 render_xcconfig Config/Debug-Dev.xcconfig
 render_xcconfig Config/Debug-CLI.xcconfig
 
-echo "==> Synced .env -> Config/Debug-Dev.xcconfig, Config/Debug-CLI.xcconfig"
+# Release builds get the same API_KEY (and nothing else from .env).
+api_key=$(grep -E '^API_KEY=' "${ENV_FILE}" | tail -1 | cut -d= -f2- || true)
+{
+  echo "// GENERATED from apps/ios/.env's API_KEY by scripts/sync-env.sh — do not hand-edit."
+  echo "// Gitignored: holds the backend's API key for Release-Prod builds."
+  echo "API_KEY = ${api_key}"
+} > Config/Release-Prod.secrets.xcconfig
+
+echo "==> Synced .env -> Config/Debug-Dev.xcconfig, Config/Debug-CLI.xcconfig, Config/Release-Prod.secrets.xcconfig (API_KEY)"

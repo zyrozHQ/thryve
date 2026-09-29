@@ -95,14 +95,9 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIRequiresFullScreen: true
-        # Local dev only — the backend runs on plain HTTP at a LAN IP (see
-        # Config/Debug-Dev.xcconfig / Config/Debug-CLI.xcconfig). Tighten/
-        # remove once there's a real HTTPS endpoint to point at (see
-        # README's Tech Stack: self-hosted VPS) — including for
-        # Release-Prod, which still allows arbitrary loads until that
-        # exists.
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
+        # No NSAppTransportSecurity exception: the backend is always reached
+        # over HTTPS (a dev tunnel in development, the VPS domain in
+        # production), so iOS's default — HTTPS only — applies to every build.
         # Story 01-03's Health Sync screen reads (never writes) Resting HR/
         # Steps/Active Energy — read-only, so only the Share (not Update)
         # usage string is needed.
