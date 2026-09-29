@@ -28,7 +28,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 | Notifications | On-device local notifications (`UNUserNotificationCenter`) for habit reminders — no push service (switched from FCM, 2026-09-28) |
 | Repo layout | One monorepo — the `apps/`-nested variant of [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention: `apps/ios/`, `apps/android/`, `apps/backend/` |
 | Monorepo tooling | Nx (pnpm package manager) — scoped to `apps/backend/` only; `apps/ios/`/`apps/android/` use native tooling (Xcode, Gradle) |
-| CI/CD & distribution | Manual signing/builds, Firebase App Distribution |
+| CI/CD & distribution | Backend: Render (auto-deploys `main`). iOS: `pnpm run ios:distribute` — Ad Hoc build (team `22G49VWYYZ`) uploaded to Firebase App Distribution (project `thryve-97996`) |
 | Crash reporting / analytics | Skipped for now |
 
 ## Project Structure
@@ -47,7 +47,7 @@ Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s
 
 ## How to Run
 
-Backend and iOS shell are both scaffolded — see **Progress** below. These are the commands the workflow standardizes on ([`AGENTS.md`](AGENTS.md)).
+These are the commands the workflow standardizes on ([`AGENTS.md`](AGENTS.md)). Production runs at **https://thryve.zyrozhq.com** — see [Production](#production).
 
 ### Backend (from the repo root)
 
@@ -59,13 +59,13 @@ nx run backend:test-e2e            # e2e tests (Supertest, test MongoDB via .env
 nx run-many -t test -p backend     # full backend test suite
 ```
 
-Copy `apps/backend/.env.example` → `apps/backend/.env` (and `.env.test` for e2e, once those files exist) and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas.
+Copy `apps/backend/.env.example` → `apps/backend/.env` and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas. `API_KEY` and `APP_TIMEZONE` are optional locally and required in production. The e2e suite runs on an in-memory MongoDB and needs no database.
 
 ### iOS
 
 **Policy: always run on a connected physical iPhone — never the simulator** (see [`AGENTS.md`](AGENTS.md)'s iOS gotchas for why and the details below).
 
-Copy `apps/ios/.env.example` → `apps/ios/.env` and point `API_BASE_URL` at your Mac's LAN IP (`ipconfig getifaddr en0`) — a physical device can't reach `localhost`.
+Copy `apps/ios/.env.example` → `apps/ios/.env`: `API_BASE_URL` must be an **HTTPS** URL reaching `nx serve backend` (in practice a dev tunnel forwarding port 3000 — the app allows HTTPS only), and `API_KEY` must match the backend's.
 
 ```bash
 pnpm run ios:generate   # sync .env, then regenerate apps/ios/Thryve.xcodeproj from project.yml (xcodegen)
@@ -75,6 +75,13 @@ pnpm run ios:run        # auto-detects the connected device, builds, installs, l
 
 Or open `apps/ios/Thryve.xcodeproj` directly in Xcode and pick the physical device (not a simulator) as the run destination — run `pnpm run ios:generate` once first if you've just edited `.env`.
 
+To ship a production build to Firebase App Distribution (needs `FIREBASE_TESTERS` in `apps/ios/.env` and `npx firebase-tools login` once):
+
+```bash
+pnpm run ios:distribute                    # archive Thryve-Prod, export Ad Hoc, upload, email testers
+pnpm run ios:distribute -- --skip-upload   # stop after the export (check signing)
+```
+
 ### Android
 
 Open `apps/android/` in Android Studio; build/run via Gradle.
@@ -83,12 +90,26 @@ Open `apps/android/` in Android Studio; build/run via Gradle.
 
 The app is single-user with no login — it opens straight to the Dashboard after first-launch onboarding. Four tabs:
 
-- **Workout** — weekly planner → today's exercise list (with video demos) → log sets/reps → workout ledger/history
-- **Habits** — configure daily habits, check in from the Dashboard
-- **Library** — browse the exercise library
-- **Progress** — performance stats and settings
+- **Workout** (Dashboard) — Apple Health cards, weight trend chart, a tappable week strip, today's workout (mark exercises done, optional selfie, complete) and today's habits
+- **Habits** — configure daily habits (reminders as local notifications) and check them off
+- **Library** — browse and filter the 5,125-exercise catalog
+- **Progress** (Settings) — profile, exercise planner, workout diary, weight log, Apple Health sync, notifications
 
 Every screen's confirmed behavior (and the few flagged open questions) is documented screen-by-screen in [`docs/spec/idea.md`](docs/spec/idea.md).
+
+## Production
+
+| | |
+|---|---|
+| Backend | Render web service `thryve-backend` (Thryve workspace, Singapore, free plan) — https://thryve.zyrozhq.com/api, health at `/api/health` |
+| Database | MongoDB Atlas (network access open to all IPs — Render's free plan has no static outbound IP) |
+| Images | Cloudflare R2, private bucket, presigned upload/download URLs |
+| Auth | `X-API-Key` on every endpoint except `GET /api/health` |
+| iOS | `Thryve` (bundle `com.dtskill.thryve.habbit.prod`, team `22G49VWYYZ`), distributed via Firebase App Distribution (project `thryve-97996`) |
+
+- **Deploying the backend:** Render deploys `main` on push (auto-deploy is on; it can be switched to manual in the service settings). Env vars — `MONGODB_URI`, `API_KEY`, `APP_TIMEZONE`, `R2_*`, `NODE_ENV=production` — live in the Render dashboard.
+- **Shipping the app:** `pnpm run ios:distribute`. A new device must be registered on team `22G49VWYYZ`, then the Ad Hoc profile regenerated once from Xcode (Organizer → Distribute App → Custom → Release Testing).
+- **Free-plan caveats:** the service sleeps after 15 minutes idle; the splash screen's catch-up sweep call wakes it (cold start up to ~20 s) and fills any habit days missed while it slept.
 
 ## Documentation
 
@@ -119,7 +140,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 
 ## Progress
 
-**Current status: Epics 00 (Foundation & Tooling), 01 (Onboarding), 02 (Exercise Library Foundation), 03 (Habit Management), and 04 (Daily Habit Tracking) all complete — the full first-launch flow (Splash → Physical Baseline → Health Sync → Dashboard) is done and verified on a real device, the real 5,125-exercise dataset is fully browsable/searchable/filterable with a working exercise detail screen in the Library tab, habits can be created, edited, deleted, and browsed on a persisted, redesigned Habits list, and the full daily-tracking model is live end-to-end: today's due habits are checkable/reversible on the Dashboard, an end-of-day sweep records misses automatically, and the Habits list shows real (not stubbed) per-day-independent streaks.**
+**Current status: in production.** Thryve 1.0.0 runs on the user's iPhone via Firebase App Distribution against the production backend at https://thryve.zyrozhq.com (Render + MongoDB Atlas + Cloudflare R2). 35 of 37 planned stories and 11 of 12 epics are done; the last two (07-01, 07-02 — the Workout Diary) are built and await a live check. Per-story detail below and in [`docs/plan/todo.md`](docs/plan/todo.md).
 
 - ✅ **Step 00 — Design & Tech Stack** ([log](docs/workflow/00-design-and-tech-stack.md)): all 10+ screens reconciled against the Stitch design source into `idea.md`, design system finalized, full tech stack decided.
 - ✅ **Step 01 — Generic Agent Config & Standards** ([log](docs/workflow/01-generic-agent-config-and-standards.md)): `.claude`/`.cursor`/`AGENTS.md` made project-agnostic (identity moved here, to `README.md`); `docs/standards/` fully genericized (iOS/Android MVVM standards added, `backend.md`/`frontend.md` rewritten, three overlapping monorepo docs consolidated into one); this project's actual design system moved to `docs/spec/design-system.md` (project data, not a standard).
@@ -150,7 +171,15 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 - ✅ **Story 04-01 — View Today's Due Habits on Dashboard** ([log](docs/workflow/04-01-view-todays-due-habits.md)): first Epic 04 story — `GET /habits/due?date=` (local-time-safe date parsing, round-trip-validated) computes today's due habits dynamically from each habit's `repeat`/`selectedDays`; landed on the `WorkoutView` placeholder (the real Dashboard doesn't exist until Epic 06/08) with a row list + tappable empty-state link to the Habits tab, which needed `AppRootNavigation` to gain its first programmatic tab-switching. 58/58 backend e2e + 71/71 iOS XCTests, live-verified on-device.
 - ✅ **Story 04-02 — Check Off / Un-check a Habit for Today** ([log](docs/workflow/04-02-check-off-habit.md)): habit-completions data model — `POST`/`DELETE /habits/:id/completions/:date` (today-only, idempotent-safe), `GET /habits/due` now merges real `isDone` state; also fixed Story 03-03's deferred cascade-delete and backfilled Story 03-02's deferred Criterion 4 test now that the collection exists. Separately, a full Dashboard redesign against a user-supplied `docs/ui/dashboard.html` reference — real Apple Health/Daily Habits content, static-but-flagged placeholders for everything Epic 06/08 still owns (workout card, sparklines, rings, calendar status), and all four tab-root headers now consistently bell-less. 71/71 backend e2e + 75/75 iOS XCTests, live-verified on-device.
 - ✅ **Story 04-03 — End-of-Day Missed Habit Sweep & Streak Calculation** ([log](docs/workflow/04-03-end-of-day-missed-sweep-streaks.md)) — **Epic 04 (Daily Habit Tracking) now fully complete**: `HabitSweepService` (`@nestjs/schedule` midnight cron) writes a `Missed` entry for every due-but-incomplete habit, idempotent and never touching a `Done` entry or an off-day; `habit-streak.calculator.ts`/`HabitStreakService` compute real per-day-of-week-independent streaks (minimum-of-active-streaks display) in place of every `streak: 0` stub since Story 03-01; iOS gets the real value end-to-end plus an optimistic ±1 nudge and a per-row loading-spinner guard against a racing double-tap toggle. 80/80 backend e2e + 10/10 unit passing, backend live-verified against real MongoDB Atlas — iOS on-device XCTest run is still outstanding, blocked by an in-progress Xcode/Apple Developer team signing issue (see the workflow log's Follow-ups).
-- ⬜ **Next candidate:** [Story 05-01 — View & Select a Day on the Exercise Planner](docs/plan/stories/story-05-01-view-select-planner-day.md) (Epic 05 — Weekly Exercise Planning), per `docs/plan/todo.md`'s Execution Status.
+- ✅ **Epic 05 — Weekly Exercise Planning** (05-01 – 05-04): Exercise Planner — per-weekday plans, add from the Library, inline sets/reps/weight editing, delete. Live-verified.
+- ✅ **Epic 06 — Workout Execution** (06-01 – 06-05): Dashboard workout card → Today's Exercise List (restyled to `docs/ui/excercise-list.html`), mark done, exercise detail, optional selfie (private R2 bucket, signed URLs), gated Complete Workout + Completion Summary. Live-verified.
+- ⬜ **Epic 07 — Workout History** (07-01, 07-02): Workout Diary (Ledger) and Session Detail — built and tested; live check pending (needs a workout completed on an earlier day).
+- ✅ **Epic 08 — Dashboard Widgets** (08-01 – 08-03): Apple Health stat cards (progress rings removed — redesign is post-MVP), weekly calendar strip, tappable days switching the workout card. Live-verified.
+- ✅ **Epic 09 — Settings & Profile** (09-01 – 09-03): profile + avatar, Apple Health sync toggle, notifications permission screen. Live-verified.
+- ✅ **Epic 10 — Habit Reminder Notifications** (10-01): on-device local notifications (switched from FCM). Live-verified.
+- ✅ **Epic 11 — Weight Tracking** (11-01, 11-02, added after the original plan): daily weight log (one entry a day, today editable) and a 7D/30D weight trend chart on the Dashboard. Live-verified.
+- ✅ **Production launch** (2026-09-29): API-key auth and a configurable server timezone; backend deployed to Render behind https://thryve.zyrozhq.com and the exercise catalog seeded; catch-up habit sweep triggered from the splash (the free plan sleeps); dev-only UI and logging compiled out of Release; app icon; iOS 1.0.0 distributed via Firebase App Distribution. See [Production](#production).
+- ⬜ **Next:** live-check 07-01/07-02 once today's workout appears in the Workout Diary.
 
 Open flags (see [step-12 log](docs/workflow/12-epics-stories-plan-restructure.md)'s Follow-ups for full detail):
 1. Icon/brand-name inconsistencies in the Stitch source itself, undecided (lowest priority — cosmetic/consistency pass, not a product decision) — the one remaining spec-side item, now tracked as its own `docs/plan/todo.md` line.
