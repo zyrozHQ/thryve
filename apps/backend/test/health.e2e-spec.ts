@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { ApiProblemDetails, ApiSuccess } from '@shared-types';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { e2eMongoUri } from './support/e2e-mongo-uri';
 import { Connection } from 'mongoose';
 import request from 'supertest';
 
@@ -13,18 +13,16 @@ interface HealthData {
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
-  let mongod: MongoMemoryServer;
   let connection: Connection;
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
     // `@Module({ imports: [ConfigModule.forRoot(...)] })` evaluates eagerly
     // at class-decoration time (i.e. on `import`, not on `.compile()`), and
     // Nx auto-loads backend/.env into process.env before this task even
     // starts. So env vars must be set — and AppModule imported — dynamically,
     // in that order, rather than via a static top-level `import`.
     process.env.NODE_ENV = 'test';
-    process.env.MONGODB_URI = mongod.getUri('thryve_test');
+    process.env.MONGODB_URI = e2eMongoUri('thryve_test_health');
 
     const { AppModule } = await import('../src/app.module');
     const { configureApp } = await import('../src/core/bootstrap');
@@ -45,7 +43,6 @@ describe('Health (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
-    await mongod.stop();
     delete process.env.MONGODB_URI;
   });
 

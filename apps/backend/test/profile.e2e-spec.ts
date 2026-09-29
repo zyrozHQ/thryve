@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { ApiSuccess } from '@shared-types';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { e2eMongoUri } from './support/e2e-mongo-uri';
 import { Connection } from 'mongoose';
 import request from 'supertest';
 import { ObjectStorageService } from '../src/core/storage/object-storage.service';
@@ -79,16 +79,14 @@ class FakeObjectStorageService implements ObjectStorageService {
 
 describe('Profile (e2e)', () => {
   let app: INestApplication;
-  let mongod: MongoMemoryServer;
   let connection: Connection;
   const fakeStorage = new FakeObjectStorageService();
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
     // See health.e2e-spec.ts for why env vars must be set — and AppModule
     // imported — dynamically, before any static top-level import runs.
     process.env.NODE_ENV = 'test';
-    process.env.MONGODB_URI = mongod.getUri('thryve_test');
+    process.env.MONGODB_URI = e2eMongoUri('thryve_test_profile');
 
     const { AppModule } = await import('../src/app.module');
     const { configureApp } = await import('../src/core/bootstrap');
@@ -110,7 +108,6 @@ describe('Profile (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
-    await mongod.stop();
     delete process.env.MONGODB_URI;
   });
 

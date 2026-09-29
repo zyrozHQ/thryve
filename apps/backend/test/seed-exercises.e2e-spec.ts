@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { e2eMongoUri } from './support/e2e-mongo-uri';
 import { Connection, Types } from 'mongoose';
 // Type-only — erased at compile time, so this doesn't trigger the eager
 // `AppModule` import the dynamic-import-after-env-set dance below exists to
@@ -9,17 +9,15 @@ import type { SeedResult } from '../src/scripts/seed-exercises';
 
 describe('Exercise seed script (e2e)', () => {
   let moduleFixture: TestingModule;
-  let mongod: MongoMemoryServer;
   let connection: Connection;
   let seedExercises: (appContext: TestingModule) => Promise<SeedResult>;
   let initialResult: SeedResult;
 
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
     // See health.e2e-spec.ts for why env vars must be set — and AppModule
     // imported — dynamically, before any static top-level import runs.
     process.env.NODE_ENV = 'test';
-    process.env.MONGODB_URI = mongod.getUri('thryve_test');
+    process.env.MONGODB_URI = e2eMongoUri('thryve_test_seed_exercises');
 
     const { AppModule } = await import('../src/app.module');
     ({ seedExercises } = await import('../src/scripts/seed-exercises'));
@@ -37,7 +35,6 @@ describe('Exercise seed script (e2e)', () => {
 
   afterAll(async () => {
     await moduleFixture.close();
-    await mongod.stop();
     delete process.env.MONGODB_URI;
   });
 

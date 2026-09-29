@@ -39,3 +39,4 @@
 
 - **Test-suite flake:** still failing the first backend e2e run almost every time — fix with one shared `MongoMemoryServer` via Jest `globalSetup`.
 - Possible later: a goal-weight reference line on the chart; ranges beyond 30 days.
+- **Fixed 2026-09-29:** the `MongoMemoryServer` startup flake — cause was every spec starting its own `mongod` in `beforeAll` (8 at once across parallel workers), exceeding Jest's 5 s hook timeout on a cold start. Now one shared server via Jest `globalSetup`, a database per spec (`e2eMongoUri`), and a 30 s `testTimeout`; 4 consecutive runs green (cold 18 s, warm 7 s).

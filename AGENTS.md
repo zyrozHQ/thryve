@@ -101,7 +101,7 @@ Assumes the Node/NestJS/Mongoose/MongoDB default (see `README.md`'s Tech Stack) 
 - Soft-delete filter belongs in the repository: `{ deletedAt: null }` on every query
 - Multi-document writes use `connection.startSession()` + `session.withTransaction()`
 - Expose `_id` as string `id` in response DTOs — never leak raw ObjectId buffers to clients
-- E2E tests use a separate database (`MONGODB_URI` in `.env.test`); drop collections between test files
+- E2E tests never touch a real database: an in-memory MongoDB shared across the run, one database per spec (see Test Suite below); clean up collections between tests within a spec
 
 ### NestJS
 - One feature = one NestJS module (`ItemsModule`) with controller, service, repository
@@ -114,6 +114,7 @@ Assumes the Node/NestJS/Mongoose/MongoDB default (see `README.md`'s Tech Stack) 
 - Unit tests: `apps/backend/src/**/*.spec.ts` — run `nx test backend`
 - E2E tests: `apps/backend/test/**/*.e2e-spec.ts` — run `nx run backend:test-e2e`
 - E2E tests hit real HTTP via Supertest against a test `AppModule` with a test database
+- E2E specs share **one** in-memory MongoDB started by Jest `globalSetup` (`apps/backend/test/support/global-setup.ts`); each spec connects to its **own database** on it via `e2eMongoUri('thryve_test_<spec>')` — never start a `MongoMemoryServer` inside a spec (8 parallel starts blew Jest's hook timeout on cold runs)
 
 ### Nx / pnpm (backend only)
 - Run backend tasks from the **repo root** via `nx` — e.g. `nx serve backend`, `nx test backend`

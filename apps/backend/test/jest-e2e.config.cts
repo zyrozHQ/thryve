@@ -4,6 +4,13 @@ module.exports = {
   rootDir: '..',
   testEnvironment: 'node',
   testMatch: ['<rootDir>/test/**/*.e2e-spec.ts'],
+  // One shared in-memory MongoDB for the whole run (each spec uses its own
+  // database on it) — see test/support/global-setup.ts for why.
+  globalSetup: '<rootDir>/test/support/global-setup.ts',
+  globalTeardown: '<rootDir>/test/support/global-teardown.ts',
+  // Headroom for a cold start: Nest app boot + first Mongo connection in
+  // `beforeAll` can exceed Jest's 5 s default on a cold machine.
+  testTimeout: 30000,
   transform: {
     '^.+\\.[tj]s$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.e2e.json' }],
   },
