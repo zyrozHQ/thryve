@@ -106,6 +106,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 | Images | Cloudflare R2, private bucket, presigned upload/download URLs |
 | Auth | `X-API-Key` on every endpoint except `GET /api/health` |
 | iOS | `Thryve` (bundle `com.dtskill.thryve.habbit.prod`, team `22G49VWYYZ`), distributed via Firebase App Distribution (project `thryve-97996`) |
+| Version | **1.0.0**, git tag `v1.0.0`. Declared in the root `package.json`, `packages/shared-types/package.json`, and `apps/ios/project.yml` (`MARKETING_VERSION`); bump all three together, then tag `v<version>`. See [`CHANGELOG.md`](CHANGELOG.md). |
 
 - **Deploying the backend:** Render deploys `main` on push (auto-deploy is on; it can be switched to manual in the service settings). Env vars — `MONGODB_URI`, `API_KEY`, `APP_TIMEZONE`, `R2_*`, `NODE_ENV=production` — live in the Render dashboard.
 - **Shipping the app:** `pnpm run ios:distribute`. A new device must be registered on team `22G49VWYYZ`, then the Ad Hoc profile regenerated once from Xcode (Organizer → Distribute App → Custom → Release Testing).
