@@ -36,6 +36,17 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [11-02](#11-02--dashboard-weight-trend-chart) | Dashboard Weight Trend Chart | Full-width Weight card below the Dashboard's Apple Health cards: line chart of logged weight, 7D / 30D toggle, logged days connected, latest weight + change in the header, taps into Weight Log |
 | [12-01](#12-01--mandatory-workout-selfie) | Mandatory Workout Selfie | Changes §03: Complete Workout needs every exercise DONE **and** an uploaded selfie; "Take a selfie to complete" hint; camera only with Open Settings on denial; upload failure → Retry; backend returns 409 without a selfie |
 | [12-02](#12-02--share-workout-card) | Share Workout Card | Share on the Completion Summary only: an on-device 9:16 card (selfie, exercise count, Thryve watermark) through the iOS share sheet; visual layout pending the user's design |
+| [13-01](#13-01--admin-api-access--re-seed-protection) | Admin API Access & Re-seed Protection | Separate `ADMIN_API_KEY` for `/admin/*` (also accepted by app endpoints); `source` + `editedFields` on exercises so a re-seed never overwrites hand edits or custom exercises. |
+| [13-02](#13-02--admin-web-app--exercise-browser) | Admin Web App & Exercise Browser | First web frontend, `apps/admin` (React + Vite), run locally via the Vite proxy to the production API; key login; paginated catalog with search, body-part and Missing image/video filters with counts. |
+| [13-03](#13-03--edit-an-exercise) | Edit an Exercise | Edit every field with image/video preview; URLs must be https and directly `image/*` / `video/mp4` (`MediaUrlValidator`); edits recorded in `editedFields`. |
+| [13-04](#13-04--add-custom--hideunhide-exercises) | Add Custom & Hide/Unhide Exercises | Custom exercises (`source: custom`); hide = existing `deletedAt` soft delete; hidden exercises still render in existing plans and sessions. |
+| [13-05](#13-05--plan-the-week-from-admin) | Plan the Week from Admin | Mon–Sun planner in the admin on the existing `/planner/:day` endpoints; catalog picker, duplicate blocking, inline edit, delete. |
+| [13-06](#13-06--missing-media-report--url-import-scripts) | Missing-Media Report & URL Import Scripts | No web search: `media-report` CSV of missing media; `media-import` validates filled-in URLs into a pending `media_suggestions` queue; dry-run; idempotent. |
+| [13-07](#13-07--review-media-suggestions) | Review Media Suggestions | Admin queue: preview, approve (re-validated, written as an edit) or reject, approve-all on page, confirmation before replacing a filled field. |
+| [14-01](#14-01--clone-a-days-plan) | Clone a Day's Plan | "Clone from…" on a Planner day (iPhone and admin): appends another day's exercises with sets/reps/weight, skipping duplicates and hidden exercises; copied/skipped message; cloning into today updates today's workout. |
+| [15-01](#15-01--add--delete-exercises-in-todays-workout) | Add & Delete Exercises in Today's Workout | Today-only changes: "+ Add exercise" (Library picker) and a delete button per card; first change saves today's own list (`customExercises`) so later Planner edits apply from next week; "Customized for today"; works on rest days. |
+| [15-02](#15-02--edit-todays-setsrepsweight) | Edit Today's Sets/Reps/Weight | Inline edit of today's sets/reps/weight (Planner interaction), today only, DONE state untouched. |
+| [15-03](#15-03--swap-an-exercise-in-todays-workout) | Swap an Exercise in Today's Workout | Replace an exercise in place via the Library picker, keeping sets/reps/weight; starts not done; confirmation if it was DONE. |
 
 ---
 
@@ -788,3 +799,446 @@ After completing a workout, the user can share a branded 9:16 image card (their 
 ### Out of scope / open questions
 - **Open: visual layout**, pending the user's design; the story is blocked on it.
 - Direct Instagram Stories integration (Meta SDK); sharing from past workouts; captions or links; date, exercise names or other stats on the card.
+
+---
+
+## 13-01 — Admin API Access & Re-seed Protection
+
+> Designed with the user on 2026-10-08 for release v1.1 (Epic 13 — Exercise Admin). The user's picks: a web admin run locally only; a separate admin key typed at login; direct image/MP4 URLs only; no web search, with media imported from a CSV the owner fills in and approved in the admin.
+
+### Overview
+The admin needs write access the iPhone app must not have, and its edits must survive a re-seed. A second secret, `ADMIN_API_KEY`, guards every `/admin/*` route. Exercises record where they came from (`source`) and which fields were hand-edited (`editedFields`), and the seed respects both.
+
+### Entry points
+- Any request to `/api/admin/*` (from the local admin web app).
+- `nx run backend:seed` / the seed script.
+
+### Preconditions
+- `ADMIN_API_KEY` is set in Render's environment (production) or `.env` (local).
+
+### Flow
+1. The admin sends `X-Admin-Key`. `AdminKeyGuard` compares it in constant time; a match passes, anything else returns 401.
+2. The global `ApiKeyGuard` also accepts a valid `X-Admin-Key`, so the admin can call app endpoints such as `/planner/*`.
+3. On re-seed, each dataset record updates only fields **not** in that document's `editedFields`. Documents with `source: 'custom'` aren't touched. Untouched dataset documents update as before.
+
+### UI states
+- None (API only).
+
+### Edge cases
+- `ADMIN_API_KEY` equal to `API_KEY`, or shorter than 32 characters, fails config validation in production.
+- No `ADMIN_API_KEY` locally: admin routes are open, matching how `API_KEY` behaves in development and e2e.
+- Existing documents have no `source` / `editedFields`; they read as dataset with no edits, so no migration is needed.
+
+### Acceptance criteria
+- [ ] Production refuses to start without a valid `ADMIN_API_KEY`.
+- [ ] `/api/admin/*` returns 401 unless `X-Admin-Key` matches; the app key never grants admin access.
+- [ ] `GET /api/admin/ping` returns 200 with the admin key.
+- [ ] App endpoints accept the admin key.
+- [ ] A re-seed never overwrites fields in `editedFields` and never touches custom exercises; untouched exercises still update.
+
+### Out of scope / open questions
+- Multiple admin users, roles, key rotation from a UI.
+
+---
+
+## 13-02 — Admin Web App & Exercise Browser
+
+> Part of Epic 13 (see [13-01](#13-01--admin-api-access--re-seed-protection) for the decisions).
+
+### Overview
+The project's first web frontend: `apps/admin` (React + Vite, Nx project, `docs/standards/frontend.md` conventions). It runs **only on the owner's laptop** with `nx serve admin`; the Vite dev proxy forwards `/api` to the production API (`ADMIN_API_TARGET`, default `https://thryve.zyrozhq.com`), so there's no hosting and no CORS. Its home page is a browsable table of the whole catalog that surfaces missing media.
+
+### Entry points
+- `http://localhost:<port>` after `nx serve admin`.
+
+### Preconditions
+- Story 13-01 deployed; the owner knows the admin key.
+
+### Flow
+1. **Login:** enter the admin key → `GET /admin/ping` → on 200 the key is saved in `sessionStorage` and the table opens; on 401 an error shows.
+2. **Table:** paginated rows (name, body parts, equipment, image thumbnail, video badge, Custom/Hidden badges), in the Library's `sortPriority` order.
+3. **Filters:** name search, body-part dropdown, and a Missing segmented control (All / Missing image / Missing video / Missing both), each with a count from `GET /admin/exercises/stats` for the current search and body part. A Show hidden toggle includes hidden exercises.
+4. **Sign out** clears the key. Any 401 also returns to login.
+
+### UI states
+- Login: idle · checking · wrong key.
+- Table: loading · results · empty ("No exercises match") · error with Retry.
+
+### Edge cases
+- The key is lost when the tab closes; that's intentional.
+- Counts and the list always use the same filters, so they agree.
+
+### Acceptance criteria
+- [ ] `nx serve admin` runs locally against the production API through the dev proxy, with no CORS change.
+- [ ] The login checks the key via `/admin/ping`, keeps it in `sessionStorage`, shows an error for a wrong key, and Sign out clears it.
+- [ ] The table lists every exercise, paginated, with thumbnail and video badge.
+- [ ] Search and body-part filter combine.
+- [ ] Missing filters show counts that match the database.
+- [ ] Hidden exercises are excluded unless Show hidden is on.
+
+### Out of scope / open questions
+- Public hosting; dark/light theming beyond a simple default.
+
+---
+
+## 13-03 — Edit an Exercise
+
+> Part of Epic 13 (see [13-01](#13-01--admin-api-access--re-seed-protection) for the decisions).
+
+### Overview
+An edit page for any exercise, covering every field including media URLs, with previews. URLs must be **direct, https, `image/*` or `video/mp4`**, because the iOS Exercise Video Demo plays MP4 streams and loads images directly.
+
+### Entry points
+- Clicking a row in the exercise table ([13-02](#13-02--admin-web-app--exercise-browser)).
+
+### Preconditions
+- Logged in to the admin.
+
+### Flow
+1. The form shows: name, body parts (multi-select from `dataset/body_parts.json`), equipment, exercise type (`weight_reps` / `duration` / `distance_duration`), target and synergist muscles, image URL, video URL. An image preview and a `video` element preview sit beside the URL fields.
+2. **Save** → `PATCH /admin/exercises/:id` with the changed fields. The server validates them, and `MediaUrlValidator` checks each URL (https; `HEAD`, falling back to a 1-byte `GET`; 5 s timeout; content type).
+3. Success: every changed field is added to `editedFields` (shown as Edited badges), and a toast confirms.
+4. Failure: the server error is shown on the offending field (`not_https`, `unreachable`, `wrong_type`, `timeout`).
+
+### UI states
+- Form: pristine · dirty · saving · saved · field errors.
+
+### Edge cases
+- Clearing a URL is allowed: the field is unset, recorded in `editedFields`, and the iOS fallbacks apply (image → placeholder).
+- A server that rejects `HEAD` gets the 1-byte `GET` fallback.
+- A redirect to a valid file is accepted; the original URL is stored.
+
+### Acceptance criteria
+- [ ] The edit form covers every field, with image and video previews.
+- [ ] Invalid URLs are rejected with a field-level reason; clearing is allowed.
+- [ ] Name and at least one body part are required; lists come from the dataset.
+- [ ] Changes show in the iPhone Library and Video Demo on next load.
+- [ ] Changed fields are recorded in `editedFields`.
+
+### Out of scope / open questions
+- YouTube or embedded video, uploading files, editing related exercises or sort order.
+
+---
+
+## 13-04 — Add Custom & Hide/Unhide Exercises
+
+> Part of Epic 13 (see [13-01](#13-01--admin-api-access--re-seed-protection) for the decisions).
+
+### Overview
+The owner can add exercises the dataset lacks and hide ones they never want to see. Hide is the existing soft delete (`deletedAt`).
+
+### Entry points
+- The **New exercise** button above the table; **Hide** / **Unhide** on the edit page and on table rows.
+
+### Preconditions
+- Logged in to the admin.
+
+### Flow
+1. **New exercise:** the 13-03 form in create mode (name, body part, exercise type required) → `POST /admin/exercises` → `source: 'custom'`, `relatedExercises: []`, `sortPriority` after the dataset's highest.
+2. **Hide:** confirm → `POST /admin/exercises/:id/hide` sets `deletedAt`. The exercise disappears from the iPhone Library, search, Related Exercises and the Planner add flow.
+3. **Unhide:** on a hidden row (with Show hidden on) → `POST /admin/exercises/:id/unhide`.
+
+### UI states
+- Confirmation dialog for Hide; Custom and Hidden badges in the table.
+
+### Edge cases
+- **A hidden exercise already in a Planner day or a logged workout session** still resolves and renders normally there. The Planner and session lookups must include hidden exercises; today `ExercisesRepository.findByIds` filters them out.
+- The seed never touches custom exercises (13-01).
+
+### Acceptance criteria
+- [ ] New exercise creates a custom exercise that appears in the admin and the iPhone Library.
+- [ ] Custom exercises are labelled and never touched by the seed.
+- [ ] Hide (after confirmation) removes the exercise from the Library, search, related results and the Planner add flow.
+- [ ] Hidden exercises already in a plan still render there.
+- [ ] Unhide restores them everywhere.
+
+### Out of scope / open questions
+- Permanent deletion; hiding from the iPhone app itself.
+
+---
+
+## 13-05 — Plan the Week from Admin
+
+> Part of Epic 13 (see [13-01](#13-01--admin-api-access--re-seed-protection) for the decisions).
+
+### Overview
+A laptop-friendly view of the same weekly Planner the iPhone app uses ([§04](#04--exercise-planner-add-exercise-flow)), built entirely on the existing `/planner/:day` endpoints.
+
+### Entry points
+- The **Planner** item in the admin's navigation.
+
+### Preconditions
+- Logged in; 13-01 deployed (app endpoints accept the admin key).
+
+### Flow
+1. Seven columns, Monday to Sunday, each loaded with `GET /planner/:day`; each card shows name, image and sets/reps/weight.
+2. **Add** in a column opens a catalog picker (13-02's search and body-part filter; hidden excluded) → `POST /planner/:day/exercises` → appended with 3 / 10 / no weight.
+3. Exercises already in that day show "Already in <Day>'s plan" and are disabled; a 409 from the server shows the same message.
+4. **Inline edit** of sets/reps/weight → `PATCH`; **Delete** → `DELETE`.
+
+### UI states
+- Per column: loading · empty ("Rest day — add an exercise") · list · error with Retry.
+
+### Edge cases
+- The plan changed on the phone meanwhile: the admin reloads a column after each change, so it reflects the server.
+- Hidden exercises already in a day render normally (13-04).
+
+### Acceptance criteria
+- [ ] Mon–Sun columns show the same plan as the iPhone Planner.
+- [ ] Add via the catalog picker; duplicates are blocked with "Already in <Day>'s plan".
+- [ ] Inline sets/reps/weight edit with the app's validation.
+- [ ] Remove an exercise from a day.
+- [ ] Changes show on the iPhone Planner and Dashboard on next load.
+
+### Out of scope / open questions
+- Reordering, copying a day, named templates.
+
+---
+
+## 13-06 — Missing-Media Report & URL Import Scripts
+
+> Part of Epic 13 (see [13-01](#13-01--admin-api-access--re-seed-protection) for the decisions). The user chose **no web search**: the owner finds URLs themselves.
+
+### Overview
+Two CLI scripts close the loop between "what's missing" and "what's been found", without touching live data. `media-report` exports a CSV of exercises missing media. `media-import` validates the URLs the owner fills in and stores the valid ones as **pending suggestions** in a new `media_suggestions` collection, for review in [13-07](#13-07--review-media-suggestions).
+
+### Entry points
+- `nx run backend:media-report [--out=<path>]`
+- `nx run backend:media-import --file=<csv> [--dry-run]`
+
+### Preconditions
+- `MONGODB_URI` points at the target database (as for the seed script).
+
+### Flow
+1. `media-report` writes one row per **visible** exercise missing an image or video: `id, name, bodyParts, equipments, missingImage, missingVideo, imageUrl, videoUrl` (the last two blank to fill in).
+2. The owner fills in URLs for some rows.
+3. `media-import` reads the file, skips blank cells and unknown ids, checks each URL with `MediaUrlValidator` (limited concurrency), and upserts valid ones as `pending` (unique on exercise + field + URL). It prints a summary: stored, duplicates, and invalid with reasons.
+4. `--dry-run` does steps 3's validation and summary only.
+
+### UI states
+- Console output only.
+
+### Edge cases
+- The same file imported twice → no duplicate suggestions.
+- A URL suggested for a field the exercise already has → still stored; the reviewer decides (13-07 asks before replacing).
+- A malformed CSV row → reported and skipped; the rest continue.
+
+### Acceptance criteria
+- [ ] `media-report` lists every visible exercise missing media, with fill-in columns.
+- [ ] `media-import` validates URLs and stores valid ones as pending suggestions; it never writes to exercises.
+- [ ] Invalid URLs are reported with reasons and not stored.
+- [ ] `--dry-run` writes nothing.
+- [ ] Re-imports don't duplicate.
+- [ ] Both run against production via `MONGODB_URI`.
+
+### Out of scope / open questions
+- Web search or scraping; copying media into R2. Only media the owner has the right to use should be imported.
+
+---
+
+## 13-07 — Review Media Suggestions
+
+> Part of Epic 13 (see [13-01](#13-01--admin-api-access--re-seed-protection) for the decisions).
+
+### Overview
+The admin queue where imported suggestions ([13-06](#13-06--missing-media-report--url-import-scripts)) are previewed and approved or rejected. Approving is equivalent to a manual edit ([13-03](#13-03--edit-an-exercise)).
+
+### Entry points
+- The **Media suggestions** item in the admin's navigation, with a pending-count badge.
+
+### Preconditions
+- Suggestions exist (from `media-import`).
+
+### Flow
+1. `GET /admin/media-suggestions?status=pending` lists rows: exercise name, field, current value, suggested URL, and a preview (image or `video`).
+2. **Approve** → `POST /:id/approve`: the URL is re-checked, written to the exercise, and added to `editedFields`; the suggestion is marked approved.
+3. **Reject** → `POST /:id/reject`.
+4. **Approve all on this page** → confirmation → `POST /approve-batch`, with a per-item result summary.
+
+### UI states
+- List: loading · pending rows · empty ("No pending suggestions") · per-row saving / error.
+
+### Edge cases
+- **Field already filled** (edited meanwhile): approve returns 409 → "Replace the current URL?" → approve with `replace=true`.
+- **URL now broken:** approve fails re-validation → error shown; the suggestion stays pending.
+- **Several suggestions for one field:** approving one leaves the others pending; a later approve would hit the filled-field confirmation.
+
+### Acceptance criteria
+- [ ] Pending suggestions are listed with previews and a count.
+- [ ] Approve writes the URL plus `editedFields` and marks it approved; the exercise leaves the Missing filter.
+- [ ] Reject marks it rejected.
+- [ ] Approve all on this page works after a confirmation.
+- [ ] Re-validation failure keeps the suggestion pending with an error.
+- [ ] A filled field asks before replacing.
+
+### Out of scope / open questions
+- Editing a suggested URL in the queue; automatic approval.
+
+---
+
+## 14-01 — Clone a Day's Plan
+
+> Designed with the user on 2026-10-08 for release v1.1 (Epic 14 — Planner Enhancements). The user's picks: **"Clone from…"** on the day being filled (not "copy to"); clone **always appends** and skips duplicates, never replacing; sets, reps and weight are copied; available on the iPhone and in the admin's weekly planner ([13-05](#13-05--plan-the-week-from-admin)).
+
+### Overview
+Fill a day's plan by copying another day's exercises into it, instead of adding them one at a time ([§04](#04--exercise-planner-add-exercise-flow)).
+
+### Entry points
+- **iPhone Exercise Planner:** a "Clone from…" action for the currently selected day.
+- **Admin weekly planner:** "Clone from…" on each day column.
+
+### Preconditions
+- At least one other day has exercises.
+
+### Flow
+1. On the target day (e.g. Thursday), the user taps **Clone from…**.
+2. A picker lists the other six days with their exercise counts ("Monday · 6 exercises"). Days with no exercises are disabled; the target day isn't listed.
+3. Picking a source → `POST /planner/:day/clone-from/:sourceDay`.
+4. The server appends a copy of each source entry (same exercise, sets, reps and weight; new entry id) to the **end** of the target, in the source's order. It skips exercises already in the target (the existing one-per-day rule) and exercises hidden through the admin ([13-04](#13-04--add-custom--hideunhide-exercises)). The target day is created if it had no plan yet.
+5. The day refreshes, and a message reports the result: **"Copied 5 exercises from Monday · 2 already in Thursday were skipped"**. When nothing is new: **"Nothing to copy — Thursday already has all of Monday's exercises."**
+
+### UI states
+- Picker: loading counts · list · error with Retry.
+- Cloning: in progress (action disabled) · success message · error message (the day is unchanged).
+
+### Edge cases
+- **Cloning into today:** today's workout is read live from today's plan, so it changes immediately — **unless today already has its own customized list** ([15-01](#15-01--add--delete-exercises-in-todays-workout)), in which case the clone only changes the weekly plan and today keeps its list. Exercises already marked DONE stay done; new ones appear not done, so COMPLETE WORKOUT locks again until they're done. This matches the "editable all day" rule ([§06](#06--workout-tab-dashboard--todays-list-refinements)).
+- **Independence:** cloned entries are separate copies. Editing or deleting them never touches the source day, and vice versa.
+- **Source emptied meanwhile** (e.g. changed on the other device): 200 with `copied: 0` and the "nothing to copy" message.
+- **Source equals target, or an invalid day:** 400 (the UI never offers these).
+- **Hidden exercises in the source:** skipped and counted (`skippedHidden`); the message mentions them if there are any.
+
+### Acceptance criteria
+- [ ] The iPhone Planner has "Clone from…" for the selected day, with a picker of the other six days showing counts; empty days are disabled.
+- [ ] Cloning appends the source's exercises, in order, with sets/reps/weight; nothing in the target is removed or changed.
+- [ ] Duplicates are skipped, with a copied/skipped message; the all-duplicates case says "Nothing to copy".
+- [ ] Cloned entries are independent of the source.
+- [ ] Cloning into today updates today's workout immediately, keeping existing DONE state.
+- [ ] The admin's weekly planner offers the same action on each day column, using the same endpoint.
+
+### Out of scope / open questions
+- Replacing a day's plan; copying to several days at once; reordering; named workout templates.
+
+---
+
+## 15-01 — Add & Delete Exercises in Today's Workout
+
+> Designed with the user on 2026-10-08 for release v1.1 (Epic 15 — Flexible Today's Workout). The user's picks:
+> - Changes apply to **today only**.
+> - The first change saves **today's own copy** of the list, so later Planner edits apply from next week.
+> - Add via **"+ Add exercise"** on Today's list.
+> - Each card gets a **dedicated delete button**.
+> - Editing sets/reps/weight ([15-02](#15-02--edit-todays-setsrepsweight)) and Swap ([15-03](#15-03--swap-an-exercise-in-todays-workout)) are in scope too.
+
+### Overview
+Today's Exercise List has so far been read live from the weekday's Planner entries ([§06](#06--workout-tab-dashboard--todays-list-refinements)). With this story, the user can add and delete exercises for today. On the first change, today's workout session stores **its own copy** of the list (`customExercises`), and from then on today reads that copy instead of the Planner.
+
+### Entry points
+- **Today's Exercise List:** a "+ Add exercise" button below the list (and in the rest-day state); a delete button on each exercise card.
+
+### Preconditions
+- It's today's list. Past and future days ([08-03](#08-03--calendar-day-workout-view)) stay read-only.
+
+### Flow
+1. **Add:** "+ Add exercise" opens the Library as a picker (search, body-part filter). Exercises already in today's list show "Already in today's workout", disabled. Picking one → `POST /workout-sessions/today/exercises` → appended to the end with 3 sets / 10 reps / no weight, not done.
+2. **Delete:** the card's delete button → confirmation "Remove <name> from today's workout?" → `DELETE /workout-sessions/today/exercises/:exerciseId` → removed, along with its DONE mark.
+3. **First change of the day:** the server copies today's Planner entries into `customExercises`, then applies the change. Today now shows **"Customized for today"**.
+4. **Afterwards:** every view of today uses the custom list: Today's list, the Dashboard card count, COMPLETE WORKOUT's gate, the week strip, and that day's Ledger entry and Session Detail. Planner edits to this weekday, including [14-01](#14-01--clone-a-days-plan) Clone from, apply from next week.
+
+### UI states
+- "Customized for today" label (only when today has its own list).
+- Picker: loading · list · empty search · error.
+- Delete confirmation; per-action saving and error states.
+
+### Edge cases
+- **Rest day:** "+ Add exercise" is available. The first add creates today's own list, and today becomes a workout day (the Dashboard card switches from REST DAY).
+- **Deleting every exercise:** today shows the rest-day state with "+ Add exercise"; COMPLETE WORKOUT is hidden.
+- **Workout already completed today:** changes are still allowed (the list stays editable all day). Adding re-locks COMPLETE WORKOUT until the new exercise is DONE, and `completedAt` stands, as with un-marking ([§06](#06--workout-tab-dashboard--todays-list-refinements)).
+- **Mandatory selfie** ([12-01](#12-01--mandatory-workout-selfie)) is unaffected.
+- **Past sessions** without `customExercises` keep reading the Planner as before; no migration.
+- **Hidden exercises** ([13-04](#13-04--add-custom--hideunhide-exercises)) can't be added.
+
+### Acceptance criteria
+- [ ] "+ Add exercise" opens the Library picker and appends the chosen exercise with 3/10/no weight, not done.
+- [ ] Duplicates are blocked ("Already in today's workout").
+- [ ] Each card's delete button removes the exercise after confirmation, along with its DONE mark.
+- [ ] Changes affect today only; the Planner is unchanged and next week follows the plan.
+- [ ] After the first change, "Customized for today" shows and later Planner edits no longer change today.
+- [ ] COMPLETE WORKOUT, the Dashboard count, and the Ledger / Session Detail use today's list.
+- [ ] On a rest day, adding turns today into a workout day.
+
+### Out of scope / open questions
+- Changing past or future days; "Reset to plan"; reordering today's list; saving today's changes back into the plan.
+
+---
+
+## 15-02 — Edit Today's Sets/Reps/Weight
+
+> Part of Epic 15 (see [15-01](#15-01--add--delete-exercises-in-todays-workout) for the decisions).
+
+### Overview
+Change an exercise's sets, reps or weight for today only, using the same inline stat-grid edit as the Planner ([05-03 / §04](#04--exercise-planner-add-exercise-flow)).
+
+### Entry points
+- The sets/reps/weight area on a Today's Exercise List card. The DONE pill still toggles, and the rest of the card still opens Exercise Video Demo.
+
+### Preconditions
+- It's today's list.
+
+### Flow
+1. Tapping the stat area makes sets/reps/weight editable in place.
+2. Save → `PATCH /workout-sessions/today/exercises/:exerciseId/targets` (customizes today first if needed) → today's values update; the Planner is unchanged.
+
+### UI states
+- Inline edit · saving · validation error (same rules as the Planner).
+
+### Edge cases
+- DONE state is untouched by an edit.
+- The edited values show in today's Session Detail / Ledger.
+
+### Acceptance criteria
+- [ ] Inline edit of sets/reps/weight on today's cards, with the Planner's validation.
+- [ ] Today's values change; the Planner doesn't.
+- [ ] Editing customizes today (15-01 rules).
+- [ ] DONE state is unchanged.
+- [ ] The Session Detail reflects the edited values.
+
+### Out of scope / open questions
+- Logging performed reps/weight set by set.
+
+---
+
+## 15-03 — Swap an Exercise in Today's Workout
+
+> Part of Epic 15 (see [15-01](#15-01--add--delete-exercises-in-todays-workout) for the decisions).
+
+### Overview
+Replace one exercise in today's list with another, in the same position, keeping its sets/reps/weight. Useful when a machine is busy or for a variation.
+
+### Entry points
+- A **Swap** action on each Today's Exercise List card.
+
+### Preconditions
+- It's today's list.
+
+### Flow
+1. Swap → the same Library picker as 15-01 (exercises already in today's list are disabled).
+2. If the exercise being swapped is DONE, a confirmation explains that its DONE mark will be cleared.
+3. Pick → `POST /workout-sessions/today/exercises/:exerciseId/swap` `{ newExerciseId }` → the entry is replaced in place, with sets/reps/weight kept, not done; today is customized.
+
+### UI states
+- Picker; DONE confirmation; saving and error.
+
+### Edge cases
+- The new exercise is already in today's list → blocked in the picker; the server returns 409.
+- A hidden or unknown new exercise → 404.
+
+### Acceptance criteria
+- [ ] Swap opens the Library picker.
+- [ ] The replacement keeps position and sets/reps/weight and starts not done.
+- [ ] Exercises already in today's list can't be chosen.
+- [ ] Swapping a DONE exercise asks for confirmation.
+- [ ] The swap affects today only and customizes today.
+
+### Out of scope / open questions
+- Suggested alternatives (e.g. same muscle group); swapping in the weekly plan.

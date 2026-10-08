@@ -18,6 +18,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 |---|---|
 | iOS | Swift, SwiftUI — **current build focus** |
 | Android | Kotlin, Jetpack Compose — planned, but deferred; not active scope right now |
+| Admin web app | React + Vite (`apps/admin`) — run locally only (`nx serve admin`) against the production API; planned in Epic 13 (release v1.1) |
 | Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
 | Backend hosting | Render web service `thryve-backend` (Thryve workspace, Singapore) at **https://thryve.zyrozhq.com** — HTTPS only, every endpoint except `GET /api/health` needs the `X-API-Key` header |
 | API style | REST + RFC 9457 Problem Details ([`docs/standards/api.md`](docs/standards/api.md)) |
@@ -136,7 +137,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 | [`docs/standards/backend.md`](docs/standards/backend.md) | NestJS layered architecture |
 | [`docs/standards/api.md`](docs/standards/api.md) | Response shapes, RFC 9457 errors |
 | [`docs/standards/monorepo.md`](docs/standards/monorepo.md) | Nx/pnpm workspace conventions |
-| [`docs/standards/frontend.md`](docs/standards/frontend.md) | React web-frontend architecture — unused here, this project has no web frontend |
+| [`docs/standards/frontend.md`](docs/standards/frontend.md) | React web-frontend architecture — applies to the local admin web app (`apps/admin`, Epic 13, not built yet) |
 | [`AGENTS.md`](AGENTS.md) (symlinked as `CLAUDE.md`) | Agent workflow: TDD cycle, canonical code patterns, engineering gotchas |
 
 ## Progress
