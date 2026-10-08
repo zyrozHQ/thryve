@@ -9,6 +9,7 @@
 Added 2026-09-29 at the user's request, after the original 11 epics were built. Spec: [`docs/spec/spec.md#11-01`](../../spec/spec.md#11-01--log-todays-weight).
 
 * **Execution Order:** Epic 11 (added after the MVP plan)
+* **Jira:** [THRYV-142](https://zyrozhq.atlassian.net/browse/THRYV-142)
 * **Depends On:** Epic 09 (Settings screen, Profile module)
 
 ---

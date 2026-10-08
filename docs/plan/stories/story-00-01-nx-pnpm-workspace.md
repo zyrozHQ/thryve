@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The very first piece of infrastructure — establishes the repo layout `README.md`'s Tech Stack commits to (top-level `ios/`, `android/`, `backend/` siblings; `backend/` the only Nx-managed app) per `docs/standards/monorepo.md`.
 
+* **Jira:** [THRYV-3](https://zyrozhq.atlassian.net/browse/THRYV-3)
 * **Epic / Parent:** [Epic 00 — Foundation & Tooling](../epics/epic-00-foundation-tooling.md)
 * **Depends On:** None
 

@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`: tapping the stat grid makes Sets/Reps/Weight editable in place — no separate edit screen.
 
+* **Jira:** [THRYV-73](https://zyrozhq.atlassian.net/browse/THRYV-73)
 * **Epic / Parent:** [Epic 05 — Weekly Exercise Planning](../epics/epic-05-weekly-exercise-planning.md)
 * **Depends On:** [Story 05-02 — Add an Exercise to a Day's Plan](./story-05-02-add-exercise-to-plan.md)
 

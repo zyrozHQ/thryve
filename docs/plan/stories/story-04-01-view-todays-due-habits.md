@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The Dashboard's Daily Habits preview, per `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: despite the Stitch mock showing only 1–2 rows, this is the **complete list** of today's due habits (0 to N), computed **dynamically** from each habit's schedule at request time — not pre-materialized. Per `docs/spec/spec.md#08--habits-tab-gap-closing`: zero due habits shows an empty-state message as a tappable link to the Habits tab.
 
+* **Jira:** [THRYV-57](https://zyrozhq.atlassian.net/browse/THRYV-57)
 * **Epic / Parent:** [Epic 04 — Daily Habit Tracking](../epics/epic-04-daily-habit-tracking.md)
 * **Depends On:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md) (habits must exist); [Story 00-04 — iOS App Shell & 4-Tab Navigation](./story-00-04-ios-app-shell-navigation.md)
 

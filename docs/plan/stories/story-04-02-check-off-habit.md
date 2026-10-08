@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: a database completion entry is written **only on actual completion** — nothing is written just for being due/pending. Checking off is **reversible same-day**; only once the day rolls over does that date's state become fixed/historical.
 
+* **Jira:** [THRYV-58](https://zyrozhq.atlassian.net/browse/THRYV-58)
 * **Epic / Parent:** [Epic 04 — Daily Habit Tracking](../epics/epic-04-daily-habit-tracking.md)
 * **Depends On:** [Story 04-01 — View Today's Due Habits on Dashboard](./story-04-01-view-todays-due-habits.md)
 

@@ -9,6 +9,7 @@
 Implements the full model from `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: dynamic due-list computation for today/future, completion-only DB writes, past dates read from storage, an end-of-day "missed" sweep, and independent per-day streaks.
 
 * **Execution Order:** Epic 04 of 10
+* **Jira:** [THRYV-56](https://zyrozhq.atlassian.net/browse/THRYV-56)
 * **Depends On:** Epic 03 (Habit Management) — habits must exist before they can be tracked. Epic 00 (Foundation & Tooling) for the Dashboard shell.
 
 ---

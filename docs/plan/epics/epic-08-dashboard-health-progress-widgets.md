@@ -9,6 +9,7 @@
 Covers the remaining `docs/spec/idea.md` Dashboard bullets, with the ring-to-metric mapping and iOS-only scope decision from `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`.
 
 * **Execution Order:** Epic 08 of 10
+* **Jira:** [THRYV-118](https://zyrozhq.atlassian.net/browse/THRYV-118)
 * **Depends On:** Epic 00 (Foundation & Tooling) for the Dashboard shell. Best sequenced after Epics 04/06 so the screen it's polishing already has its other widgets in place, though not a hard technical dependency.
 
 ---

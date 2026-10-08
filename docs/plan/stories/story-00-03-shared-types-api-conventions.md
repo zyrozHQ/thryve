@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Codifies `docs/standards/api.md`'s response shapes as actual TypeScript types, per `docs/standards/monorepo.md`'s "Shared TypeScript Types" convention — `ApiSuccess<T>`, pagination `meta`, and the Problem Details error shape.
 
+* **Jira:** [THRYV-5](https://zyrozhq.atlassian.net/browse/THRYV-5)
 * **Epic / Parent:** [Epic 00 — Foundation & Tooling](../epics/epic-00-foundation-tooling.md)
 * **Depends On:** [Story 00-02 — Backend Application Scaffold & Health Check](./story-00-02-backend-scaffold-health-check.md)
 

@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s Progress-tab home screen, renamed and simplified in `docs/spec/spec.md#10--progress-tab-settings-simplification` (the never-designed "Performance" section is dropped entirely).
 
 * **Execution Order:** Epic 09 of 10
+* **Jira:** [THRYV-130](https://zyrozhq.atlassian.net/browse/THRYV-130)
 * **Depends On:** Epic 00 (Foundation & Tooling); Epic 01 (Onboarding) for the Physical Baseline data this screen lets the user edit.
 
 ---

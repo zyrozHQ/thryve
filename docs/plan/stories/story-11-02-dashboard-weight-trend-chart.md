@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Requested by the user on 2026-09-29 — full spec: [`docs/spec/spec.md#11-02`](../../spec/spec.md#11-02--dashboard-weight-trend-chart). The Dashboard trend that Story 11-01's weight log was for.
 
+* **Jira:** [THRYV-145](https://zyrozhq.atlassian.net/browse/THRYV-145)
 * **Epic / Parent:** [Epic 11 — Weight Tracking](../epics/epic-11-weight-tracking.md)
 * **Depends On:** [Story 11-01 — Log Today's Weight](./story-11-01-log-todays-weight.md)
 

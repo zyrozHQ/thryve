@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The Refined Monolith Planner per `docs/spec/idea.md`: header with `PLAN_MODE` badge, M/T/W/T/F/S/S day selector, a vertical stack of exercise cards (photo banner, index badge, name, Sets/Reps/Weight stat grid) for the selected day. Keeps the Progress tab highlighted in the bottom nav (nested screen, not a tab root).
 
+* **Jira:** [THRYV-71](https://zyrozhq.atlassian.net/browse/THRYV-71)
 * **Epic / Parent:** [Epic 05 — Weekly Exercise Planning](../epics/epic-05-weekly-exercise-planning.md)
 * **Depends On:** [Epic 02 — Exercise Library Foundation](../epics/epic-02-exercise-library-foundation.md); [Story 00-04 — iOS App Shell & 4-Tab Navigation](./story-00-04-ios-app-shell-navigation.md)
 

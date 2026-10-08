@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Stands up `backend/` per `docs/standards/backend.md`'s folder structure — `core/config`, `core/database`, `core/exceptions`, `core/interceptors`, `core/middleware` — and proves the whole chain (env config → DB connection → global pipes → response shape) actually works end-to-end via one real endpoint.
 
+* **Jira:** [THRYV-4](https://zyrozhq.atlassian.net/browse/THRYV-4)
 * **Epic / Parent:** [Epic 00 — Foundation & Tooling](../epics/epic-00-foundation-tooling.md)
 * **Depends On:** [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](./story-00-01-nx-pnpm-workspace.md)
 

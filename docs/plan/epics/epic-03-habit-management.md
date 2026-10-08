@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s "Icon-Anchored List" and "Edit Existing" screens, redesigned scheduling from `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`, and the gap-closing decisions from `docs/spec/spec.md#08--habits-tab-gap-closing`.
 
 * **Execution Order:** Epic 03 of 10
+* **Jira:** [THRYV-1](https://zyrozhq.atlassian.net/browse/THRYV-1)
 * **Depends On:** Epic 00 (Foundation & Tooling).
 
 ---

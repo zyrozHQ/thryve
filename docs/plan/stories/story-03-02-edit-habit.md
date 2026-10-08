@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Same Edit Existing form as Story 03-01, in edit mode — pre-filled, reached by tapping a habit row on the Habits list.
 
+* **Jira:** [THRYV-40](https://zyrozhq.atlassian.net/browse/THRYV-40)
 * **Epic / Parent:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md)
 * **Depends On:** [Story 03-01 — Create a New Habit](./story-03-01-create-habit.md)
 

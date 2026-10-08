@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s Planner card: each exercise card has a **DELETE** button.
 
+* **Jira:** [THRYV-74](https://zyrozhq.atlassian.net/browse/THRYV-74)
 * **Epic / Parent:** [Epic 05 — Weekly Exercise Planning](../epics/epic-05-weekly-exercise-planning.md)
 * **Depends On:** [Story 05-02 — Add an Exercise to a Day's Plan](./story-05-02-add-exercise-to-plan.md)
 

@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Establishes the SwiftUI project and MVVM base (`docs/standards/ios.md`) and the bottom tab bar confirmed in `docs/spec/idea.md`'s "App launch flow & navigation": Workout (`fitness_center`, active by default), Habits (`check_circle`), Library (`menu_book`), Progress (`insights`). Each tab's root screen is an empty container at this stage — later epics fill them in.
 
+* **Jira:** [THRYV-6](https://zyrozhq.atlassian.net/browse/THRYV-6)
 * **Epic / Parent:** [Epic 00 — Foundation & Tooling](../epics/epic-00-foundation-tooling.md)
 * **Depends On:** [Story 00-02 — Backend Application Scaffold & Health Check](./story-00-02-backend-scaffold-health-check.md) (so the networking layer has something real to point at, even if unused this story).
 

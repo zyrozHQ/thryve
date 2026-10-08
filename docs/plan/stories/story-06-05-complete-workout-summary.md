@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#03` and `#06`: COMPLETE WORKOUT is disabled/hidden until every exercise is DONE; un-marking any exercise afterward re-disables it. Tapping it opens the Completion Summary (Exercise Count + selfie if taken), whose Done action logs the session to the Ledger. Re-completing after edits **updates the same day's Ledger entry in place** — never a duplicate.
 
+* **Jira:** [THRYV-93](https://zyrozhq.atlassian.net/browse/THRYV-93)
 * **Epic / Parent:** [Epic 06 — Workout Execution](../epics/epic-06-workout-execution.md)
 * **Depends On:** [Story 06-02 — Mark an Exercise Done / Undone](./story-06-02-mark-exercise-done.md); [Story 06-04 — Capture a Workout Selfie](./story-06-04-capture-workout-selfie.md)
 

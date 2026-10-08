@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The Edit Existing form in create mode, per `docs/spec/idea.md` and `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`/`#08--habits-tab-gap-closing`: Habit Name, 6-option Icon picker (water drop, flame, dumbbell, meditating figure, book, pill), Repeat (Daily or Specific Days multi-select day chips), Time of Day, Reminders (Enable Notifications + Remind Me Before). DELETE HABIT is hidden in create mode.
 
+* **Jira:** [THRYV-39](https://zyrozhq.atlassian.net/browse/THRYV-39)
 * **Epic / Parent:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md)
 * **Depends On:** [Story 00-02 — Backend Application Scaffold & Health Check](./story-00-02-backend-scaffold-health-check.md); [Story 00-04 — iOS App Shell & 4-Tab Navigation](./story-00-04-ios-app-shell-navigation.md)
 

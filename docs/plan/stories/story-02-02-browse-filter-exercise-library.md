@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s "Immersive Exercise Library" and `docs/spec/spec.md#09--library-tab-data-reconciliation`: a search bar plus filter chips matching the real `body_parts` taxonomy exactly (15 categories with actual data, no grouping), **All** default-selected, active/inactive chip styling only (no per-category colors), full-bleed row list with neutral (uncolored) muscle-group tags.
 
+* **Jira:** [THRYV-28](https://zyrozhq.atlassian.net/browse/THRYV-28)
 * **Epic / Parent:** [Epic 02 — Exercise Library Foundation](../epics/epic-02-exercise-library-foundation.md)
 * **Depends On:** [Story 02-01 — Exercise Dataset Seeded into MongoDB](./story-02-01-exercise-dataset-seeded.md); [Story 00-04 — iOS App Shell & 4-Tab Navigation](./story-00-04-ios-app-shell-navigation.md)
 

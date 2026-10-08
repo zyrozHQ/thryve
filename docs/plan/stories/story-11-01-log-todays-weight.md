@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Designed with the user on 2026-09-29 — full spec: [`docs/spec/spec.md#11-01`](../../spec/spec.md#11-01--log-todays-weight). A **Weight Log** row in the Progress tab's tools group opens a Weight Log screen: today's entry at the top, past entries below.
 
+* **Jira:** [THRYV-144](https://zyrozhq.atlassian.net/browse/THRYV-144)
 * **Epic / Parent:** [Epic 11 — Weight Tracking](../epics/epic-11-weight-tracking.md)
 * **Depends On:** [Story 09-01 — View & Edit Profile](./story-09-01-view-edit-profile.md) (Settings screen, Profile module)
 

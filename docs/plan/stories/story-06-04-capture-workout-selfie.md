@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#03--workout-completion--selfie-spec`: the header Selfie button is available any time during the session, not gated on exercise completion. Opens the camera, then a preview step (retake/confirm) — never auto-saved. Only one selfie per session; tapping again replaces it.
 
+* **Jira:** [THRYV-92](https://zyrozhq.atlassian.net/browse/THRYV-92)
 * **Epic / Parent:** [Epic 06 — Workout Execution](../epics/epic-06-workout-execution.md)
 * **Depends On:** [Story 06-01 — View Dashboard Workout Card & Open Today's Exercise List](./story-06-01-dashboard-workout-card-todays-list.md)
 

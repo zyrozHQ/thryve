@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#08--habits-tab-gap-closing`: DELETE HABIT is hidden entirely in create mode, shown only in edit mode, and requires a confirmation prompt before deleting — an irreversible, full removal of the habit and its history (a deliberate exception to `docs/standards/backend.md`'s soft-delete-by-default convention).
 
+* **Jira:** [THRYV-41](https://zyrozhq.atlassian.net/browse/THRYV-41)
 * **Epic / Parent:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md)
 * **Depends On:** [Story 03-02 — Edit an Existing Habit](./story-03-02-edit-habit.md)
 

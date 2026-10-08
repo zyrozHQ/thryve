@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s "5. Splash" pillar: a "boot sequence" screen (wordmark, tagline, centerpiece logo, animated progress bar with cycling status lines, ambient HUD effects) shown on **every** launch — first launch routes to Onboarding after, every other launch routes straight to Dashboard.
 
+* **Jira:** [THRYV-15](https://zyrozhq.atlassian.net/browse/THRYV-15)
 * **Epic / Parent:** [Epic 01 — Onboarding](../epics/epic-01-onboarding.md)
 * **Depends On:** [Story 00-04 — iOS App Shell & 4-Tab Navigation](./story-00-04-ios-app-shell-navigation.md)
 

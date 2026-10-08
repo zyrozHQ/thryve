@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The shared Exercise Video Demo screen per `docs/spec/idea.md` and `docs/spec/spec.md#09--library-tab-data-reconciliation`: video section omitted when `videoUrl` is absent (~41.6% of exercises), Target Muscles card omitted when `targetMuscles` is absent (~14%), Description/Instructions/Key Tips dropped entirely (0% populated). From the Library entry point, the CTA reads "ADD TO CURRENT WORKOUT."
 
+* **Jira:** [THRYV-29](https://zyrozhq.atlassian.net/browse/THRYV-29)
 * **Epic / Parent:** [Epic 02 — Exercise Library Foundation](../epics/epic-02-exercise-library-foundation.md)
 * **Depends On:** [Story 02-02 — Browse & Filter Exercise Library](./story-02-02-browse-filter-exercise-library.md)
 

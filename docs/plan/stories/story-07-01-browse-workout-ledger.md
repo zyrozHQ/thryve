@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`: search bar, date-range filter dropdown, rows (type icon, name, STRENGTH tag, date/time, ⋮ menu, single Exercise Count stat), most-recent entry visually emphasized, paginated via "LOAD PREVIOUS LOGS."
 
+* **Jira:** [THRYV-110](https://zyrozhq.atlassian.net/browse/THRYV-110)
 * **Epic / Parent:** [Epic 07 — Workout History](../epics/epic-07-workout-history.md)
 * **Depends On:** [Story 06-05 — Complete a Workout & View Completion Summary](../stories/story-06-05-complete-workout-summary.md)
 

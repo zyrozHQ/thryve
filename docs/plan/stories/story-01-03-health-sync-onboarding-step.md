@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Onboarding Step 02/02, fully redesigned in `docs/spec/spec.md#05--onboarding-health-sync-screen`: renamed "Health Sync" (`STAGE 02 // SYNC PROTOCOL`), just the Apple Health Integration card (Auto-Sync toggle with a brief sync animation + live metric mirror grid) — the source's undesigned habit-picker section is dropped entirely, since habits start empty.
 
+* **Jira:** [THRYV-17](https://zyrozhq.atlassian.net/browse/THRYV-17)
 * **Epic / Parent:** [Epic 01 — Onboarding](../epics/epic-01-onboarding.md)
 * **Depends On:** [Story 01-02 — Physical Baseline & Weight Goals](./story-01-02-physical-baseline-weight-goals.md)
 

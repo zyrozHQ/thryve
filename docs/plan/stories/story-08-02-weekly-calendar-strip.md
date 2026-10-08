@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`: horizontal-scroll day chips (Mon–Sun); today scaled up + glowing; each day carries a small status dot (workout logged, rest day shows a moon icon instead).
 
+* **Jira:** [THRYV-120](https://zyrozhq.atlassian.net/browse/THRYV-120)
 * **Epic / Parent:** [Epic 08 — Dashboard Health & Progress Widgets](../epics/epic-08-dashboard-health-progress-widgets.md)
 * **Depends On:** [Story 06-05 — Complete a Workout & View Completion Summary](./story-06-05-complete-workout-summary.md) (needs logged sessions to reflect)
 

@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s "App launch flow & navigation" and "3. Onboarding"/"5. Splash" pillars, plus the Health Sync redesign in `docs/spec/spec.md#05--onboarding-health-sync-screen`.
 
 * **Execution Order:** Epic 01 of 10
+* **Jira:** [THRYV-14](https://zyrozhq.atlassian.net/browse/THRYV-14)
 * **Depends On:** Epic 00 (Foundation & Tooling) — needs the iOS app shell and backend scaffold to exist.
 
 ---

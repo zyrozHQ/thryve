@@ -9,6 +9,7 @@
 Backs the Habits' Reminders feature (`docs/spec/idea.md`'s Edit Existing form). Originally planned on Firebase Cloud Messaging; switched to local notifications (user decision, 2026-09-28) — see the Tech Stack row in `docs/spec/idea.md`.
 
 * **Execution Order:** Epic 10 of 10 (last)
+* **Jira:** [THRYV-141](https://zyrozhq.atlassian.net/browse/THRYV-141)
 * **Depends On:** Epic 03 (Habit Management) — reminder settings live on the habit config. Epic 00 for the backend scaffold.
 
 ---

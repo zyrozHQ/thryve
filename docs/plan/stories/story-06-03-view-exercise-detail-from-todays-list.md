@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements` and `idea.md`: tapping anywhere on the card except the DONE pill opens the shared Exercise Video Demo screen. Reached from this entry point, the CTA is **suppressed entirely** — the exercise is already part of today's workout.
 
+* **Jira:** [THRYV-91](https://zyrozhq.atlassian.net/browse/THRYV-91)
 * **Epic / Parent:** [Epic 06 — Workout Execution](../epics/epic-06-workout-execution.md)
 * **Depends On:** [Story 06-02 — Mark an Exercise Done / Undone](./story-06-02-mark-exercise-done.md); [Story 02-03 — View Exercise Detail](./story-02-03-view-exercise-detail.md)
 

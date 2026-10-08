@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s "Refined Monolith Planner" and the full add-exercise flow designed in `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`.
 
 * **Execution Order:** Epic 05 of 10
+* **Jira:** [THRYV-70](https://zyrozhq.atlassian.net/browse/THRYV-70)
 * **Depends On:** Epic 02 (Exercise Library Foundation) — adding an exercise means browsing the Library.
 
 ---

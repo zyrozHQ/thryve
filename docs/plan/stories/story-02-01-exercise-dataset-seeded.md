@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#09--library-tab-data-reconciliation`: the exercise catalog is seeded from `dataset/massaged_excersise.json` (5,125 exercises) into our own MongoDB — not called live from an external API, read-only in-app, reseedable when the source dataset changes.
 
+* **Jira:** [THRYV-27](https://zyrozhq.atlassian.net/browse/THRYV-27)
 * **Epic / Parent:** [Epic 02 — Exercise Library Foundation](../epics/epic-02-exercise-library-foundation.md)
 * **Depends On:** [Story 00-02 — Backend Application Scaffold & Health Check](./story-00-02-backend-scaffold-health-check.md)
 

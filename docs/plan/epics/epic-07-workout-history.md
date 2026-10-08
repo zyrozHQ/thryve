@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s "Workout Ledger / History" and "Workout Session Detail" screens.
 
 * **Execution Order:** Epic 07 of 10
+* **Jira:** [THRYV-109](https://zyrozhq.atlassian.net/browse/THRYV-109)
 * **Depends On:** Epic 06 (Workout Execution) — sessions must be completable before there's history to browse.
 
 ---

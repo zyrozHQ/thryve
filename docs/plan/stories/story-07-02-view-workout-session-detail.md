@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`: Workout Session Detail shows the selfie (if taken) plus the same stat as the Ledger row (Exercise Count). Nothing on this screen is editable — no deleting/replacing the selfie, no re-opening the session.
 
+* **Jira:** [THRYV-111](https://zyrozhq.atlassian.net/browse/THRYV-111)
 * **Epic / Parent:** [Epic 07 — Workout History](../epics/epic-07-workout-history.md)
 * **Depends On:** [Story 07-01 — Browse Workout Ledger / History](./story-07-01-browse-workout-ledger.md)
 

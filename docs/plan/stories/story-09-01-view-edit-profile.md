@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s Settings screen (renamed from "Performance & Settings" in `docs/spec/spec.md#10--progress-tab-settings-simplification`): Profile card — avatar photo, name, inline edit affordance.
 
+* **Jira:** [THRYV-131](https://zyrozhq.atlassian.net/browse/THRYV-131)
 * **Epic / Parent:** [Epic 09 — Settings & Profile](../epics/epic-09-settings-profile.md)
 * **Depends On:** [Story 01-02 — Physical Baseline & Weight Goals](./story-01-02-physical-baseline-weight-goals.md) (this story edits what that one captured)
 

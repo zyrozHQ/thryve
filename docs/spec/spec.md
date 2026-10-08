@@ -34,6 +34,8 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [08-03](#08-03--calendar-day-workout-view) | Calendar Day Workout View | Weekly Calendar Strip days become tappable: today opens the interactive Today's Exercise List; any other day opens a read-only version (planned exercises, past-day DONE status and selfie, exercise detail on tap, no actions) |
 | [11-01](#11-01--log-todays-weight) | Log Today's Weight | Daily body-weight log from Settings → Weight Log: one entry per day (kg), editable only today, past entries read-only, no future dates; syncs the profile's current weight |
 | [11-02](#11-02--dashboard-weight-trend-chart) | Dashboard Weight Trend Chart | Full-width Weight card below the Dashboard's Apple Health cards: line chart of logged weight, 7D / 30D toggle, logged days connected, latest weight + change in the header, taps into Weight Log |
+| [12-01](#12-01--mandatory-workout-selfie) | Mandatory Workout Selfie | Changes §03: Complete Workout needs every exercise DONE **and** an uploaded selfie; "Take a selfie to complete" hint; camera only with Open Settings on denial; upload failure → Retry; backend returns 409 without a selfie |
+| [12-02](#12-02--share-workout-card) | Share Workout Card | Share on the Completion Summary only: an on-device 9:16 card (selfie, exercise count, Thryve watermark) through the iOS share sheet; visual layout pending the user's design |
 
 ---
 
@@ -42,6 +44,8 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 > Retrofitted into this format during step 04, after the single-`spec.md` convention was adopted. No new interview was run for this retrofit — content is a direct extraction/restructuring of what step 03's interview already produced in `docs/spec/idea.md` and its workflow log; see `docs/workflow/03-workout-completion-and-selfie-spec.md` for the original interview narrative.
 
 ### Overview
+
+> **Changed 2026-09-30 by [12-01](#12-01--mandatory-workout-selfie):** the selfie is now **mandatory** to complete a workout. Where this section says optional, or describes the no-selfie variant for new sessions, 12-01 takes precedence; the no-selfie rendering remains only for sessions logged before the change.
 
 Covers three connected pieces of the daily workout-execution loop that were previously undesigned: an optional session-level proof-of-workout **selfie**, a completion gate (**Complete Workout**) that only unlocks once every exercise is done, and the two screens that follow from it — a **Completion Summary** shown immediately, and a **Session Detail** read-only recap reachable later from the Ledger.
 
@@ -691,3 +695,96 @@ A full-width **Weight** card on the Dashboard showing logged body weight (Story 
 
 ### Out of scope / open questions
 - Longer ranges; goal-weight reference line; moving averages; LBS.
+
+---
+
+## 12-01 — Mandatory Workout Selfie
+
+> Designed in a Q&A with the user on 2026-09-30, as part of the workout-sharing feature (Epic 12). **Changes [§03](#03--workout-completion--selfie-spec)**: the selfie is no longer optional. Every decision below is the user's pick from offered options: Complete Workout stays disabled until a selfie exists (rather than opening the camera on tap); camera only, no photo-library fallback; the selfie counts only once its upload has succeeded.
+
+### Overview
+Every completed workout has a selfie. **Complete Workout** unlocks only when every exercise is DONE **and** today's selfie has been uploaded. This guarantees the share card ([12-02](#12-02--share-workout-card)) always has a photo, and that every future Ledger entry and Session Detail shows one.
+
+### Entry points
+- **Today's Exercise List**: the header **Selfie** button (unchanged) and the **COMPLETE WORKOUT** pill (re-gated).
+
+### Preconditions
+- Today has a planned workout (unchanged from §03).
+
+### Flow
+1. The user marks exercises DONE as before. The Selfie button still works at any time, and one selfie per session is still the rule, with re-capture replacing it (§03 flow A).
+2. On confirming the preview, the selfie **uploads**, and the Selfie area shows an uploading state.
+3. **Upload succeeds:** the selfie is attached to today's session (presigned upload, then `POST /workout-sessions/today/selfie/confirm`, as before).
+4. **Upload fails:** an error with **Retry** appears. Retry re-sends the **same** captured photo, so the user doesn't have to retake it.
+5. **All exercises DONE with no uploaded selfie:** COMPLETE WORKOUT stays disabled, and a hint above it reads **"Take a selfie to complete"**. Tapping the hint opens the camera, the same as the header Selfie button.
+6. **All exercises DONE with an uploaded selfie:** COMPLETE WORKOUT is enabled and opens the Completion Summary (unchanged).
+7. **Camera access denied or restricted:** tapping Selfie (or the hint) shows **"Camera access is needed to complete your workout"** with an **Open Settings** button that deep-links to the app's iOS Settings page. There's no library fallback.
+
+### UI states
+- **COMPLETE WORKOUT:** disabled while any exercise is pending; disabled with the selfie hint once every exercise is DONE but no selfie has uploaded; enabled once both are true.
+- **Selfie:** none · uploading · uploaded · upload failed (Retry).
+- **Camera denied:** alert with Open Settings and Cancel.
+- **Device has no camera:** error message (existing behaviour). The workout can't be completed, which is acceptable for a single-user app on an iPhone.
+
+### Edge cases
+- **Backend enforcement:** `POST /workout-sessions/today/complete` returns **409** when today's session has no selfie, the same way it already returns 409 when an exercise isn't done. The rule doesn't rely on the client alone.
+- **Same-day re-completion** (un-mark, re-mark, complete again): the selfie already exists, so the gate passes straight away.
+- **Replacing a selfie after completion** (same day): allowed as today. It's a replacement, so the session keeps having a selfie.
+- **Sessions logged before this change** may have no selfie. They stay as they are, with no backfill, and the Ledger and Session Detail keep rendering without one (§03's no-selfie variant stays for them).
+- **Un-marking an exercise** after uploading the selfie keeps the selfie; only the exercise part of the gate re-closes.
+
+### Acceptance criteria
+- [ ] COMPLETE WORKOUT is disabled until every exercise is DONE **and** today's selfie has uploaded successfully.
+- [ ] With every exercise DONE and no selfie, a "Take a selfie to complete" hint shows above the button and opens the camera.
+- [ ] While the selfie uploads, an uploading state shows; COMPLETE WORKOUT stays disabled until it succeeds.
+- [ ] A failed upload shows an error with Retry, which re-sends the same photo without retaking.
+- [ ] With camera access denied, the user sees "Camera access is needed to complete your workout" with Open Settings; there's no photo-library option.
+- [ ] `POST /workout-sessions/today/complete` returns 409 when today's session has no selfie.
+- [ ] Past sessions without a selfie still render in the Ledger and Session Detail.
+
+### Out of scope / open questions
+- Choosing a selfie from the photo library.
+- Backfilling selfies for sessions logged before this change.
+
+---
+
+## 12-02 — Share Workout Card
+
+> Designed in a Q&A with the user on 2026-09-30. Every decision is the user's pick from offered options: a generated image card, not the raw selfie or text; card content limited to the selfie, the exercise count and a Thryve watermark; Share on the Completion Summary only; the standard iOS share sheet; a 9:16 card. **The card's visual layout is pending a design the user will supply**, as for other screens.
+
+### Overview
+After completing a workout, the user can share a branded 9:16 image card (their selfie, "N exercises completed", and a Thryve watermark) through the iOS share sheet, including Save Image to Photos.
+
+### Entry points
+- **Workout Completion Summary** only: a **Share** action. It's not on Session Detail, the Workout Diary, past days or Today's Exercise List.
+
+### Preconditions
+- The workout has just been completed, so a selfie exists (guaranteed by [12-01](#12-01--mandatory-workout-selfie)).
+
+### Flow
+1. On the Completion Summary, the user taps **Share**.
+2. The app renders the card **on the device** (no backend call or storage): a 9:16 image with the selfie filling it, the exercise count ("6 EXERCISES COMPLETED"), and a Thryve watermark. Layout follows the user's design.
+3. The iOS share sheet opens with the card image, and the user picks a destination (WhatsApp, Instagram, Messages, AirDrop, Save Image…).
+4. After sharing or cancelling, the user is back on the Completion Summary. **Done** still logs the session and goes to the Workout Diary (unchanged).
+
+### UI states
+- Share button: idle · preparing (brief, while the card renders or the selfie loads) · error ("Couldn't prepare the image. Try again.").
+- Share sheet: system UI.
+
+### Edge cases
+- **Selfie source:** the card uses the photo already on the phone when available. When the Summary is reached without it in memory (for example, completing again after an app relaunch), it downloads the selfie from its signed URL first.
+- **Re-completion the same day** reopens the Summary, so Share is available again; the card reflects the current exercise count.
+- **No text in the share:** only the image is shared, with no caption or link.
+- Images are rendered at full resolution for a 9:16 story (1080×1920).
+
+### Acceptance criteria
+- [ ] The Completion Summary has a Share action; no other screen does.
+- [ ] Share renders a 9:16 card with the selfie, "N exercises completed", and a Thryve watermark, matching the supplied design.
+- [ ] The card opens in the iOS share sheet, and Save Image puts it in Photos.
+- [ ] Cancelling or finishing the share returns to the Completion Summary; Done still goes to the Workout Diary.
+- [ ] The card works when the Summary is reached after an app relaunch, using the downloaded selfie.
+- [ ] Nothing about the card is stored on the backend.
+
+### Out of scope / open questions
+- **Open: visual layout**, pending the user's design; the story is blocked on it.
+- Direct Instagram Stories integration (Meta SDK); sharing from past workouts; captions or links; date, exercise names or other stats on the card.

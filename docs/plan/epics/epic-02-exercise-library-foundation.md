@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s "Immersive Exercise Library" and "Exercise Video Demo" screens, fully reconciled against the real dataset in `docs/spec/spec.md#09--library-tab-data-reconciliation`.
 
 * **Execution Order:** Epic 02 of 10
+* **Jira:** [THRYV-26](https://zyrozhq.atlassian.net/browse/THRYV-26)
 * **Depends On:** Epic 00 (Foundation & Tooling).
 
 ---

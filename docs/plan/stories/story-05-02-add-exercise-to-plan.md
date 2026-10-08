@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The full flow from `docs/spec/spec.md#04--exercise-planner-add-exercise-flow`: **+** pushes the Library as a stacked screen (not a tab switch); the Exercise Video Demo CTA reads **"ADD TO [DAY]'S PLAN"** (or "ALREADY IN [DAY]'S PLAN," disabled, if a duplicate); confirming appends the exercise at the end with placeholder values (3 sets/10 reps/— weight) and returns to the **Library list** (not the Planner) so the user can keep adding; a back button returns to the Planner once done.
 
+* **Jira:** [THRYV-72](https://zyrozhq.atlassian.net/browse/THRYV-72)
 * **Epic / Parent:** [Epic 05 — Weekly Exercise Planning](../epics/epic-05-weekly-exercise-planning.md)
 * **Depends On:** [Story 05-01 — View & Select a Day on the Exercise Planner](./story-05-01-view-select-planner-day.md); [Story 02-03 — View Exercise Detail](./story-02-03-view-exercise-detail.md)
 

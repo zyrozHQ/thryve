@@ -11,6 +11,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md` and `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`: two synced stat cards (Steps Today, Calories Burned) with 7-day sparklines, plus a triple-ring Progress bento — **cyan = Steps**, **volt-green = Calories Burned**, **pink = Active Minutes** — all HealthKit metrics. iOS-only for now (no Android/Health Connect equivalent).
 
+* **Jira:** [THRYV-119](https://zyrozhq.atlassian.net/browse/THRYV-119)
 * **Epic / Parent:** [Epic 08 — Dashboard Health & Progress Widgets](../epics/epic-08-dashboard-health-progress-widgets.md)
 * **Depends On:** [Story 01-03 — Health Sync Onboarding Step](./story-01-03-health-sync-onboarding-step.md)
 

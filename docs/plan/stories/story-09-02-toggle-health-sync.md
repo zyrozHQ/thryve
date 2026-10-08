@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s Settings screen: a Data & Sync section with an Apple Health Sync toggle, mirroring the sync set up during onboarding (`docs/spec/spec.md#05--onboarding-health-sync-screen`).
 
+* **Jira:** [THRYV-132](https://zyrozhq.atlassian.net/browse/THRYV-132)
 * **Epic / Parent:** [Epic 09 — Settings & Profile](../epics/epic-09-settings-profile.md)
 * **Depends On:** [Story 01-03 — Health Sync Onboarding Step](./story-01-03-health-sync-onboarding-step.md)
 

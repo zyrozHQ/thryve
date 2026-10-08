@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s Edit Existing form (Reminders: Enable Notifications + "Remind Me Before" 5/10/15/30 min/1 hour dropdown) and `README.md`'s Tech Stack. **Switched from Firebase Cloud Messaging to on-device local notifications** (user decision, 2026-09-28): for a single-user, no-accounts app, `UNUserNotificationCenter` calendar triggers need no Firebase project, APNs key, device-token storage, or server-side scheduler — reminders are scheduled on the phone, fire offline, and use the phone's own timezone. **Simple repeating reminders** were chosen explicitly: a reminder still fires on a day the habit was already checked off (repeating triggers can't skip a single occurrence) — accepted as the trade-off.
 
+* **Jira:** [THRYV-143](https://zyrozhq.atlassian.net/browse/THRYV-143)
 * **Epic / Parent:** [Epic 10 — Habit Reminder Notifications](../epics/epic-10-push-notifications.md)
 * **Depends On:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md) (reminder settings live on the habit config); [Story 09-03 — Notifications Settings Entry Point](./story-09-03-notifications-settings-entry.md) (`NotificationPermissionRepository`, permission status)
 

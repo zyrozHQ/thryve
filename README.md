@@ -141,7 +141,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 
 ## Progress
 
-**Current status: in production.** Thryve 1.0.0 runs on the user's iPhone via Firebase App Distribution against the production backend at https://thryve.zyrozhq.com (Render + MongoDB Atlas + Cloudflare R2). 35 of 37 planned stories and 11 of 12 epics are done; the last two (07-01, 07-02 — the Workout Diary) are built and await a live check. Per-story detail below and in [`docs/plan/todo.md`](docs/plan/todo.md).
+**Current status: in production.** Thryve 1.0.0 runs on the user's iPhone via Firebase App Distribution against the production backend at https://thryve.zyrozhq.com (Render + MongoDB Atlas + Cloudflare R2). 35 of 39 planned stories and 11 of 13 epics are done; 07-01 and 07-02 (the Workout Diary) are built and await a live check, and Epic 12 (Workout Sharing: a mandatory selfie and a share card, planned 2026-09-30) is next. Per-story detail below and in [`docs/plan/todo.md`](docs/plan/todo.md).
 
 - ✅ **Step 00 — Design & Tech Stack** ([log](docs/workflow/00-design-and-tech-stack.md)): all 10+ screens reconciled against the Stitch design source into `idea.md`, design system finalized, full tech stack decided.
 - ✅ **Step 01 — Generic Agent Config & Standards** ([log](docs/workflow/01-generic-agent-config-and-standards.md)): `.claude`/`.cursor`/`AGENTS.md` made project-agnostic (identity moved here, to `README.md`); `docs/standards/` fully genericized (iOS/Android MVVM standards added, `backend.md`/`frontend.md` rewritten, three overlapping monorepo docs consolidated into one); this project's actual design system moved to `docs/spec/design-system.md` (project data, not a standard).

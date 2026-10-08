@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Onboarding Step 01/02 per `docs/spec/idea.md`: Current Weight and Target Goal Weight cards (stepper + range slider), a live-computed CUT/BULK/MAINTENANCE delta badge, Height/Body Fat compact card, a KG/CM ↔ LBS/IN unit toggle affecting every value live, and Skip/Continue footer actions.
 
+* **Jira:** [THRYV-16](https://zyrozhq.atlassian.net/browse/THRYV-16)
 * **Epic / Parent:** [Epic 01 — Onboarding](../epics/epic-01-onboarding.md)
 * **Depends On:** [Story 01-01 — Splash Screen](./story-01-01-splash-screen.md)
 

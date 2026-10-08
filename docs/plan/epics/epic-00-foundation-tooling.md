@@ -9,6 +9,7 @@
 Before any feature module can exist, the repo needs a working Nx/pnpm workspace, a NestJS backend that boots, connects to MongoDB Atlas, and answers a health check with the project's RFC 9457/response-envelope conventions — and the iOS app needs a project that launches into the real 4-tab structure (Workout/Habits/Library/Progress) rather than a single view. See `docs/standards/monorepo.md`, `docs/standards/backend.md`, `docs/standards/ios.md`, and `docs/spec/idea.md`'s navigation map.
 
 * **Execution Order:** Epic 00 of 10 (first)
+* **Jira:** [THRYV-2](https://zyrozhq.atlassian.net/browse/THRYV-2)
 * **Depends On:** None
 
 ---

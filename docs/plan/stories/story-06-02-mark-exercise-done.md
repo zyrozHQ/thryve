@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`: each card has two independent tap zones — the DONE/MARK AS DONE pill toggles completion only (reversible, any number of times same day); tapping elsewhere opens Exercise Video Demo (Story 06-03). The list stays editable **all day**, even after the workout is completed, until the day rolls over.
 
+* **Jira:** [THRYV-90](https://zyrozhq.atlassian.net/browse/THRYV-90)
 * **Epic / Parent:** [Epic 06 — Workout Execution](../epics/epic-06-workout-execution.md)
 * **Depends On:** [Story 06-01 — View Dashboard Workout Card & Open Today's Exercise List](./story-06-01-dashboard-workout-card-todays-list.md)
 

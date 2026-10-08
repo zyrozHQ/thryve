@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The Icon-Anchored List — the Habits tab's home view — per `docs/spec/idea.md` and `docs/spec/spec.md#08--habits-tab-gap-closing`: full-bleed rows (icon, `STREAK: N DAYS`, name, schedule line), **one row per habit config regardless of day count** (a Specific Days habit spanning multiple days still shows once, with the row's streak being the minimum of its active per-day streaks), no colored underline bar (dropped, confirmed decorative), and an empty-state message pointing at **+** when zero habits exist.
 
+* **Jira:** [THRYV-42](https://zyrozhq.atlassian.net/browse/THRYV-42)
 * **Epic / Parent:** [Epic 03 — Habit Management](../epics/epic-03-habit-management.md)
 * **Depends On:** [Story 03-01 — Create a New Habit](./story-03-01-create-habit.md)
 

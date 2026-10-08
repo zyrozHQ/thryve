@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Designed with the user on 2026-09-29 — full spec: [`docs/spec/spec.md#08-03`](../../spec/spec.md#08-03--calendar-day-workout-view). Extends the Weekly Calendar Strip ([Story 08-02](./story-08-02-weekly-calendar-strip.md)) and reuses Today's Exercise List ([Story 06-01](./story-06-01-dashboard-workout-card-todays-list.md)) in a read-only mode for any day other than today.
 
+* **Jira:** [THRYV-121](https://zyrozhq.atlassian.net/browse/THRYV-121)
 * **Epic / Parent:** [Epic 08 — Dashboard Health & Progress Widgets](../epics/epic-08-dashboard-health-progress-widgets.md)
 * **Depends On:** Story 08-02, Story 06-01, Story 06-02 (done status), Story 06-04 (selfie)
 

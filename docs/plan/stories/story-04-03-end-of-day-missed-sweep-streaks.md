@@ -9,6 +9,7 @@
 ### **Overview & Context**
 The core of `docs/spec/spec.md#07--habit-scheduling--daily-tracking-model`: an end-of-day scheduled sweep writes a **"missed"** entry for every habit due that day with no completion — finalizing that day's complete historical record. Past dates are read directly from stored entries, **never recomputed** from current config. For **Specific Days** habits, each selected day tracks an **independent streak** (a miss on Wednesday doesn't affect Monday's or Friday's); the Habits-list row displays the **minimum** of the active per-day streaks.
 
+* **Jira:** [THRYV-59](https://zyrozhq.atlassian.net/browse/THRYV-59)
 * **Epic / Parent:** [Epic 04 — Daily Habit Tracking](../epics/epic-04-daily-habit-tracking.md)
 * **Depends On:** [Story 04-02 — Check Off / Un-check a Habit for Today](./story-04-02-check-off-habit.md)
 

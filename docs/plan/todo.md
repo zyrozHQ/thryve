@@ -6,11 +6,11 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 
 - **Current:** **In production (2026-09-29).** Backend live on Render at https://thryve.zyrozhq.com (API-key auth, `APP_TIMEZONE`, catch-up habit sweep from the splash, exercise catalog seeded); release **1.0.0** (git tag `v1.0.0`): iOS shipped via Firebase App Distribution (`pnpm run ios:distribute`, team `22G49VWYYZ`) and confirmed working on the user's iPhone. Epics 00–06 and 08–11 are checked off; Epic 07 (07-01, 07-02) is built, tested and awaiting its live check. See README's Production section.
 - **Completed:** 13 spec/planning steps (`docs/workflow/00`–`12`) + [Story 00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) ([log](../workflow/00-01-nx-pnpm-workspace.md)) + [Story 00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md) ([log](../workflow/00-02-backend-scaffold-health-check.md)) + [Story 00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md) ([log](../workflow/00-03-shared-types-api-conventions.md)) + [Story 00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md) ([log](../workflow/00-04-ios-app-shell-navigation.md)) + [Story 01-01 — Splash Screen](stories/story-01-01-splash-screen.md) ([log](../workflow/01-01-splash-screen.md)) + [Story 01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md) ([log](../workflow/01-02-physical-baseline-weight-goals.md)) + [Story 01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md) ([log](../workflow/01-03-health-sync-onboarding-step.md)) + [Story 02-01 — Exercise Dataset Seeded into MongoDB](stories/story-02-01-exercise-dataset-seeded.md) ([log](../workflow/02-01-exercise-dataset-seeded.md)) + [Story 02-02 — Browse & Filter Exercise Library](stories/story-02-02-browse-filter-exercise-library.md) ([log](../workflow/02-02-browse-filter-exercise-library.md)) + [Story 02-03 — View Exercise Detail](stories/story-02-03-view-exercise-detail.md) ([log](../workflow/02-03-view-exercise-detail.md)) + [Story 03-01 — Create a New Habit](stories/story-03-01-create-habit.md) ([log](../workflow/03-01-create-habit.md)) + [Story 03-02 — Edit an Existing Habit](stories/story-03-02-edit-habit.md) ([log](../workflow/03-02-edit-habit.md)) + [Story 03-03 — Delete a Habit](stories/story-03-03-delete-habit.md) ([log](../workflow/03-03-delete-habit.md)) + [Story 03-04 — View Habits List](stories/story-03-04-view-habits-list.md) (completed via pull-forward, closed out alongside 03-03's log) + [Story 04-01 — View Today's Due Habits on Dashboard](stories/story-04-01-view-todays-due-habits.md) ([log](../workflow/04-01-view-todays-due-habits.md)) + [Story 04-02 — Check Off / Un-check a Habit for Today](stories/story-04-02-check-off-habit.md) ([log](../workflow/04-02-check-off-habit.md)) + [Story 04-03 — End-of-Day Missed Habit Sweep & Streak Calculation](stories/story-04-03-end-of-day-missed-sweep-streaks.md) ([log](../workflow/04-03-end-of-day-missed-sweep-streaks.md)) + Stories [05-01](stories/story-05-01-view-select-planner-day.md)–[05-04](stories/story-05-04-delete-planner-exercise.md) (Epic 05, live-verified 2026-09-29 via `verification-checklist.md`) + Stories [06-01](stories/story-06-01-dashboard-workout-card-todays-list.md), [06-02](stories/story-06-02-mark-exercise-done.md), [06-03](stories/story-06-03-view-exercise-detail-from-todays-list.md), [06-05](stories/story-06-05-complete-workout-summary.md) (live-verified 2026-09-29) + [Story 06-04 — Capture a Workout Selfie](stories/story-06-04-capture-workout-selfie.md) ([log](../workflow/06-04-capture-workout-selfie.md)) — Epic 06 complete + [Story 08-01 — Apple Health Stat Cards](stories/story-08-01-health-stat-cards-progress-rings.md) (cards live-verified 2026-09-29; rings removed, redesign deferred) + [Story 08-02 — Weekly Calendar Strip](stories/story-08-02-weekly-calendar-strip.md) (live-verified 2026-09-29; outlined-dot icon approved) + [Story 08-03 — Tap a Calendar Day to View Its Workout](stories/story-08-03-calendar-day-workout-view.md) ([log](../workflow/08-03-calendar-day-workout-view.md)) + [Story 11-01 — Log Today's Weight](stories/story-11-01-log-todays-weight.md) ([log](../workflow/11-01-log-todays-weight.md)) + [Story 11-02 — Dashboard Weight Trend Chart](stories/story-11-02-dashboard-weight-trend-chart.md) ([log](../workflow/11-02-dashboard-weight-trend-chart.md)) — Epic 11 complete + [Story 09-01 — View & Edit Profile](stories/story-09-01-view-edit-profile.md) ([log](../workflow/09-01-view-edit-profile.md)) + [Story 09-02 — Toggle Apple Health Data & Sync](stories/story-09-02-toggle-health-sync.md) ([log](../workflow/09-02-toggle-health-sync.md)) + [Story 09-03 — Notifications Settings Entry Point](stories/story-09-03-notifications-settings-entry.md) ([log](../workflow/09-03-notifications-settings-entry.md)) + [Story 10-01 — Habit Reminder Notifications (Local)](stories/story-10-01-habit-reminder-notifications.md) ([log](../workflow/10-01-habit-reminder-notifications.md)) — see `docs/workflow/README.md` for the full log index
-- **Next:** Live-check 07-01 and 07-02 once a workout completed on an earlier day appears in the Workout Diary (today's 2026-09-29 session will, from tomorrow — which also confirms 06-05's Done decision). That closes the last epic. Post-MVP: the Dashboard progress-area redesign (see Deferred).
+- **Next:** Live-check 07-01 and 07-02 once a workout completed on an earlier day appears in the Workout Diary (today's 2026-09-29 session will, from tomorrow — which also confirms 06-05's Done decision). That closes Epic 07. Then **Epic 12 — Workout Sharing** (planned 2026-09-30): 12-01 Mandatory Workout Selfie is ready to build; 12-02 Share Workout Card waits on the user's card design. Post-MVP: the Dashboard progress-area redesign (see Deferred).
 
 ## Progress
 
-**Epics: 11 / 12 complete** · **Stories: 35 / 37 complete**
+**Epics: 11 / 13 complete** · **Stories: 35 / 39 complete**
 
 | Epic | Stories complete |
 |---|---|
@@ -26,74 +26,79 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 | [09 — Settings & Profile](epics/epic-09-settings-profile.md) | 3 / 3 ✅ |
 | [10 — Habit Reminder Notifications](epics/epic-10-push-notifications.md) | 1 / 1 ✅ |
 | [11 — Weight Tracking](epics/epic-11-weight-tracking.md) | 2 / 2 ✅ |
+| [12 — Workout Sharing](epics/epic-12-workout-sharing.md) | 0 / 2 |
 
 ## Execution Order
 
 Backend-first within each epic where a story has both backend and iOS tasks (per `AGENTS.md`'s TDD cycle — tests first, red, implement, green). iOS-only build focus for now; Android is out of scope (see `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`).
 
-### Epic 00 — Foundation & Tooling
-- [x] [00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md)
-- [x] [00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md)
-- [x] [00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md)
-- [x] [00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md)
+### Epic 00 — Foundation & Tooling · Jira [THRYV-2](https://zyrozhq.atlassian.net/browse/THRYV-2)
+- [x] [00-01 — Nx/pnpm Monorepo Workspace Initialized](stories/story-00-01-nx-pnpm-workspace.md) · [THRYV-3](https://zyrozhq.atlassian.net/browse/THRYV-3)
+- [x] [00-02 — Backend Application Scaffold & Health Check](stories/story-00-02-backend-scaffold-health-check.md) · [THRYV-4](https://zyrozhq.atlassian.net/browse/THRYV-4)
+- [x] [00-03 — Shared Types Package & API Response Conventions](stories/story-00-03-shared-types-api-conventions.md) · [THRYV-5](https://zyrozhq.atlassian.net/browse/THRYV-5)
+- [x] [00-04 — iOS App Shell & 4-Tab Navigation](stories/story-00-04-ios-app-shell-navigation.md) · [THRYV-6](https://zyrozhq.atlassian.net/browse/THRYV-6)
 
-### Epic 01 — Onboarding
-- [x] [01-01 — Splash Screen](stories/story-01-01-splash-screen.md)
-- [x] [01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md)
-- [x] [01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md)
+### Epic 01 — Onboarding · Jira [THRYV-14](https://zyrozhq.atlassian.net/browse/THRYV-14)
+- [x] [01-01 — Splash Screen](stories/story-01-01-splash-screen.md) · [THRYV-15](https://zyrozhq.atlassian.net/browse/THRYV-15)
+- [x] [01-02 — Physical Baseline & Weight Goals](stories/story-01-02-physical-baseline-weight-goals.md) · [THRYV-16](https://zyrozhq.atlassian.net/browse/THRYV-16)
+- [x] [01-03 — Health Sync Onboarding Step](stories/story-01-03-health-sync-onboarding-step.md) · [THRYV-17](https://zyrozhq.atlassian.net/browse/THRYV-17)
 
-### Epic 02 — Exercise Library Foundation
-- [x] [02-01 — Exercise Dataset Seeded into MongoDB](stories/story-02-01-exercise-dataset-seeded.md)
-- [x] [02-02 — Browse & Filter Exercise Library](stories/story-02-02-browse-filter-exercise-library.md)
-- [x] [02-03 — View Exercise Detail](stories/story-02-03-view-exercise-detail.md)
+### Epic 02 — Exercise Library Foundation · Jira [THRYV-26](https://zyrozhq.atlassian.net/browse/THRYV-26)
+- [x] [02-01 — Exercise Dataset Seeded into MongoDB](stories/story-02-01-exercise-dataset-seeded.md) · [THRYV-27](https://zyrozhq.atlassian.net/browse/THRYV-27)
+- [x] [02-02 — Browse & Filter Exercise Library](stories/story-02-02-browse-filter-exercise-library.md) · [THRYV-28](https://zyrozhq.atlassian.net/browse/THRYV-28)
+- [x] [02-03 — View Exercise Detail](stories/story-02-03-view-exercise-detail.md) · [THRYV-29](https://zyrozhq.atlassian.net/browse/THRYV-29)
 
-### Epic 03 — Habit Management
-- [x] [03-01 — Create a New Habit](stories/story-03-01-create-habit.md)
-- [x] [03-02 — Edit an Existing Habit](stories/story-03-02-edit-habit.md)
-- [x] [03-03 — Delete a Habit](stories/story-03-03-delete-habit.md)
-- [x] [03-04 — View Habits List](stories/story-03-04-view-habits-list.md)
+### Epic 03 — Habit Management · Jira [THRYV-1](https://zyrozhq.atlassian.net/browse/THRYV-1)
+- [x] [03-01 — Create a New Habit](stories/story-03-01-create-habit.md) · [THRYV-39](https://zyrozhq.atlassian.net/browse/THRYV-39)
+- [x] [03-02 — Edit an Existing Habit](stories/story-03-02-edit-habit.md) · [THRYV-40](https://zyrozhq.atlassian.net/browse/THRYV-40)
+- [x] [03-03 — Delete a Habit](stories/story-03-03-delete-habit.md) · [THRYV-41](https://zyrozhq.atlassian.net/browse/THRYV-41)
+- [x] [03-04 — View Habits List](stories/story-03-04-view-habits-list.md) · [THRYV-42](https://zyrozhq.atlassian.net/browse/THRYV-42)
 
-### Epic 04 — Daily Habit Tracking
-- [x] [04-01 — View Today's Due Habits on Dashboard](stories/story-04-01-view-todays-due-habits.md)
-- [x] [04-02 — Check Off / Un-check a Habit for Today](stories/story-04-02-check-off-habit.md)
-- [x] [04-03 — End-of-Day Missed Habit Sweep & Streak Calculation](stories/story-04-03-end-of-day-missed-sweep-streaks.md)
+### Epic 04 — Daily Habit Tracking · Jira [THRYV-56](https://zyrozhq.atlassian.net/browse/THRYV-56)
+- [x] [04-01 — View Today's Due Habits on Dashboard](stories/story-04-01-view-todays-due-habits.md) · [THRYV-57](https://zyrozhq.atlassian.net/browse/THRYV-57)
+- [x] [04-02 — Check Off / Un-check a Habit for Today](stories/story-04-02-check-off-habit.md) · [THRYV-58](https://zyrozhq.atlassian.net/browse/THRYV-58)
+- [x] [04-03 — End-of-Day Missed Habit Sweep & Streak Calculation](stories/story-04-03-end-of-day-missed-sweep-streaks.md) · [THRYV-59](https://zyrozhq.atlassian.net/browse/THRYV-59)
 
-### Epic 05 — Weekly Exercise Planning
-- [x] [05-01 — View & Select a Day on the Exercise Planner](stories/story-05-01-view-select-planner-day.md)
-- [x] [05-02 — Add an Exercise to a Day's Plan](stories/story-05-02-add-exercise-to-plan.md)
-- [x] [05-03 — Edit Sets/Reps/Weight Inline on the Planner](stories/story-05-03-edit-planner-exercise-inline.md)
-- [x] [05-04 — Delete an Exercise from a Day's Plan](stories/story-05-04-delete-planner-exercise.md)
+### Epic 05 — Weekly Exercise Planning · Jira [THRYV-70](https://zyrozhq.atlassian.net/browse/THRYV-70)
+- [x] [05-01 — View & Select a Day on the Exercise Planner](stories/story-05-01-view-select-planner-day.md) · [THRYV-71](https://zyrozhq.atlassian.net/browse/THRYV-71)
+- [x] [05-02 — Add an Exercise to a Day's Plan](stories/story-05-02-add-exercise-to-plan.md) · [THRYV-72](https://zyrozhq.atlassian.net/browse/THRYV-72)
+- [x] [05-03 — Edit Sets/Reps/Weight Inline on the Planner](stories/story-05-03-edit-planner-exercise-inline.md) · [THRYV-73](https://zyrozhq.atlassian.net/browse/THRYV-73)
+- [x] [05-04 — Delete an Exercise from a Day's Plan](stories/story-05-04-delete-planner-exercise.md) · [THRYV-74](https://zyrozhq.atlassian.net/browse/THRYV-74)
 
-### Epic 06 — Workout Execution
-- [x] [06-01 — View Dashboard Workout Card & Open Today's Exercise List](stories/story-06-01-dashboard-workout-card-todays-list.md)
-- [x] [06-02 — Mark an Exercise Done / Undone](stories/story-06-02-mark-exercise-done.md)
-- [x] [06-03 — View Exercise Detail from Today's List](stories/story-06-03-view-exercise-detail-from-todays-list.md)
-- [x] [06-04 — Capture a Workout Selfie](stories/story-06-04-capture-workout-selfie.md)
-- [x] [06-05 — Complete a Workout & View Completion Summary](stories/story-06-05-complete-workout-summary.md)
+### Epic 06 — Workout Execution · Jira [THRYV-88](https://zyrozhq.atlassian.net/browse/THRYV-88)
+- [x] [06-01 — View Dashboard Workout Card & Open Today's Exercise List](stories/story-06-01-dashboard-workout-card-todays-list.md) · [THRYV-89](https://zyrozhq.atlassian.net/browse/THRYV-89)
+- [x] [06-02 — Mark an Exercise Done / Undone](stories/story-06-02-mark-exercise-done.md) · [THRYV-90](https://zyrozhq.atlassian.net/browse/THRYV-90)
+- [x] [06-03 — View Exercise Detail from Today's List](stories/story-06-03-view-exercise-detail-from-todays-list.md) · [THRYV-91](https://zyrozhq.atlassian.net/browse/THRYV-91)
+- [x] [06-04 — Capture a Workout Selfie](stories/story-06-04-capture-workout-selfie.md) · [THRYV-92](https://zyrozhq.atlassian.net/browse/THRYV-92)
+- [x] [06-05 — Complete a Workout & View Completion Summary](stories/story-06-05-complete-workout-summary.md) · [THRYV-93](https://zyrozhq.atlassian.net/browse/THRYV-93)
 
-### Epic 07 — Workout History
-- [ ] [07-01 — Browse Workout Ledger / History](stories/story-07-01-browse-workout-ledger.md)
-- [ ] [07-02 — View a Past Workout Session Detail](stories/story-07-02-view-workout-session-detail.md)
+### Epic 07 — Workout History · Jira [THRYV-109](https://zyrozhq.atlassian.net/browse/THRYV-109)
+- [ ] [07-01 — Browse Workout Ledger / History](stories/story-07-01-browse-workout-ledger.md) · [THRYV-110](https://zyrozhq.atlassian.net/browse/THRYV-110)
+- [ ] [07-02 — View a Past Workout Session Detail](stories/story-07-02-view-workout-session-detail.md) · [THRYV-111](https://zyrozhq.atlassian.net/browse/THRYV-111)
 
-### Epic 08 — Dashboard Health & Progress Widgets
-- [x] [08-01 — Apple Health Stat Cards & Progress Bento Rings](stories/story-08-01-health-stat-cards-progress-rings.md) — progress rings/tiles removed 2026-09-29; redesign tracked under Deferred below
-- [x] [08-02 — Weekly Calendar Strip](stories/story-08-02-weekly-calendar-strip.md)
-- [x] [08-03 — Tap a Calendar Day to View Its Workout](stories/story-08-03-calendar-day-workout-view.md) *(added 2026-09-29)*
+### Epic 08 — Dashboard Health & Progress Widgets · Jira [THRYV-118](https://zyrozhq.atlassian.net/browse/THRYV-118)
+- [x] [08-01 — Apple Health Stat Cards & Progress Bento Rings](stories/story-08-01-health-stat-cards-progress-rings.md) · [THRYV-119](https://zyrozhq.atlassian.net/browse/THRYV-119) — progress rings/tiles removed 2026-09-29; redesign tracked under Deferred below
+- [x] [08-02 — Weekly Calendar Strip](stories/story-08-02-weekly-calendar-strip.md) · [THRYV-120](https://zyrozhq.atlassian.net/browse/THRYV-120)
+- [x] [08-03 — Tap a Calendar Day to View Its Workout](stories/story-08-03-calendar-day-workout-view.md) · [THRYV-121](https://zyrozhq.atlassian.net/browse/THRYV-121) *(added 2026-09-29)*
 
-### Epic 09 — Settings & Profile
-- [x] [09-01 — View & Edit Profile](stories/story-09-01-view-edit-profile.md)
-- [x] [09-02 — Toggle Apple Health Data & Sync](stories/story-09-02-toggle-health-sync.md)
-- [x] [09-03 — Notifications Settings Entry Point](stories/story-09-03-notifications-settings-entry.md)
+### Epic 09 — Settings & Profile · Jira [THRYV-130](https://zyrozhq.atlassian.net/browse/THRYV-130)
+- [x] [09-01 — View & Edit Profile](stories/story-09-01-view-edit-profile.md) · [THRYV-131](https://zyrozhq.atlassian.net/browse/THRYV-131)
+- [x] [09-02 — Toggle Apple Health Data & Sync](stories/story-09-02-toggle-health-sync.md) · [THRYV-132](https://zyrozhq.atlassian.net/browse/THRYV-132)
+- [x] [09-03 — Notifications Settings Entry Point](stories/story-09-03-notifications-settings-entry.md) · [THRYV-133](https://zyrozhq.atlassian.net/browse/THRYV-133)
 
-### Epic 10 — Habit Reminder Notifications
-- [x] [10-01 — Habit Reminder Notifications (Local)](stories/story-10-01-habit-reminder-notifications.md)
+### Epic 10 — Habit Reminder Notifications · Jira [THRYV-141](https://zyrozhq.atlassian.net/browse/THRYV-141)
+- [x] [10-01 — Habit Reminder Notifications (Local)](stories/story-10-01-habit-reminder-notifications.md) · [THRYV-143](https://zyrozhq.atlassian.net/browse/THRYV-143)
 
-### Epic 11 — Weight Tracking *(added 2026-09-29)*
-- [x] [11-01 — Log Today's Weight](stories/story-11-01-log-todays-weight.md)
-- [x] [11-02 — Dashboard Weight Trend Chart](stories/story-11-02-dashboard-weight-trend-chart.md) *(added 2026-09-29)*
+### Epic 11 — Weight Tracking *(added 2026-09-29)* · Jira [THRYV-142](https://zyrozhq.atlassian.net/browse/THRYV-142)
+- [x] [11-01 — Log Today's Weight](stories/story-11-01-log-todays-weight.md) · [THRYV-144](https://zyrozhq.atlassian.net/browse/THRYV-144)
+- [x] [11-02 — Dashboard Weight Trend Chart](stories/story-11-02-dashboard-weight-trend-chart.md) · [THRYV-145](https://zyrozhq.atlassian.net/browse/THRYV-145) *(added 2026-09-29)*
+
+### Epic 12 — Workout Sharing *(added 2026-09-30, post-1.0.0)* · Jira [THRYV-155](https://zyrozhq.atlassian.net/browse/THRYV-155)
+- [ ] [12-01 — Mandatory Workout Selfie](stories/story-12-01-mandatory-workout-selfie.md) · [THRYV-156](https://zyrozhq.atlassian.net/browse/THRYV-156) — changes 06-04's optional-selfie rule
+- [ ] [12-02 — Share Workout Card](stories/story-12-02-share-workout-card.md) · [THRYV-157](https://zyrozhq.atlassian.net/browse/THRYV-157) — **blocked on the user's card design**
 
 ## Deferred / Lower Priority (not in the epic sequence above)
 
-- [ ] **Dashboard progress-area redesign — post-MVP (user decision 2026-09-29: not needed for the MVP)** — replaces Story 08-01's removed progress rings + KCAL/MINUTES tiles (taken off the Dashboard 2026-09-29, user decision: "not making any sense"). Needs a design first; candidate directions noted in `docs/workflow/08-01-health-stat-cards-progress-rings.md`. Becomes a numbered story once designed.
-- [ ] **Icon/brand-name consistency pass** — cosmetic only, no functional impact; can happen any time.
-- [ ] **Android client** — out of scope per the current iOS-only focus decision; revisit if/when scope changes.
+- [ ] **Dashboard progress-area redesign — post-MVP (user decision 2026-09-29: not needed for the MVP)** — replaces Story 08-01's removed progress rings + KCAL/MINUTES tiles (taken off the Dashboard 2026-09-29, user decision: "not making any sense"). Needs a design first; candidate directions noted in `docs/workflow/08-01-health-stat-cards-progress-rings.md`. Becomes a numbered story once designed. · Jira [THRYV-158](https://zyrozhq.atlassian.net/browse/THRYV-158)
+- [ ] **Icon/brand-name consistency pass** — cosmetic only, no functional impact; can happen any time. · Jira [THRYV-159](https://zyrozhq.atlassian.net/browse/THRYV-159)
+- [ ] **Android client** — out of scope per the current iOS-only focus decision; revisit if/when scope changes. · Jira [THRYV-160](https://zyrozhq.atlassian.net/browse/THRYV-160)

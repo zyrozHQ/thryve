@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`'s Settings screen: an Account section with a Notifications nav row (simple chevron nav, per the "unlabeled tools group" pattern already confirmed for Exercise Planner/Workout Diary).
 
+* **Jira:** [THRYV-133](https://zyrozhq.atlassian.net/browse/THRYV-133)
 * **Epic / Parent:** [Epic 09 — Settings & Profile](../epics/epic-09-settings-profile.md)
 * **Depends On:** [Story 09-01 — View & Edit Profile](./story-09-01-view-edit-profile.md) (same screen)
 

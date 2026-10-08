@@ -9,6 +9,7 @@
 ### **Overview & Context**
 Per `docs/spec/idea.md`: the Current Workout CTA card (photo banner, category tag, workout name, exercise count, VIEW WORKOUTS button) plus the dynamic greeting headline. Confirmed in `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`: VIEW WORKOUTS is the **sole** entry point into Today's Exercise List — tapping elsewhere on the card does nothing.
 
+* **Jira:** [THRYV-89](https://zyrozhq.atlassian.net/browse/THRYV-89)
 * **Epic / Parent:** [Epic 06 — Workout Execution](../epics/epic-06-workout-execution.md)
 * **Depends On:** [Epic 05 — Weekly Exercise Planning](../epics/epic-05-weekly-exercise-planning.md) (today's card is derived from the Planner's entry for the current weekday)
 

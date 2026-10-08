@@ -9,6 +9,7 @@
 Covers `docs/spec/idea.md`'s Dashboard workout card and "Today's Exercise List," the selfie/completion flow from `docs/spec/spec.md#03--workout-completion--selfie-spec`, and the tap-zone/reversibility/same-day-editability refinements from `docs/spec/spec.md#06--workout-tab-dashboard--todays-list-refinements`.
 
 * **Execution Order:** Epic 06 of 10
+* **Jira:** [THRYV-88](https://zyrozhq.atlassian.net/browse/THRYV-88)
 * **Depends On:** Epic 05 (Weekly Exercise Planning) — today's list is derived from the Planner's entry for the current weekday.
 
 ---
