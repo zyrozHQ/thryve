@@ -15,6 +15,13 @@ export const validationSchema = Joi.object({
   API_KEY: Joi.string()
     .min(32)
     .when(isProduction, { is: 'production', then: Joi.required(), otherwise: Joi.optional().allow('') }),
+  // Story 13-01 — the local admin web app's own secret, sent in
+  // `X-Admin-Key` (see AdminKeyGuard). Same rules as API_KEY, and never equal
+  // to it, so the iPhone app's key can't double as the admin key.
+  ADMIN_API_KEY: Joi.string()
+    .min(32)
+    .invalid(Joi.ref('API_KEY'))
+    .when(isProduction, { is: 'production', then: Joi.required(), otherwise: Joi.optional().allow('') }),
   // IANA zone, e.g. Asia/Kolkata — see core/config/timezone.ts.
   APP_TIMEZONE: Joi.string()
     .custom((value: string, helpers) => (isValidTimeZone(value) ? value : helpers.error('any.invalid')))

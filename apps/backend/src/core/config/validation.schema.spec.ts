@@ -9,6 +9,7 @@ import { validationSchema } from './validation.schema';
 describe('validationSchema', () => {
   const base = { MONGODB_URI: 'mongodb://localhost:27017/thryve' };
   const strongKey = 'a'.repeat(32);
+  const adminKey = 'b'.repeat(32);
 
   function validate(env: Record<string, string>) {
     return validationSchema.validate({ ...base, ...env }, { abortEarly: false });
@@ -29,7 +30,30 @@ describe('validationSchema', () => {
   });
 
   it('accepts a complete production config', () => {
-    expect(validate({ NODE_ENV: 'production', API_KEY: strongKey, APP_TIMEZONE: 'Asia/Kolkata' }).error).toBeUndefined();
+    expect(
+      validate({ NODE_ENV: 'production', API_KEY: strongKey, ADMIN_API_KEY: adminKey, APP_TIMEZONE: 'Asia/Kolkata' }).error,
+    ).toBeUndefined();
+  });
+
+  // Story 13-01 — the admin web app's own secret (X-Admin-Key).
+  describe('ADMIN_API_KEY', () => {
+    const prod = { NODE_ENV: 'production', API_KEY: strongKey, APP_TIMEZONE: 'Asia/Kolkata' };
+
+    it('is optional in development', () => {
+      expect(validate({ NODE_ENV: 'development', API_KEY: strongKey }).error).toBeUndefined();
+    });
+
+    it('is required in production', () => {
+      expect(validate(prod).error?.message).toContain('ADMIN_API_KEY');
+    });
+
+    it('rejects one shorter than 32 characters', () => {
+      expect(validate({ ...prod, ADMIN_API_KEY: 'short' }).error?.message).toContain('ADMIN_API_KEY');
+    });
+
+    it('rejects one equal to API_KEY, so the app key can never be the admin key', () => {
+      expect(validate({ ...prod, ADMIN_API_KEY: strongKey }).error?.message).toContain('ADMIN_API_KEY');
+    });
   });
 
   it('rejects an API key shorter than 32 characters', () => {

@@ -4,6 +4,8 @@ export interface AppConfig {
   mongodbUri: string;
   /** Production readiness — see core/auth/api-key.guard.ts. */
   apiKey: string;
+  /** Story 13-01 — the admin web app's key, see core/auth/admin-key.guard.ts. */
+  adminApiKey: string;
   /** IANA zone, e.g. Asia/Kolkata — see core/config/timezone.ts. */
   timezone: string;
 }
@@ -22,6 +24,7 @@ export default (): { app: AppConfig; r2: R2Config } => ({
     port: parseInt(process.env.PORT ?? '3000', 10),
     mongodbUri: process.env.MONGODB_URI ?? '',
     apiKey: process.env.API_KEY ?? '',
+    adminApiKey: process.env.ADMIN_API_KEY ?? '',
     timezone: process.env.APP_TIMEZONE ?? '',
   },
   r2: {

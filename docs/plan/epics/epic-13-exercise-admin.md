@@ -33,7 +33,7 @@ Decisions (user, 2026-10-08):
 
 ### Stories in this Epic
 
-- [ ] [STORY-13-01 — Admin API Access & Re-seed Protection](../stories/story-13-01-admin-api-access-reseed-protection.md)
+- [x] [STORY-13-01 — Admin API Access & Re-seed Protection](../stories/story-13-01-admin-api-access-reseed-protection.md)
 - [ ] [STORY-13-02 — Admin Web App & Exercise Browser](../stories/story-13-02-admin-web-app-exercise-browser.md)
 - [ ] [STORY-13-03 — Edit an Exercise](../stories/story-13-03-edit-exercise.md)
 - [ ] [STORY-13-04 — Add Custom & Hide/Unhide Exercises](../stories/story-13-04-add-custom-hide-exercises.md)

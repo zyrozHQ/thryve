@@ -91,4 +91,65 @@ describe('Exercise seed script (e2e)', () => {
     const count = await connection.collection('exercises').countDocuments({});
     expect(count).toBe(5125);
   }, 30000);
+  // Story 13-01 — admin edits must survive a re-seed.
+  describe('re-seed protection', () => {
+    const EDITED_ID = new Types.ObjectId('413c66431b0a3a9ea1b1c8c6');
+    const UNTOUCHED_ID = new Types.ObjectId('94b0357dd5183f73a273c963');
+
+    it("marks seeded exercises as source 'dataset' with no edited fields (Criterion 5)", async () => {
+      const doc = await connection.collection('exercises').findOne({ _id: UNTOUCHED_ID });
+      expect(doc?.source).toBe('dataset');
+      expect(doc?.editedFields).toEqual([]);
+    });
+
+    it('never overwrites a field listed in editedFields, but still updates the rest (Criterion 5)', async () => {
+      await connection.collection('exercises').updateOne(
+        { _id: EDITED_ID },
+        { $set: { imageUrl: 'https://example.com/admin-picked.png', name: 'Drifted Name', editedFields: ['imageUrl'] } },
+      );
+
+      await seedExercises(moduleFixture);
+
+      const doc = await connection.collection('exercises').findOne({ _id: EDITED_ID });
+      expect(doc?.imageUrl).toBe('https://example.com/admin-picked.png');
+      expect(doc?.editedFields).toEqual(['imageUrl']);
+      // `name` wasn't hand-edited, so the dataset value wins as before.
+      expect(doc?.name).toBe('Lying Neck Flexion');
+    }, 30000);
+
+    it("never touches a 'custom' exercise (Criterion 5)", async () => {
+      const customId = new Types.ObjectId();
+      await connection.collection('exercises').insertOne({
+        _id: customId,
+        name: 'My Custom Move',
+        equipments: ['Body weight'],
+        bodyParts: ['Core'],
+        exerciseType: 'reps_only',
+        relatedExercises: [],
+        sortPriority: 0,
+        source: 'custom',
+        editedFields: [],
+        deletedAt: null,
+      });
+      // A custom document sharing a dataset id is the worst case: the seed
+      // must still leave it alone.
+      await connection.collection('exercises').updateOne({ _id: UNTOUCHED_ID }, { $set: { source: 'custom', name: 'Now Mine' } });
+
+      await seedExercises(moduleFixture);
+
+      expect(await connection.collection('exercises').findOne({ _id: customId })).toMatchObject({ name: 'My Custom Move', source: 'custom' });
+      expect(await connection.collection('exercises').findOne({ _id: UNTOUCHED_ID })).toMatchObject({ name: 'Now Mine', source: 'custom' });
+    }, 30000);
+
+    it('still updates an untouched exercise from the dataset (Criterion 6)', async () => {
+      const id = new Types.ObjectId('413c66431b0a3a9ea1b1c8c6');
+      const other = await connection.collection('exercises').findOne({ _id: { $nin: [id, UNTOUCHED_ID] }, source: 'dataset' });
+      await connection.collection('exercises').updateOne({ _id: other?._id }, { $set: { name: 'Drifted' } });
+
+      await seedExercises(moduleFixture);
+
+      const reseeded = await connection.collection('exercises').findOne({ _id: other?._id });
+      expect(reseeded?.name).toBe(other?.name);
+    }, 30000);
+  });
 });

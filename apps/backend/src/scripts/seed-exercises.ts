@@ -67,6 +67,37 @@ export function toExerciseDocument(source: SourceExercise): Partial<Exercise> & 
   return doc;
 }
 
+/** Story 13-01 — what a re-seed must not overwrite: custom exercises
+ * entirely, and each hand-edited field of a dataset exercise. */
+interface Protection {
+  customIds: Set<string>;
+  editedFieldsById: Map<string, string[]>;
+}
+
+async function loadProtection(model: Model<ExerciseDocument>): Promise<Protection> {
+  const docs = await model
+    .find({ $or: [{ source: 'custom' }, { 'editedFields.0': { $exists: true } }] }, { source: 1, editedFields: 1 })
+    .lean()
+    .exec();
+  const protection: Protection = { customIds: new Set(), editedFieldsById: new Map() };
+  for (const doc of docs) {
+    const id = String(doc._id);
+    if (doc.source === 'custom') protection.customIds.add(id);
+    else protection.editedFieldsById.set(id, doc.editedFields);
+  }
+  return protection;
+}
+
+/** Drops the hand-edited fields from the seed's `$set`. */
+function withoutEditedFields(
+  doc: ReturnType<typeof toExerciseDocument>,
+  editedFields: string[] = [],
+): Record<string, unknown> {
+  const update: Record<string, unknown> = { ...doc };
+  for (const field of editedFields) delete update[field];
+  return update;
+}
+
 export interface SeedResult {
   total: number;
   upsertedCount: number;
@@ -81,17 +112,21 @@ export interface SeedResult {
 export async function seedExercises(appContext: INestApplicationContext): Promise<SeedResult> {
   const model = appContext.get<Model<ExerciseDocument>>(getModelToken(Exercise.name));
   const sourceExercises = loadSourceExercises();
+  const { customIds, editedFieldsById } = await loadProtection(model);
 
-  const operations: AnyBulkWriteOperation<Exercise>[] = sourceExercises.map((source) => {
-    const doc = toExerciseDocument(source);
-    return {
+  const operations: AnyBulkWriteOperation<Exercise>[] = sourceExercises
+    .map((source) => toExerciseDocument(source))
+    .filter((doc) => !customIds.has(String(doc._id)))
+    .map((doc) => ({
       updateOne: {
         filter: { _id: doc._id },
-        update: { $set: doc },
+        update: {
+          $set: { ...withoutEditedFields(doc, editedFieldsById.get(String(doc._id))), source: 'dataset' },
+          $setOnInsert: { editedFields: [] },
+        },
         upsert: true,
       },
-    };
-  });
+    }));
 
   const result = await model.bulkWrite(operations);
   return {

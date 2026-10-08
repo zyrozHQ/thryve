@@ -56,9 +56,21 @@ export class Exercise {
   @Prop({ required: true })
   sortPriority!: number;
 
+  // Story 13-01 — where the exercise came from: the seeded dataset, or one
+  // the owner added in the admin. The seed never touches `custom` ones.
+  @Prop({ type: String, enum: ['dataset', 'custom'], default: 'dataset' })
+  source!: ExerciseSource;
+
+  // Story 13-01 — fields the owner changed by hand in the admin; a re-seed
+  // leaves these alone. Existing documents without it read as `[]`.
+  @Prop({ type: [String], default: [] })
+  editedFields!: string[];
+
   @Prop({ type: Date, default: null })
   deletedAt!: Date | null;
 }
+
+export type ExerciseSource = 'dataset' | 'custom';
 
 export type ExerciseDocument = HydratedDocument<Exercise>;
 export const ExerciseSchema = SchemaFactory.createForClass(Exercise);
