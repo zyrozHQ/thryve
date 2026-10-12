@@ -72,6 +72,18 @@
         "jestConfig": "apps/backend/test/jest-e2e.config.cts",
         "passWithNoTests": true
       }
+    },
+    "media-report": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/src/scripts/media-report.ts"
+      }
+    },
+    "media-import": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/src/scripts/media-import.ts"
+      }
     }
   }
 }

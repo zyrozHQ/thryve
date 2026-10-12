@@ -1,5 +1,5 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
-import { ApiProblemDetails } from '@shared-types';
+import { ApiProblemDetails, ApiValidationErrorDetail } from '@shared-types';
 import { Request, Response } from 'express';
 import { RequestWithId } from '../middleware/request-id.middleware';
 
@@ -40,9 +40,22 @@ export class HttpExceptionFilter implements ExceptionFilter {
       if (typeof body === 'string') {
         problem.detail = body;
       } else if (body && typeof body === 'object') {
-        const { message, error } = body as { message?: string | string[]; error?: string };
+        const { message, error, errors, type } = body as {
+          message?: string | string[];
+          error?: string;
+          errors?: ApiValidationErrorDetail[];
+          type?: string;
+        };
         if (error) problem.title = error;
-        if (Array.isArray(message)) {
+        // A problem a client branches on names its own type (Story 13-07).
+        if (type) problem.type = type;
+        // A service that knows which field failed passes `errors` itself
+        // (e.g. Story 13-03's media-URL check), instead of class-validator's
+        // field-less message list.
+        if (Array.isArray(errors)) {
+          problem.errors = errors;
+          if (typeof message === 'string') problem.detail = message;
+        } else if (Array.isArray(message)) {
           problem.detail = message.join(', ');
           problem.errors = message.map((m) => ({ field: 'unknown', message: m }));
         } else if (message) {

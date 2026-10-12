@@ -18,7 +18,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 |---|---|
 | iOS | Swift, SwiftUI — **current build focus** |
 | Android | Kotlin, Jetpack Compose — planned, but deferred; not active scope right now |
-| Admin web app | React + Vite (`apps/admin`) — run locally only (`nx serve admin`) against the production API; planned in Epic 13 (release v1.1) |
+| Admin web app | React + Vite (`apps/admin`) — run locally only (`nx serve admin`), switchable between the local backend and production; planned in Epic 13 (release v1.1) |
 | Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
 | Backend hosting | Render web service `thryve-backend` (Thryve workspace, Singapore) at **https://thryve.zyrozhq.com** — HTTPS only, every endpoint except `GET /api/health` needs the `X-API-Key` header |
 | API style | REST + RFC 9457 Problem Details ([`docs/standards/api.md`](docs/standards/api.md)) |
@@ -37,8 +37,9 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention — see it for what each app folder is/does and the Nx/pnpm mechanics. This project uses the **`apps/`-nested** variant (every app, Nx-managed or not, lives under `apps/`):
 
 - `apps/ios/`, `apps/android/` — native clients (not in the Nx graph)
-- `apps/backend/` — the only Nx-managed app
-- `packages/` — shared backend code (e.g. `packages/shared-types`, `@shared-types` alias)
+- `apps/backend/` — the NestJS API (Nx-managed)
+- `apps/admin/` — the local-only exercise admin web app (React + Vite, Nx-managed; Epic 13)
+- `packages/` — shared code (e.g. `packages/shared-types`, `@shared-types` alias)
 - `dataset/` — the real exercise catalog (5,125 exercises + lookup tables for body parts/equipment/muscles) to be seeded into MongoDB for the Library tab; see [step 09](docs/workflow/09-library-tab-data-reconciliation.md)
 - `docs/`
   - `spec/` — `idea.md` (product vision & source of truth), `spec.md` (formal per-flow specs), and `design-system.md` (this project's actual design tokens)
@@ -60,7 +61,28 @@ nx run backend:test-e2e            # e2e tests (Supertest, test MongoDB via .env
 nx run-many -t test -p backend     # full backend test suite
 ```
 
-Copy `apps/backend/.env.example` → `apps/backend/.env` and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas. `API_KEY` and `APP_TIMEZONE` are optional locally and required in production. The e2e suite runs on an in-memory MongoDB and needs no database.
+Copy `apps/backend/.env.example` → `apps/backend/.env` and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas. `API_KEY`, `ADMIN_API_KEY` and `APP_TIMEZONE` are optional locally and required in production. To re-seed the exercise catalog: `pnpm run seed:exercises` (hand-edited fields and custom exercises are kept). The e2e suite runs on an in-memory MongoDB and needs no database.
+
+### Admin web app (local only)
+
+Runs on your laptop only — never hosted. Pick the **instance** on the login page (or switch from the nav): **Local** (a `nx serve backend` on `http://localhost:3000`, using `apps/backend/.env`'s database) or **Production** (`https://thryve.zyrozhq.com`, shown with a red banner). Each goes through its own Vite dev-proxy prefix (`/instance/<name>/api`), so the backend needs no CORS. Sign in with that backend's `ADMIN_API_KEY`; each instance's key is kept separately, in that browser tab only.
+
+```bash
+nx serve admin   # http://localhost:4300
+nx test admin    # Vitest + React Testing Library
+# Override a target: ADMIN_LOCAL_API=http://localhost:3001 / ADMIN_PRODUCTION_API=https://… nx serve admin
+```
+
+Filling in missing exercise media (Story 13-06/13-07) — both scripts use `apps/backend/.env`'s `MONGODB_URI`, like the seed:
+
+```bash
+nx run backend:media-report --out=media-report.csv              # CSV of exercises missing an image/video
+# fill in the imageUrl / videoUrl columns (direct https image or .mp4 links), then:
+nx run backend:media-import --file=media-report.csv --dry-run   # check the URLs, write nothing
+nx run backend:media-import --file=media-report.csv             # store valid ones as pending suggestions
+```
+
+Then approve or reject them on the admin's **Media suggestions** page. Imports never change an exercise until you approve.
 
 ### iOS
 

@@ -25,7 +25,11 @@ export class PlannerService {
       return PlannerDayResponseDto.from(day, []);
     }
 
-    const exercises = await this.exercisesRepository.findByIds(plannerDay.entries.map((entry) => entry.exerciseId));
+    // Hidden exercises included: one hidden after being planned still shows
+    // as a normal card (Story 13-04). Adding one is blocked in addExercise.
+    const exercises = await this.exercisesRepository.findByIdsIncludingHidden(
+      plannerDay.entries.map((entry) => entry.exerciseId),
+    );
     const exerciseById = new Map(exercises.map((exercise) => [exercise._id.toString(), exercise]));
 
     const resolved = plannerDay.entries
@@ -93,7 +97,7 @@ export class PlannerService {
       throw new NotFoundException(`Planner entry ${entryId} not found for ${day}`);
     }
 
-    const exercise = await this.exercisesRepository.findById(updatedEntry.exerciseId.toString());
+    const exercise = await this.exercisesRepository.findByIdIncludingHidden(updatedEntry.exerciseId.toString());
     if (!exercise) throw new NotFoundException(`Exercise ${updatedEntry.exerciseId.toString()} not found`);
 
     return PlannerEntryResponseDto.from(updatedEntry, exercise);

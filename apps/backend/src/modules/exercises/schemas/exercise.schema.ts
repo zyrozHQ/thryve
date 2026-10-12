@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
+import type { ExerciseSource } from '@shared-types';
 
 /**
  * The real exercise catalog, seeded from `dataset/massaged_excersise.json`
@@ -70,7 +71,6 @@ export class Exercise {
   deletedAt!: Date | null;
 }
 
-export type ExerciseSource = 'dataset' | 'custom';
 
 export type ExerciseDocument = HydratedDocument<Exercise>;
 export const ExerciseSchema = SchemaFactory.createForClass(Exercise);

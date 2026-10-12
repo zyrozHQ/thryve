@@ -1,29 +1,9 @@
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { BODY_PART_CATEGORIES } from '@shared-types';
 
-/**
- * The 15 `body_parts` categories that actually have exercises in the seeded
- * dataset (5 more are defined in the source lookup table but have zero
- * exercises — excluded, per docs/spec/spec.md#09). "All" is a UI-only
- * concept — it means omitting `bodyPart` entirely, not a value sent here.
- */
-export const BODY_PART_CATEGORIES = [
-  'Chest',
-  'Back',
-  'Shoulders',
-  'Upper Arms',
-  'Forearms',
-  'Biceps',
-  'Triceps',
-  'Thighs',
-  'Quadriceps',
-  'Hamstrings',
-  'Calves',
-  'Hips',
-  'Waist',
-  'Cardio',
-  'Neck',
-] as const;
+// Shared with the admin web app (Story 13-02).
+export { BODY_PART_CATEGORIES };
 
 export class ListExercisesQueryDto {
   @IsOptional()

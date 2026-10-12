@@ -77,3 +77,9 @@ vitest.config.*.timestamp*
 /apps/ios/Config/Release-Prod.secrets.xcconfig
 xcuserdata/
 *.xcuserstate
+
+# Story 13-06 — filled-in media reports (local working files)
+media-report*.csv
+
+
+exercises-dataset
