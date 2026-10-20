@@ -193,6 +193,29 @@ describe('Admin API access (e2e)', () => {
       await get('/api/admin/exercises/stats?bodyPart=Tail').expect(400);
     });
 
+    // Story 13-08 — equipment filter.
+    it('filters by equipment, combined with the other filters, for the list and the counts', async () => {
+      await connection.collection('exercises').updateOne({ _id: ids.alpha }, { $set: { equipments: ['Barbell', 'Dumbbell'] } });
+      await connection.collection('exercises').updateOne({ _id: ids.delta }, { $set: { equipments: ['Barbell'] } });
+      try {
+        const res = await get('/api/admin/exercises?equipment=Barbell').expect(200);
+        expect(names(res)).toEqual(['Alpha Curl', 'Delta Squat']);
+
+        const curls = await get('/api/admin/exercises?equipment=Barbell&search=curl').expect(200);
+        expect(names(curls)).toEqual(['Alpha Curl']);
+
+        const stats = await get('/api/admin/exercises/stats?equipment=Barbell').expect(200);
+        expect(stats.body.data).toEqual({ total: 2, missingImage: 1, missingVideo: 1, missingBoth: 1 });
+      } finally {
+        await connection.collection('exercises').updateMany({ _id: { $in: [ids.alpha, ids.delta] } }, { $set: { equipments: ['Dumbbell'] } });
+      }
+    });
+
+    it('rejects an unknown equipment with 400', async () => {
+      await get('/api/admin/exercises?equipment=Spaceship').expect(400);
+      await get('/api/admin/exercises/stats?equipment=Spaceship').expect(400);
+    });
+
     it("needs the admin key — the app key isn't enough", async () => {
       await request(app.getHttpServer()).get('/api/admin/exercises').set('X-API-Key', API_KEY).expect(401);
       await request(app.getHttpServer()).get('/api/admin/exercises/stats').set('X-API-Key', API_KEY).expect(401);
@@ -214,6 +237,12 @@ describe('Admin API access (e2e)', () => {
       sortPriority: 0,
       source: 'dataset',
       editedFields: [],
+      // Story 16-04
+      lyftaId: '4242',
+      instructions: ['Step forward.', 'Lower your back knee.'],
+      tips: ['Keep your chest up.'],
+      overview: 'A lunge.',
+      legacyImageUrl: 'https://example.com/old-golf.png',
     };
 
     beforeEach(async () => {
@@ -266,6 +295,58 @@ describe('Admin API access (e2e)', () => {
         ['bodyParts', 'equipments', 'exerciseType', 'imageUrl', 'name', 'synergistMuscles', 'targetMuscles', 'videoUrl'].sort(),
       );
       expect((await stored())?.name).toBe('Golf Reverse Lunge');
+    });
+
+    it("returns Lyfta's text, its id, the legacy media and the seed's hide reason (Story 16-04)", async () => {
+      await connection.collection('exercises').updateOne({ _id: hiddenId }, { $set: { hiddenReason: 'duplicate' } });
+
+      const res = await request(app.getHttpServer()).get(`/api/admin/exercises/${hiddenId}`).set('X-Admin-Key', ADMIN_API_KEY).expect(200);
+
+      expect(res.body.data).toMatchObject({
+        lyftaId: '4242',
+        instructions: ['Step forward.', 'Lower your back knee.'],
+        tips: ['Keep your chest up.'],
+        overview: 'A lunge.',
+        legacyImageUrl: 'https://example.com/old-golf.png',
+        hiddenReason: 'duplicate',
+      });
+      expect(res.body.data).not.toHaveProperty('legacyVideoUrl');
+    });
+
+    it('saves instructions, tips and overview, records them in editedFields, and clears them when sent empty (Story 16-04)', async () => {
+      const res = await patch({ instructions: ['  Step back.  ', 'Drop the knee.'], tips: ['Brace.'], overview: 'Reverse lunge.' }).expect(200);
+      expect(res.body.data).toMatchObject({ instructions: ['Step back.', 'Drop the knee.'], tips: ['Brace.'], overview: 'Reverse lunge.' });
+      expect([...res.body.data.editedFields].sort()).toEqual(['instructions', 'overview', 'tips']);
+
+      await patch({ instructions: [], tips: [], overview: '' }).expect(200);
+      const doc = await stored();
+      expect(doc).not.toHaveProperty('instructions');
+      expect(doc).not.toHaveProperty('tips');
+      expect(doc).not.toHaveProperty('overview');
+    });
+
+    it('drops blank instruction or tip lines', async () => {
+      const res = await patch({ instructions: ['One.', '   ', ''], tips: [''] }).expect(200);
+      expect(res.body.data.instructions).toEqual(['One.']);
+      expect(res.body.data).not.toHaveProperty('tips');
+    });
+
+    it('rejects instructions that are not a list of strings', async () => {
+      await patch({ instructions: 'one step' }).expect(400);
+      await patch({ tips: [42] }).expect(400);
+    });
+
+    it('switches the image back to its legacy URL like any other edit (Story 16-04)', async () => {
+      const res = await patch({ imageUrl: 'https://example.com/old-golf.png' }).expect(200);
+      expect(res.body.data.imageUrl).toBe('https://example.com/old-golf.png');
+      expect(res.body.data.editedFields).toEqual(['imageUrl']);
+    });
+
+    it("accepts Lyfta's new body parts and equipment (Story 16-03)", async () => {
+      const res = await patch({ bodyParts: ['Plyometrics', 'Full body'], equipments: ['EZ Barbell', 'Trap bar'] }).expect(200);
+      expect(res.body.data).toMatchObject({ bodyParts: ['Plyometrics', 'Full body'], equipments: ['EZ Barbell', 'Trap bar'] });
+
+      await request(app.getHttpServer()).get('/api/admin/exercises?bodyPart=Yoga&equipment=Sled%20machine').set('X-Admin-Key', ADMIN_API_KEY).expect(200);
     });
 
     it('only records fields whose value actually changed, and keeps earlier ones', async () => {
@@ -433,6 +514,130 @@ describe('Admin API access (e2e)', () => {
       await appGet(`/api/exercises/${targetId}`).expect(200);
       const related = await appGet(`/api/exercises/${referrerId}/related`).expect(200);
       expect(related.body.data.map((e: { id: string }) => e.id)).toEqual([targetId.toString()]);
+    });
+
+    // Story 13-08 — bulk hide/unhide.
+    const batch = (action: 'hide' | 'unhide', ids: unknown) =>
+      admin().post(`/api/admin/exercises/${action}-batch`).set('X-Admin-Key', ADMIN_API_KEY).send({ ids });
+
+    it('hides several exercises in one request, with the same effect as a single hide', async () => {
+      const res = await batch('hide', [targetId.toString(), referrerId.toString()]).expect(200);
+      expect(res.body.data).toEqual({ updated: 2 });
+
+      await appGet(`/api/exercises/${targetId}`).expect(404);
+      await appGet(`/api/exercises/${referrerId}`).expect(404);
+      const hidden = await connection
+        .collection('exercises')
+        .countDocuments({ _id: { $in: [targetId, referrerId] }, deletedAt: { $ne: null } });
+      expect(hidden).toBe(2);
+    });
+
+    it('unhides several exercises in one request', async () => {
+      await batch('hide', [targetId.toString(), referrerId.toString()]).expect(200);
+      const res = await batch('unhide', [targetId.toString(), referrerId.toString()]).expect(200);
+      expect(res.body.data).toEqual({ updated: 2 });
+
+      await appGet(`/api/exercises/${targetId}`).expect(200);
+      await appGet(`/api/exercises/${referrerId}`).expect(200);
+    });
+
+    it('skips unknown ids and counts only the exercises it changed', async () => {
+      const res = await batch('hide', [targetId.toString(), new Types.ObjectId().toString()]).expect(200);
+      expect(res.body.data).toEqual({ updated: 1 });
+    });
+
+    it.each([
+      ['no ids', []],
+      ['a malformed id', ['nope']],
+      ['more than 100 ids', Array.from({ length: 101 }, () => new Types.ObjectId().toString())],
+      ['a missing ids field', undefined],
+    ])('rejects a batch with %s (400)', async (_label, ids) => {
+      await batch('hide', ids).expect(400);
+    });
+
+    // Story 13-08 — "select all matching": the same filters as the browser.
+    const matching = (action: 'hide' | 'unhide', filters: Record<string, unknown>) =>
+      admin().post(`/api/admin/exercises/${action}-matching`).set('X-Admin-Key', ADMIN_API_KEY).send(filters);
+
+    it('hides every exercise matching the filters, on any page', async () => {
+      const res = await matching('hide', { search: 'Juliet' }).expect(200);
+      expect(res.body.data).toEqual({ updated: 1 });
+
+      await appGet(`/api/exercises/${targetId}`).expect(404);
+      await appGet(`/api/exercises/${referrerId}`).expect(200);
+    });
+
+    it('applies the Missing and equipment filters too', async () => {
+      await connection.collection('exercises').updateOne({ _id: targetId }, { $set: { imageUrl: 'https://example.com/j.png' } });
+
+      // Juliet has an image now, so "missing image" doesn't match it.
+      expect((await matching('hide', { search: 'Juliet', missing: 'image' }).expect(200)).body.data).toEqual({ updated: 0 });
+      // Kilo is Barbell, not Cable.
+      expect((await matching('hide', { search: 'Kilo', equipment: 'Cable' }).expect(200)).body.data).toEqual({ updated: 0 });
+
+      const res = await matching('hide', { search: 'Kilo', equipment: 'Barbell', bodyPart: 'Back', missing: 'image' }).expect(200);
+      expect(res.body.data).toEqual({ updated: 1 });
+      await appGet(`/api/exercises/${referrerId}`).expect(404);
+      await appGet(`/api/exercises/${targetId}`).expect(200);
+    });
+
+    it('unhides matching hidden exercises only when hidden ones are included', async () => {
+      await matching('hide', { search: 'Juliet' }).expect(200);
+
+      const visibleOnly = await matching('unhide', { search: 'Juliet' }).expect(200);
+      expect(visibleOnly.body.data).toEqual({ updated: 0 });
+
+      const withHidden = await matching('unhide', { search: 'Juliet', includeHidden: true }).expect(200);
+      expect(withHidden.body.data).toEqual({ updated: 1 });
+      await appGet(`/api/exercises/${targetId}`).expect(200);
+    });
+
+    it('rejects unknown filter values with 400', async () => {
+      await matching('hide', { equipment: 'Spaceship' }).expect(400);
+      await matching('hide', { missing: 'audio' }).expect(400);
+    });
+
+    it("needs the admin key for batch hide — the app key isn't enough", async () => {
+      await admin().post('/api/admin/exercises/hide-matching').set('X-API-Key', API_KEY).send({}).expect(401);
+      await admin().post('/api/admin/exercises/hide-batch').set('X-API-Key', API_KEY).send({ ids: [targetId.toString()] }).expect(401);
+    });
+
+    // Story 13-09 — a re-seed must respect the admin's hide/unhide.
+    // Story 16-04 — the admin's choice replaces the seed's reason.
+    it("clears the seed's hide reason when the admin hides or unhides", async () => {
+      const reason = async (id: Types.ObjectId) => (await connection.collection('exercises').findOne({ _id: id }))?.hiddenReason;
+      await connection.collection('exercises').updateMany(
+        { _id: { $in: [targetId, referrerId] } },
+        { $set: { deletedAt: new Date(), hiddenReason: 'duplicate' } },
+      );
+
+      await unhide(targetId).expect(200);
+      expect(await reason(targetId)).toBeUndefined();
+      await batch('unhide', [referrerId.toString()]).expect(200);
+      expect(await reason(referrerId)).toBeUndefined();
+
+      await connection.collection('exercises').updateOne({ _id: referrerId }, { $set: { hiddenReason: 'duplicate' } });
+      await matching('hide', { search: 'Kilo' }).expect(200);
+      expect(await reason(referrerId)).toBeUndefined();
+    });
+
+    it("records 'hidden' in editedFields for every way of hiding or unhiding", async () => {
+      const editedFields = async (id: Types.ObjectId) =>
+        (await connection.collection('exercises').findOne({ _id: id }))?.editedFields as string[];
+
+      await hide(targetId).expect(200);
+      expect(await editedFields(targetId)).toEqual(['hidden']);
+      await unhide(targetId).expect(200);
+      expect(await editedFields(targetId)).toEqual(['hidden']);
+
+      await batch('hide', [referrerId.toString()]).expect(200);
+      expect(await editedFields(referrerId)).toEqual(['hidden']);
+
+      await connection.collection('exercises').updateMany({ _id: { $in: [targetId, referrerId] } }, { $set: { editedFields: ['name'] } });
+      await matching('unhide', { search: 'Kilo', includeHidden: true }).expect(200);
+      expect(await editedFields(referrerId)).toEqual(['name', 'hidden']);
+      await matching('hide', { search: 'Juliet' }).expect(200);
+      expect(await editedFields(targetId)).toEqual(['name', 'hidden']);
     });
 
     it('404s hide/unhide of an unknown exercise', async () => {

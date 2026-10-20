@@ -15,6 +15,7 @@ export interface FindExercisesOptions {
 /** Story 13-02 — the admin's browser filters. */
 export interface AdminExerciseFilters {
   bodyPart?: string;
+  equipment?: string;
   search?: string;
   includeHidden: boolean;
 }
@@ -39,7 +40,12 @@ function escapeRegExp(value: string): string {
 export class ExercisesRepository {
   constructor(@InjectModel(Exercise.name) private model: Model<ExerciseDocument>) {}
 
-  async findMany({ bodyPart, search, page, limit }: FindExercisesOptions): Promise<FindExercisesResult> {
+  async findMany({
+    bodyPart,
+    search,
+    page,
+    limit,
+  }: FindExercisesOptions): Promise<FindExercisesResult> {
     const filter: QueryFilter<Exercise> = { deletedAt: null };
     if (bodyPart) filter.bodyParts = bodyPart;
     if (search) filter.name = { $regex: escapeRegExp(search), $options: 'i' };
@@ -62,10 +68,7 @@ export class ExercisesRepository {
   async findManyForAdmin(
     filters: AdminExerciseFilters & { missing?: MissingMedia; page: number; limit: number },
   ): Promise<FindExercisesResult> {
-    const filter = ExercisesRepository.adminFilter(filters);
-    if (filters.missing === 'image') Object.assign(filter, NO_IMAGE);
-    if (filters.missing === 'video') Object.assign(filter, NO_VIDEO);
-    if (filters.missing === 'both') Object.assign(filter, NO_IMAGE, NO_VIDEO);
+    const filter = ExercisesRepository.adminMatchFilter(filters);
 
     const [items, total] = await Promise.all([
       this.model
@@ -114,15 +117,35 @@ export class ExercisesRepository {
     id: string,
     changes: { set: Partial<Exercise>; unset: string[]; editedFields: string[] },
   ): Promise<ExerciseDocument | null> {
-    const update: UpdateQuery<Exercise> = { $addToSet: { editedFields: { $each: changes.editedFields } } };
+    const update: UpdateQuery<Exercise> = {
+      $addToSet: { editedFields: { $each: changes.editedFields } },
+    };
     if (Object.keys(changes.set).length) update.$set = changes.set;
-    if (changes.unset.length) update.$unset = Object.fromEntries(changes.unset.map((field) => [field, 1]));
+    if (changes.unset.length)
+      update.$unset = Object.fromEntries(changes.unset.map((field) => [field, 1]));
     return this.model.findByIdAndUpdate(id, update, { returnDocument: 'after' }).exec();
   }
 
-  private static adminFilter({ bodyPart, search, includeHidden }: AdminExerciseFilters): QueryFilter<Exercise> {
+  /** The browser's filters plus its Missing option — exactly what the list shows. */
+  private static adminMatchFilter(
+    filters: AdminExerciseFilters & { missing?: MissingMedia },
+  ): QueryFilter<Exercise> {
+    const filter = ExercisesRepository.adminFilter(filters);
+    if (filters.missing === 'image') Object.assign(filter, NO_IMAGE);
+    if (filters.missing === 'video') Object.assign(filter, NO_VIDEO);
+    if (filters.missing === 'both') Object.assign(filter, NO_IMAGE, NO_VIDEO);
+    return filter;
+  }
+
+  private static adminFilter({
+    bodyPart,
+    equipment,
+    search,
+    includeHidden,
+  }: AdminExerciseFilters): QueryFilter<Exercise> {
     const filter: QueryFilter<Exercise> = includeHidden ? {} : { deletedAt: null };
     if (bodyPart) filter.bodyParts = bodyPart;
+    if (equipment) filter.equipments = equipment;
     if (search) filter.name = { $regex: escapeRegExp(search), $options: 'i' };
     return filter;
   }
@@ -150,7 +173,11 @@ export class ExercisesRepository {
 
   /** Story 13-04 — an exercise the owner added in the admin. */
   async createCustom(data: Partial<Exercise>): Promise<ExerciseDocument> {
-    const last = await this.model.findOne({}, { sortPriority: 1 }).sort({ sortPriority: -1 }).lean().exec();
+    const last = await this.model
+      .findOne({}, { sortPriority: 1 })
+      .sort({ sortPriority: -1 })
+      .lean()
+      .exec();
     return this.model.create({
       ...data,
       relatedExercises: [],
@@ -164,8 +191,56 @@ export class ExercisesRepository {
   /** Story 13-04 — hide (soft delete) or unhide. */
   async setHidden(id: string, hidden: boolean): Promise<ExerciseDocument | null> {
     if (!Types.ObjectId.isValid(id)) return null;
-    return this.model
-      .findByIdAndUpdate(id, { deletedAt: hidden ? new Date() : null }, { returnDocument: 'after' })
+    return (
+      this.model
+        // Story 13-09 — `hidden` in editedFields keeps a re-seed from undoing it.
+        .findByIdAndUpdate(
+          id,
+          {
+            deletedAt: hidden ? new Date() : null,
+            $unset: { hiddenReason: '' },
+            $addToSet: { editedFields: 'hidden' },
+          },
+          { returnDocument: 'after' },
+        )
+        .exec()
+    );
+  }
+
+  /** Story 13-08 — bulk hide or unhide; returns how many actually changed.
+   * Already-hidden ones keep their original `deletedAt`. */
+  async setHiddenMany(ids: string[], hidden: boolean): Promise<number> {
+    const result = await this.model
+      .updateMany(
+        { _id: { $in: ids }, deletedAt: hidden ? null : { $ne: null } },
+        {
+          deletedAt: hidden ? new Date() : null,
+          $unset: { hiddenReason: '' },
+          $addToSet: { editedFields: 'hidden' },
+        },
+      )
       .exec();
+    return result.modifiedCount;
+  }
+
+  /** Story 13-08 — hide or unhide every exercise the admin's filters match,
+   * on every page; returns how many actually changed. */
+  async setHiddenMatching(
+    filters: AdminExerciseFilters & { missing?: MissingMedia },
+    hidden: boolean,
+  ): Promise<number> {
+    const filter = ExercisesRepository.adminMatchFilter(filters);
+    // An exercise already in the target state keeps its original `deletedAt`.
+    const result = await this.model
+      .updateMany(
+        { $and: [filter, { deletedAt: hidden ? null : { $ne: null } }] },
+        {
+          deletedAt: hidden ? new Date() : null,
+          $unset: { hiddenReason: '' },
+          $addToSet: { editedFields: 'hidden' },
+        },
+      )
+      .exec();
+    return result.modifiedCount;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * The 15 `body_parts` categories that actually have exercises in the seeded
+ * The 20 `body_parts` categories (15 original + 5 from Lyfta, Story 16-03) that actually have exercises in the seeded
  * dataset (5 more are defined in the source lookup table but have zero
  * exercises — excluded, per docs/spec/spec.md#09). "All" is a UI-only
  * concept — it means omitting `bodyPart` entirely, not a value sent.
@@ -20,6 +20,12 @@ export const BODY_PART_CATEGORIES = [
   'Waist',
   'Cardio',
   'Neck',
+  // Story 16-03 — added with Lyfta's library.
+  'Plyometrics',
+  'Weightlifting',
+  'Yoga',
+  'Full body',
+  'Stretching',
 ] as const;
 
 export type BodyPartCategory = (typeof BODY_PART_CATEGORIES)[number];
@@ -49,7 +55,17 @@ export const EQUIPMENT_OPTIONS = [
   'Stick',
   'Suspension',
   'Vibrate Plate',
+  // Story 16-03 — Lyfta names what were bare ids 5, 7, 18, 26 and 28, and adds two more.
+  'EZ Barbell',
+  'Sled machine',
+  'Power Sled',
+  'Trap bar',
+  'Wheel roller',
+  'Olympic barbell',
+  'Hammer',
 ] as const;
+
+export type EquipmentOption = (typeof EQUIPMENT_OPTIONS)[number];
 
 /** Story 13-03 — `dataset/muscles.json`, the same table the dataset uses for
  * both target and synergist muscles. */
@@ -137,4 +153,13 @@ export interface AdminExercise {
   source: ExerciseSource;
   editedFields: string[];
   hidden: boolean;
+  /** Story 16-04 — only on a single exercise (`GET /admin/exercises/:id`). */
+  instructions?: string[];
+  tips?: string[];
+  overview?: string;
+  lyftaId?: string;
+  legacyImageUrl?: string;
+  legacyVideoUrl?: string;
+  /** Why the seed hid it ("duplicate", "female-variant", …). */
+  hiddenReason?: string;
 }

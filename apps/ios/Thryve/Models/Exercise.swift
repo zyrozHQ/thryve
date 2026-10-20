@@ -14,4 +14,9 @@ struct Exercise: Decodable, Identifiable, Hashable {
     let targetMuscles: [String]?
     let synergistMuscles: [String]?
     let sortPriority: Int
+    /// Story 16-05 — only on `GET /exercises/:id`, never on list rows, so
+    /// these are nil on an exercise that came from a list.
+    var instructions: [String]? = nil
+    var tips: [String]? = nil
+    var overview: String? = nil
 }

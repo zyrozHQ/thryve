@@ -1,4 +1,4 @@
-import { BODY_PART_CATEGORIES, type BodyPartCategory } from '@shared-types';
+import { BODY_PART_CATEGORIES, EQUIPMENT_OPTIONS, type BodyPartCategory, type EquipmentOption } from '@shared-types';
 import type { ExerciseFilters, MissingFilter, MissingMediaCounts } from '../types';
 
 interface Props {
@@ -38,6 +38,19 @@ export function ExerciseFilterBar({ filters, missing, counts, onFiltersChange, o
           {BODY_PART_CATEGORIES.map((part) => (
             <option key={part} value={part}>
               {part}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Equipment"
+          value={filters.equipment}
+          onChange={(e) => onFiltersChange({ ...filters, equipment: e.target.value as EquipmentOption | '' })}
+          className="rounded-lg border border-zinc-300 bg-white px-3 py-2"
+        >
+          <option value="">All equipment</option>
+          {EQUIPMENT_OPTIONS.map((equipment) => (
+            <option key={equipment} value={equipment}>
+              {equipment}
             </option>
           ))}
         </select>

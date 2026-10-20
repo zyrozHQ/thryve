@@ -40,7 +40,7 @@ describe('Exercises (e2e)', () => {
     await app.init();
 
     const result: SeedResult = await seedExercises(app);
-    expect(result.total).toBe(5125);
+    expect(result.total).toBe(5735); // Story 16-02 — dataset/catalog.json
   }, 30000);
 
   afterAll(async () => {
@@ -56,9 +56,10 @@ describe('Exercises (e2e)', () => {
         const body: ApiSuccess<ExerciseData[]> = res.body;
         expect(body.data).toHaveLength(20);
         expect(body.meta?.pagination).toEqual({
-          totalItems: 5125,
+          // Story 13-09 — 909 of the 5,125 seeded records are hidden.
+          totalItems: 4618,
           itemsPerPage: 20,
-          totalPages: Math.ceil(5125 / 20),
+          totalPages: Math.ceil(4618 / 20),
           currentPage: 1,
         });
       });
@@ -71,7 +72,7 @@ describe('Exercises (e2e)', () => {
       .expect(200)
       .expect((res) => {
         const body: ApiSuccess<ExerciseData[]> = res.body;
-        expect(body.meta?.pagination?.totalItems).toBe(62);
+        expect(body.meta?.pagination?.totalItems).toBe(54);
         expect(body.data.every((exercise) => exercise.bodyParts.includes('Neck'))).toBe(true);
       });
   });
@@ -83,7 +84,7 @@ describe('Exercises (e2e)', () => {
       .expect(200)
       .expect((res) => {
         const body: ApiSuccess<ExerciseData[]> = res.body;
-        expect(body.meta?.pagination?.totalItems).toBe(55);
+        expect(body.meta?.pagination?.totalItems).toBe(52);
         expect(body.data.every((exercise) => /neck/i.test(exercise.name))).toBe(true);
       });
   });
@@ -95,7 +96,7 @@ describe('Exercises (e2e)', () => {
       .expect(200)
       .expect((res) => {
         const body: ApiSuccess<ExerciseData[]> = res.body;
-        expect(body.meta?.pagination?.totalItems).toBe(13);
+        expect(body.meta?.pagination?.totalItems).toBe(12);
         expect(
           body.data.every((exercise) => exercise.bodyParts.includes('Neck') && /side/i.test(exercise.name)),
         ).toBe(true);
@@ -109,7 +110,7 @@ describe('Exercises (e2e)', () => {
       .expect(200)
       .expect((res) => {
         const body: ApiSuccess<ExerciseData[]> = res.body;
-        expect(body.meta?.pagination?.totalItems).toBe(5125);
+        expect(body.meta?.pagination?.totalItems).toBe(4618);
       });
   });
 
@@ -128,7 +129,7 @@ describe('Exercises (e2e)', () => {
 
     expect(firstBody.data).toHaveLength(10);
     expect(secondBody.data).toHaveLength(10);
-    expect(firstBody.meta?.pagination?.totalPages).toBe(7); // ceil(62/10)
+    expect(firstBody.meta?.pagination?.totalPages).toBe(6); // ceil(54/10)
     expect(secondBody.meta?.pagination?.currentPage).toBe(2);
 
     const firstIds = new Set(firstBody.data.map((e) => e.id));
@@ -136,7 +137,15 @@ describe('Exercises (e2e)', () => {
     expect(overlap).toHaveLength(0);
   });
 
-  it('rejects a bodyPart outside the real 15-category taxonomy with RFC 9457 Problem Details', () => {
+  // Story 16-03 — body parts that came with Lyfta's library.
+  it.each(['Plyometrics', 'Weightlifting', 'Yoga', 'Full body', 'Stretching'])('GET /api/exercises?bodyPart=%s filters to that category', async (bodyPart) => {
+    const res = await request(app.getHttpServer()).get('/api/exercises').query({ bodyPart, limit: 100 }).expect(200);
+    const body: ApiSuccess<ExerciseData[]> = res.body;
+    expect(body.meta?.pagination?.totalItems).toBeGreaterThan(0);
+    expect(body.data.every((exercise) => exercise.bodyParts.includes(bodyPart))).toBe(true);
+  });
+
+  it('rejects a bodyPart outside the real 20-category taxonomy with RFC 9457 Problem Details', () => {
     return request(app.getHttpServer())
       .get('/api/exercises')
       .query({ bodyPart: 'NotARealCategory' })
@@ -180,6 +189,35 @@ describe('Exercises (e2e)', () => {
       });
   });
 
+  // Story 16-04 — Lyfta's text, on the detail only.
+  it('GET /api/exercises/:id returns instructions, tips and overview', async () => {
+    const res = await request(app.getHttpServer()).get('/api/exercises/413c66431b0a3a9ea1b1c8c6').expect(200);
+
+    expect(res.body.data.instructions.length).toBeGreaterThan(0);
+    expect(res.body.data.tips.length).toBeGreaterThan(0);
+    expect(typeof res.body.data.overview).toBe('string');
+    expect(res.body.data).not.toHaveProperty('legacyImageUrl');
+  });
+
+  it('GET /api/exercises/:id omits instructions, tips and overview when the exercise has none', async () => {
+    const res = await request(app.getHttpServer()).get('/api/exercises/d1da758b1904d45c7e1894fb').expect(200);
+
+    expect(res.body.data).not.toHaveProperty('instructions');
+    expect(res.body.data).not.toHaveProperty('tips');
+    expect(res.body.data).not.toHaveProperty('overview');
+  });
+
+  it("keeps the list's rows small — no instructions, tips or overview", async () => {
+    const res = await request(app.getHttpServer()).get('/api/exercises').query({ bodyPart: 'Neck', limit: 100 }).expect(200);
+    const body: ApiSuccess<ExerciseData[]> = res.body;
+
+    for (const exercise of body.data) {
+      expect(exercise).not.toHaveProperty('instructions');
+      expect(exercise).not.toHaveProperty('tips');
+      expect(exercise).not.toHaveProperty('overview');
+    }
+  });
+
   it('GET /api/exercises/:id returns 404 RFC 9457 Problem Details for a well-formed but unknown id', () => {
     return request(app.getHttpServer())
       .get('/api/exercises/000000000000000000000000')
@@ -202,11 +240,12 @@ describe('Exercises (e2e)', () => {
       .expect(200)
       .expect((res) => {
         const body: ApiSuccess<ExerciseData[]> = res.body;
-        expect(body.data).toHaveLength(10);
+        // Story 16-02 — Lyfta's related list: 9 ids, one of them a hidden duplicate.
+        expect(body.data).toHaveLength(8);
         const ids = body.data.map((exercise) => exercise.id);
-        expect(ids).toContain('2378468deeda1fac8f049703');
-        const weightedSideLyingRaise = body.data.find((exercise) => exercise.id === '2378468deeda1fac8f049703');
-        expect(weightedSideLyingRaise?.name).toBe('Weighted Side Lying Side Neck Raise');
+        expect(ids).toContain('b8db6d0b19c6f6e56b27af31');
+        const seatedNeckExtension = body.data.find((exercise) => exercise.id === 'b8db6d0b19c6f6e56b27af31');
+        expect(seatedNeckExtension?.name).toBe('Seated Neck Extension');
         // Still never surfaces the raw ObjectId list itself, only resolved
         // summaries.
         for (const exercise of body.data) {

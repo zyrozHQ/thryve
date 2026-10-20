@@ -17,12 +17,12 @@ Per [`docs/spec/spec.md#13-03`](../../spec/spec.md#13-03--edit-an-exercise). The
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Opening an exercise shows an edit form with every field: name, body parts, equipment, exercise type, target and synergist muscles, image URL, video URL.
-- [ ] **Criterion 2:** Image and video previews render from the current URLs.
-- [ ] **Criterion 3:** Saving rejects a URL that isn't https, isn't reachable, or isn't `image/*` (image field) / `video/mp4` (video field), with a clear message on that field; clearing a URL is allowed.
-- [ ] **Criterion 4:** Name is required, at least one body part is required, and body parts and equipment come from the known lists.
-- [ ] **Criterion 5:** Saved changes show in the iPhone app's Library and Exercise Video Demo on next load.
-- [ ] **Criterion 6:** Every changed field is recorded in the exercise's `editedFields`, so it survives a re-seed.
+- [x] **Criterion 1:** Opening an exercise shows an edit form with every field: name, body parts, equipment, exercise type, target and synergist muscles, image URL, video URL.
+- [x] **Criterion 2:** Image and video previews render from the current URLs.
+- [x] **Criterion 3:** Saving rejects a URL that isn't https, isn't reachable, or isn't `image/*` (image field) / `video/mp4` (video field), with a clear message on that field; clearing a URL is allowed.
+- [x] **Criterion 4:** Name is required, at least one body part is required, and body parts and equipment come from the known lists.
+- [x] **Criterion 5:** Saved changes show in the iPhone app's Library and Exercise Video Demo on next load.
+- [x] **Criterion 6:** Every changed field is recorded in the exercise's `editedFields`, so it survives a re-seed.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -38,11 +38,11 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `PATCH /admin/exercises/:id` with DTO validation; changed fields are added to `editedFields`; clearing a URL unsets it. — [THRYV-186](https://zyrozhq.atlassian.net/browse/THRYV-186)
-- [ ] **Backend Task:** `MediaUrlValidator` (https, reachable, `image/*` or `video/mp4`, typed reasons). — [THRYV-187](https://zyrozhq.atlassian.net/browse/THRYV-187)
-- [ ] **Web Task:** Exercise edit form with image/video preview, per-field errors and Edited badges. — [THRYV-188](https://zyrozhq.atlassian.net/browse/THRYV-188)
-- [ ] **Testing Task:** PATCH e2e with the validator mocked; validator unit tests; a web form error test. — [THRYV-189](https://zyrozhq.atlassian.net/browse/THRYV-189)
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `PATCH /admin/exercises/:id` with DTO validation; changed fields are added to `editedFields`; clearing a URL unsets it. — [THRYV-186](https://zyrozhq.atlassian.net/browse/THRYV-186)
+- [x] **Backend Task:** `MediaUrlValidator` (https, reachable, `image/*` or `video/mp4`, typed reasons). — [THRYV-187](https://zyrozhq.atlassian.net/browse/THRYV-187)
+- [x] **Web Task:** Exercise edit form with image/video preview, per-field errors and Edited badges. — [THRYV-188](https://zyrozhq.atlassian.net/browse/THRYV-188)
+- [x] **Testing Task:** PATCH e2e with the validator mocked; validator unit tests; a web form error test. — [THRYV-189](https://zyrozhq.atlassian.net/browse/THRYV-189)
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

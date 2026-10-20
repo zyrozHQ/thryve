@@ -49,6 +49,9 @@ interface FakeApiOptions {
   validKey?: string;
   exercises?: AdminExercise[];
   stats?: MissingMediaCounts;
+  /** Story 13-08 — how many exercises match across every page (default: the
+   * ones given, all on one page). */
+  totalItems?: number;
   /** Respond 401 to every exercises call, as if the key was rotated. */
   revoked?: boolean;
   /** Answer `/admin/ping` with 404, as a backend deployed before Epic 13. */
@@ -174,6 +177,15 @@ export function fakeApi(options: FakeApiOptions = {}) {
         exercises.push(created);
         return json(201, { data: created });
       }
+      // Story 13-08 — bulk hide/unhide.
+      const allMatching = url.pathname.match(/^\/api\/admin\/exercises\/(hide|unhide)-matching$/);
+      if (allMatching) return json(200, { data: { updated: options.totalItems ?? exercises.length } });
+      const bulk = url.pathname.match(/^\/api\/admin\/exercises\/(hide|unhide)-batch$/);
+      if (bulk) {
+        const targets = exercises.filter((e) => ((body?.ids as string[]) ?? []).includes(e.id));
+        for (const e of targets) e.hidden = bulk[1] === 'hide';
+        return json(200, { data: { updated: targets.length } });
+      }
       const toggle = url.pathname.match(/^\/api\/admin\/exercises\/([^/]+)\/(hide|unhide)$/);
       const target = toggle && exercises.find((e) => e.id === toggle[1]);
       if (toggle && target) {
@@ -202,7 +214,14 @@ export function fakeApi(options: FakeApiOptions = {}) {
     if (url.pathname === '/api/admin/exercises') {
       return json(200, {
         data: exercises,
-        meta: { pagination: { totalItems: exercises.length, itemsPerPage: 20, totalPages: 1, currentPage: 1 } },
+        meta: {
+          pagination: {
+            totalItems: options.totalItems ?? exercises.length,
+            itemsPerPage: 25,
+            totalPages: Math.max(1, Math.ceil((options.totalItems ?? exercises.length) / 25)),
+            currentPage: Number(url.searchParams.get('page') ?? 1),
+          },
+        },
       });
     }
     return json(404, { title: 'Not Found', status: 404, detail: 'Not found' });

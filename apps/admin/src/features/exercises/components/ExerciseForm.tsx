@@ -16,7 +16,13 @@ const EMPTY_DRAFT: Draft = {
   synergistMuscles: [],
   imageUrl: '',
   videoUrl: '',
+  instructions: [],
+  tips: [],
+  overview: '',
 };
+
+/** Story 16-04 — edited as one line per item. */
+const LINE_FIELDS = new Set<Field>(['instructions', 'tips']);
 
 function draftOf(exercise?: AdminExercise): Draft {
   if (!exercise) return EMPTY_DRAFT;
@@ -29,14 +35,23 @@ function draftOf(exercise?: AdminExercise): Draft {
     synergistMuscles: exercise.synergistMuscles ?? [],
     imageUrl: exercise.imageUrl ?? '',
     videoUrl: exercise.videoUrl ?? '',
+    instructions: exercise.instructions ?? [],
+    tips: exercise.tips ?? [],
+    overview: exercise.overview ?? '',
   };
+}
+
+function normalized(field: Field, value: Draft[Field]): Draft[Field] {
+  if (typeof value === 'string') return value.trim();
+  if (LINE_FIELDS.has(field)) return value.map((line) => line.trim()).filter((line) => line !== '');
+  return value;
 }
 
 /** Only what differs from the saved exercise is sent. */
 function changesBetween(saved: Draft, draft: Draft): ExerciseUpdate {
   const changes: Record<string, unknown> = {};
   for (const field of Object.keys(draft) as Field[]) {
-    const next = typeof draft[field] === 'string' ? (draft[field] as string).trim() : draft[field];
+    const next = normalized(field, draft[field]);
     if (JSON.stringify(next) !== JSON.stringify(saved[field])) changes[field] = next;
   }
   return changes as ExerciseUpdate;
@@ -121,6 +136,9 @@ function Labeled({ id, label, edited, children }: { id: string; label: string; e
 
 const inputClass = 'w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 aria-[invalid=true]:border-red-500';
 
+/** "female-variant" -> "female variant". */
+const reasonLabel = (reason: string) => reason.replace(/-/g, ' ');
+
 interface ExerciseFormProps {
   /** Omitted for a new exercise (Story 13-04). */
   exercise?: AdminExercise;
@@ -169,6 +187,29 @@ export function ExerciseForm({ exercise, onCreated }: ExerciseFormProps) {
     }
   }
 
+  // Story 16-04 — the URL the catalog had before Lyfta's, one click away.
+  const previousMedia = (field: 'imageUrl' | 'videoUrl', legacy: string | undefined, noun: string) =>
+    legacy && legacy !== draft[field].trim() ? (
+      <p className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+        Previous {noun}: <span className="break-all">{legacy}</span>
+        <button type="button" onClick={() => set(field, legacy)} className="rounded border border-zinc-300 px-2 py-0.5 text-zinc-700">
+          Use previous {noun}
+        </button>
+      </p>
+    ) : null;
+
+  const linesField = (field: 'instructions' | 'tips', label: string) => (
+    <Labeled id={field} label={label} edited={edited(field)}>
+      <textarea
+        id={field}
+        rows={field === 'instructions' ? 6 : 4}
+        value={draft[field].join('\n')}
+        onChange={(e) => set(field, e.target.value.split('\n'))}
+        className={inputClass}
+      />
+    </Labeled>
+  );
+
   const urlField = (field: 'imageUrl' | 'videoUrl', label: string) => (
     <Labeled id={field} label={label} edited={edited(field)}>
       <input
@@ -189,7 +230,12 @@ export function ExerciseForm({ exercise, onCreated }: ExerciseFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6 rounded-xl bg-white p-6 ring-1 ring-zinc-200">
       <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
         {exercise?.source === 'custom' && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-800">Custom</span>}
-        {exercise?.hidden && <span className="rounded bg-zinc-100 px-1.5 py-0.5">Hidden</span>}
+        {exercise?.hidden && (
+          <span className="rounded bg-zinc-100 px-1.5 py-0.5">
+            {exercise.hiddenReason ? `Hidden: ${reasonLabel(exercise.hiddenReason)}` : 'Hidden'}
+          </span>
+        )}
+        {exercise?.lyftaId && <span>Lyfta #{exercise.lyftaId}</span>}
       </div>
 
       <Labeled id="name" label="Name" edited={edited('name')}>
@@ -254,6 +300,7 @@ export function ExerciseForm({ exercise, onCreated }: ExerciseFormProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           {urlField('imageUrl', 'Image URL')}
+          {previousMedia('imageUrl', exercise?.legacyImageUrl, 'image')}
           {draft.imageUrl.trim() ? (
             <img src={draft.imageUrl.trim()} alt="Image preview" className="h-40 rounded-lg object-contain ring-1 ring-zinc-200" />
           ) : (
@@ -262,6 +309,7 @@ export function ExerciseForm({ exercise, onCreated }: ExerciseFormProps) {
         </div>
         <div className="space-y-2">
           {urlField('videoUrl', 'Video URL')}
+          {previousMedia('videoUrl', exercise?.legacyVideoUrl, 'video')}
           {draft.videoUrl.trim() ? (
             <video src={draft.videoUrl.trim()} aria-label="Video preview" controls muted className="h-40 rounded-lg ring-1 ring-zinc-200" />
           ) : (
@@ -269,6 +317,12 @@ export function ExerciseForm({ exercise, onCreated }: ExerciseFormProps) {
           )}
         </div>
       </div>
+
+      <Labeled id="overview" label="Overview" edited={edited('overview')}>
+        <textarea id="overview" rows={3} value={draft.overview} onChange={(e) => set('overview', e.target.value)} className={inputClass} />
+      </Labeled>
+      {linesField('instructions', 'Instructions (one step per line)')}
+      {linesField('tips', 'Tips (one per line)')}
 
       {formError && (
         <p role="alert" className="text-sm text-red-600">

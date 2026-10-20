@@ -8,8 +8,8 @@ import { AnyBulkWriteOperation, Model, Types } from 'mongoose';
 import { AppModule } from '../app.module';
 import { Exercise, ExerciseDocument } from '../modules/exercises/schemas/exercise.schema';
 
-/** Shape of one record in `dataset/massaged_excersise.json` — snake_case,
- * exactly as authored by the dataset source. */
+/** Shape of one record in `dataset/catalog.json` — snake_case, as written by
+ * `dataset/scripts/build_lyfta_catalog.py` (Story 16-01). */
 interface SourceExercise {
   id: string;
   name: string;
@@ -22,6 +22,16 @@ interface SourceExercise {
   synergist_muscles?: string[] | null;
   related_exercises: string[];
   sortPriority: number;
+  /** Story 13-09 — set by `dataset/scripts/clean_catalog.py`. */
+  hidden?: boolean;
+  hidden_reason?: string;
+  /** Story 16-01 — Lyfta's data, and the media URLs the catalog had before. */
+  lyfta_id?: string | null;
+  instructions?: string[] | null;
+  tips?: string[] | null;
+  overview?: string | null;
+  legacy_image_url?: string | null;
+  legacy_video_url?: string | null;
 }
 
 interface SourceDataset {
@@ -30,10 +40,12 @@ interface SourceDataset {
 }
 
 // scripts/ -> src/ -> backend/ -> apps/ -> repo root -> dataset/
-const DATASET_PATH = join(__dirname, '../../../../dataset/massaged_excersise.json');
+const DATASET_PATH = join(__dirname, '../../../../dataset/catalog.json');
 
-export function loadSourceExercises(): SourceExercise[] {
-  const raw = readFileSync(DATASET_PATH, 'utf-8');
+export type { SourceExercise };
+
+export function loadSourceExercises(path = DATASET_PATH): SourceExercise[] {
+  const raw = readFileSync(path, 'utf-8');
   const parsed = JSON.parse(raw) as SourceDataset;
   return parsed.exercises;
 }
@@ -58,14 +70,34 @@ export function toExerciseDocument(source: SourceExercise): Partial<Exercise> & 
     exerciseType: source.exercise_type,
     relatedExercises: source.related_exercises.map((id) => new Types.ObjectId(id)),
     sortPriority: source.sortPriority,
-    deletedAt: null,
   };
   if (source.image_url) doc.imageUrl = source.image_url;
   if (source.video_url) doc.videoUrl = source.video_url;
   if (source.target_muscles?.length) doc.targetMuscles = source.target_muscles;
   if (source.synergist_muscles?.length) doc.synergistMuscles = source.synergist_muscles;
+  if (source.lyfta_id) doc.lyftaId = source.lyfta_id;
+  if (source.instructions?.length) doc.instructions = source.instructions;
+  if (source.tips?.length) doc.tips = source.tips;
+  if (source.overview) doc.overview = source.overview;
+  if (source.legacy_image_url) doc.legacyImageUrl = source.legacy_image_url;
+  if (source.legacy_video_url) doc.legacyVideoUrl = source.legacy_video_url;
   return doc;
 }
+
+/** Story 16-02 — optional fields the seed owns: one the source no longer has
+ * is removed, so the document matches the catalog. */
+const OPTIONAL_FIELDS = [
+  'imageUrl',
+  'videoUrl',
+  'targetMuscles',
+  'synergistMuscles',
+  'lyftaId',
+  'instructions',
+  'tips',
+  'overview',
+  'legacyImageUrl',
+  'legacyVideoUrl',
+] as const;
 
 /** Story 13-01 — what a re-seed must not overwrite: custom exercises
  * entirely, and each hand-edited field of a dataset exercise. */
@@ -109,26 +141,59 @@ export interface SeedResult {
  * `TestingModule` in `seed-exercises.e2e-spec.ts`) so this logic is
  * exercised against a real `Model`, without owning the context's lifecycle
  * itself. */
-export async function seedExercises(appContext: INestApplicationContext): Promise<SeedResult> {
+export async function seedExercises(
+  appContext: INestApplicationContext,
+  sourceExercises: SourceExercise[] = loadSourceExercises(),
+): Promise<SeedResult> {
   const model = appContext.get<Model<ExerciseDocument>>(getModelToken(Exercise.name));
-  const sourceExercises = loadSourceExercises();
   const { customIds, editedFieldsById } = await loadProtection(model);
+  const now = new Date();
 
-  const operations: AnyBulkWriteOperation<Exercise>[] = sourceExercises
-    .map((source) => toExerciseDocument(source))
-    .filter((doc) => !customIds.has(String(doc._id)))
-    .map((doc) => ({
+  const sources = sourceExercises.filter((source) => !customIds.has(source.id));
+  const operations: AnyBulkWriteOperation<Exercise>[] = sources.map((source) => {
+    const doc = toExerciseDocument(source);
+    const editedFields = editedFieldsById.get(source.id) ?? [];
+    const absent = OPTIONAL_FIELDS.filter((field) => !(field in doc) && !editedFields.includes(field));
+    return {
       updateOne: {
         filter: { _id: doc._id },
         update: {
-          $set: { ...withoutEditedFields(doc, editedFieldsById.get(String(doc._id))), source: 'dataset' },
-          $setOnInsert: { editedFields: [] },
+          $set: { ...withoutEditedFields(doc, editedFields), source: 'dataset' },
+          ...(absent.length ? { $unset: Object.fromEntries(absent.map((field) => [field, ''])) } : {}),
+          // Story 13-09 — the seed never unhides: `deletedAt` is only set on
+          // insert here, and hiding an existing exercise is a separate step.
+          $setOnInsert: { editedFields: [], deletedAt: source.hidden ? now : null },
         },
         upsert: true,
       },
-    }));
+    };
+  });
+  // Story 13-09 — hide what the source marks hidden, unless it's hidden
+  // already (its date stays) or the admin has hidden/unhidden it since.
+  // Story 16-02 — and record why, which marks the hide as the seed's own.
+  const notAdminHidden = sources.filter((source) => !editedFieldsById.get(source.id)?.includes('hidden'));
+  for (const source of notAdminHidden.filter((s) => s.hidden)) {
+    const _id = new Types.ObjectId(source.id);
+    const hiddenReason = source.hidden_reason || 'catalog';
+    operations.push(
+      { updateOne: { filter: { _id, deletedAt: null }, update: { $set: { deletedAt: now, hiddenReason } } } },
+      { updateOne: { filter: { _id, deletedAt: { $ne: null }, hiddenReason: { $ne: hiddenReason } }, update: { $set: { hiddenReason } } } },
+    );
+  }
+  // Story 16-02 — unhide only what the seed itself hid (it has a
+  // `hiddenReason`) once the source stops marking it hidden; a hide from the
+  // admin, or from before hides were tracked, stays.
+  const toUnhide = notAdminHidden.filter((source) => !source.hidden).map((source) => new Types.ObjectId(source.id));
+  if (toUnhide.length) {
+    operations.push({
+      updateMany: {
+        filter: { _id: { $in: toUnhide }, deletedAt: { $ne: null }, hiddenReason: { $exists: true } },
+        update: { $set: { deletedAt: null }, $unset: { hiddenReason: '' } },
+      },
+    });
+  }
 
-  const result = await model.bulkWrite(operations);
+  const result = await model.bulkWrite(operations, { ordered: true });
   return {
     total: sourceExercises.length,
     upsertedCount: result.upsertedCount,

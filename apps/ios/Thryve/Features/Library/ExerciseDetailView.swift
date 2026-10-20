@@ -44,10 +44,19 @@ struct ExerciseDetailView: View {
                         targetMusclesCard(targetMuscles)
                     }
 
-                    // Criterion 4: no Description/Instructions/Key Tips
-                    // section exists anywhere on this screen — nothing to
-                    // conditionally omit, since this app never modeled
-                    // those fields at all.
+                    // Story 16-05 — Lyfta's text; each section only when it has data.
+                    if let overview = viewModel.overview {
+                        Text(overview)
+                            .font(.thryveBodyMedium)
+                            .foregroundStyle(Color.thryveOnSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if viewModel.hasInstructions {
+                        textCard(title: "INSTRUCTIONS", items: viewModel.instructions, numbered: true)
+                    }
+                    if viewModel.hasTips {
+                        textCard(title: "KEY TIPS", items: viewModel.tips, numbered: false)
+                    }
 
                     // Story 06-03, Criterion 2: suppressed entirely (not
                     // rendered at all) when reached from Today's Exercise
@@ -69,7 +78,11 @@ struct ExerciseDetailView: View {
         .background(Color.thryveSurface)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await viewModel.loadRelatedExercises() }
+        .task {
+            async let detail: Void = viewModel.loadDetail()
+            async let related: Void = viewModel.loadRelatedExercises()
+            _ = await (detail, related)
+        }
     }
 
     // MARK: - Media: video, falling back to image, falling back to a placeholder
@@ -165,6 +178,32 @@ struct ExerciseDetailView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 4))
             }
         }
+    }
+
+    /// Story 16-05 — same card styling as Target Muscles.
+    private func textCard(title: String, items: [String], numbered: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(title)
+                .font(.thryveLabelCaps)
+                .tracking(1)
+                .foregroundStyle(Color.thryveOutline)
+
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                    Text(numbered ? "\(index + 1)." : "•")
+                        .font(.thryveLabelCaps)
+                        .foregroundStyle(Color.thryvePrimaryContainer)
+                    Text(item)
+                        .font(.thryveBodyMedium)
+                        .foregroundStyle(Color.thryveOnSurface)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.thryveSurfaceContainer)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private func targetMusclesCard(_ targetMuscles: [String]) -> some View {

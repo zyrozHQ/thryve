@@ -17,11 +17,11 @@ Per [`docs/spec/spec.md#13-05`](../../spec/spec.md#13-05--plan-the-week-from-adm
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** A Planner page shows Monday–Sunday with each day's exercises (name, image, sets/reps/weight) — the same data as the iPhone Planner.
-- [ ] **Criterion 2:** Adding an exercise to a day uses a catalog picker with search and body-part filter; it's appended with 3 sets / 10 reps / no weight; an exercise already in that day shows "Already in <Day>'s plan" and can't be added again.
-- [ ] **Criterion 3:** Sets, reps and weight can be edited inline, with the same validation as the app.
-- [ ] **Criterion 4:** An exercise can be removed from a day.
-- [ ] **Criterion 5:** Changes appear in the iPhone Planner and Dashboard on next load.
+- [x] **Criterion 1:** A Planner page shows Monday–Sunday with each day's exercises (name, image, sets/reps/weight) — the same data as the iPhone Planner.
+- [x] **Criterion 2:** Adding an exercise to a day uses a catalog picker with search and body-part filter; it's appended with 3 sets / 10 reps / no weight; an exercise already in that day shows "Already in <Day>'s plan" and can't be added again.
+- [x] **Criterion 3:** Sets, reps and weight can be edited inline, with the same validation as the app.
+- [x] **Criterion 4:** An exercise can be removed from a day.
+- [x] **Criterion 5:** Changes appear in the iPhone Planner and Dashboard on next load.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -37,11 +37,11 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Web Task:** Weekly Planner page (Mon–Sun) on the existing planner endpoints. — [THRYV-194](https://zyrozhq.atlassian.net/browse/THRYV-194)
-- [ ] **Web Task:** Catalog picker, add, inline edit and delete, with duplicate handling. — [THRYV-195](https://zyrozhq.atlassian.net/browse/THRYV-195)
-- [ ] **Testing Task:** Web tests for add, duplicate, edit and delete; a manual check on the iPhone Planner. — [THRYV-196](https://zyrozhq.atlassian.net/browse/THRYV-196)
-- [ ] **Backend Task:** N/A — the endpoints are reused.
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Web Task:** Weekly Planner page (Mon–Sun) on the existing planner endpoints. — [THRYV-194](https://zyrozhq.atlassian.net/browse/THRYV-194)
+- [x] **Web Task:** Catalog picker, add, inline edit and delete, with duplicate handling. — [THRYV-195](https://zyrozhq.atlassian.net/browse/THRYV-195)
+- [x] **Testing Task:** Web tests for add, duplicate, edit and delete; a manual check on the iPhone Planner. — [THRYV-196](https://zyrozhq.atlassian.net/browse/THRYV-196)
+- [x] **Backend Task:** N/A — the endpoints are reused.
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

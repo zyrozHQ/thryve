@@ -35,7 +35,7 @@ export class ExercisesService {
   async findById(id: string): Promise<ExerciseResponseDto> {
     const exercise = await this.repository.findById(id);
     if (!exercise) throw new NotFoundException(`Exercise ${id} not found`);
-    return ExerciseResponseDto.from(exercise);
+    return ExerciseResponseDto.detail(exercise);
   }
 
   /**

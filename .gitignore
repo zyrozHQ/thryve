@@ -83,3 +83,17 @@ media-report*.csv
 
 
 exercises-dataset
+# Lyfta search cache (dataset/scripts/lyfta_media.py)
+dataset/.lyfta-search-cache.json
+# Local dataset explorer (dataset/scripts/build_dataset_explorer.py) — Gym visual media, never publish
+dataset/exercises-explorer.html
+# Lyfta download caches (dataset/scripts/download_lyfta.py)
+dataset/lyfta/.*
+dataset/lyfta/exercises.json
+dataset/lyfta/lyfta-catalog.csv
+
+# production backups (mongodump)
+backups/
+
+# generated Lyfta catalog — seeded from the local copy only, never committed (owner decision 2026-10-20)
+dataset/catalog.json

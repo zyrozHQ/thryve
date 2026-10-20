@@ -20,6 +20,10 @@ export class ExerciseResponseDto {
   targetMuscles?: string[];
   synergistMuscles?: string[];
   sortPriority!: number;
+  // Story 16-04 — only on a single exercise (`detail()`), not on list rows.
+  instructions?: string[];
+  tips?: string[];
+  overview?: string;
 
   static from(doc: ExerciseDocument): ExerciseResponseDto {
     const dto = new ExerciseResponseDto();
@@ -33,6 +37,15 @@ export class ExerciseResponseDto {
     if (doc.videoUrl) dto.videoUrl = doc.videoUrl;
     if (doc.targetMuscles?.length) dto.targetMuscles = doc.targetMuscles;
     if (doc.synergistMuscles?.length) dto.synergistMuscles = doc.synergistMuscles;
+    return dto;
+  }
+
+  /** Story 16-04 — a single exercise: the list row plus its text. */
+  static detail(doc: ExerciseDocument): ExerciseResponseDto {
+    const dto = ExerciseResponseDto.from(doc);
+    if (doc.instructions?.length) dto.instructions = doc.instructions;
+    if (doc.tips?.length) dto.tips = doc.tips;
+    if (doc.overview) dto.overview = doc.overview;
     return dto;
   }
 }

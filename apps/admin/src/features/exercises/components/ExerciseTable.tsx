@@ -14,14 +14,32 @@ function Badge({ children, tone }: { children: string; tone: 'neutral' | 'good' 
 interface Props {
   exercises: AdminExercise[];
   onUnhide: (exercise: AdminExercise) => void;
+  /** Story 13-08 — ids of the selected rows. */
+  selected: ReadonlySet<string>;
+  onSelectedChange: (selected: Set<string>) => void;
 }
 
-export function ExerciseTable({ exercises, onUnhide }: Props) {
+export function ExerciseTable({ exercises, onUnhide, selected, onSelectedChange }: Props) {
+  const allSelected = exercises.length > 0 && exercises.every((e) => selected.has(e.id));
+  const toggle = (id: string) => {
+    const next = new Set(selected);
+    if (!next.delete(id)) next.add(id);
+    onSelectedChange(next);
+  };
+
   return (
     <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-zinc-200">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-zinc-200 text-xs uppercase text-zinc-500">
           <tr>
+            <th className="w-8 px-3 py-2">
+              <input
+                type="checkbox"
+                aria-label="Select all on this page"
+                checked={allSelected}
+                onChange={() => onSelectedChange(allSelected ? new Set() : new Set(exercises.map((e) => e.id)))}
+              />
+            </th>
             <th className="px-3 py-2">Image</th>
             <th className="px-3 py-2">Name</th>
             <th className="px-3 py-2">Body parts</th>
@@ -32,6 +50,14 @@ export function ExerciseTable({ exercises, onUnhide }: Props) {
         <tbody className="divide-y divide-zinc-100">
           {exercises.map((exercise) => (
             <tr key={exercise.id} className={exercise.hidden ? 'opacity-60' : undefined}>
+              <td className="px-3 py-2">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${exercise.name}`}
+                  checked={selected.has(exercise.id)}
+                  onChange={() => toggle(exercise.id)}
+                />
+              </td>
               <td className="px-3 py-2">
                 {exercise.imageUrl ? (
                   <img src={exercise.imageUrl} alt={exercise.name} loading="lazy" className="h-12 w-12 rounded object-cover" />

@@ -40,7 +40,7 @@ Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s
 - `apps/backend/` — the NestJS API (Nx-managed)
 - `apps/admin/` — the local-only exercise admin web app (React + Vite, Nx-managed; Epic 13)
 - `packages/` — shared code (e.g. `packages/shared-types`, `@shared-types` alias)
-- `dataset/` — the real exercise catalog (5,125 exercises + lookup tables for body parts/equipment/muscles) to be seeded into MongoDB for the Library tab; see [step 09](docs/workflow/09-library-tab-data-reconciliation.md)
+- `dataset/` — the exercise catalog seeded into MongoDB: `catalog.json` (5,735 exercises, 4,618 visible — Lyfta's library merged onto the original 5,125 with every id kept, Epic 16) built by `dataset/scripts/build_lyfta_catalog.py` from `lyfta/exercises.json` (download, git-ignored) and `massaged_excersise.json` (the original catalog), plus lookup tables for body parts/equipment/muscles; see [step 09](docs/workflow/09-library-tab-data-reconciliation.md) and [16-01](docs/workflow/16-01-lyfta-catalog-converter.md). Lyfta's terms allow personal use only and the media is © Gym visual — keep it out of anything public
 - `docs/`
   - `spec/` — `idea.md` (product vision & source of truth), `spec.md` (formal per-flow specs), and `design-system.md` (this project's actual design tokens)
   - `standards/` — generic, reusable engineering conventions (see [Documentation](#documentation) below)
@@ -61,7 +61,7 @@ nx run backend:test-e2e            # e2e tests (Supertest, test MongoDB via .env
 nx run-many -t test -p backend     # full backend test suite
 ```
 
-Copy `apps/backend/.env.example` → `apps/backend/.env` and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas. `API_KEY`, `ADMIN_API_KEY` and `APP_TIMEZONE` are optional locally and required in production. To re-seed the exercise catalog: `pnpm run seed:exercises` (hand-edited fields and custom exercises are kept). The e2e suite runs on an in-memory MongoDB and needs no database.
+Copy `apps/backend/.env.example` → `apps/backend/.env` and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas. `API_KEY`, `ADMIN_API_KEY` and `APP_TIMEZONE` are optional locally and required in production. To re-seed the exercise catalog: `pnpm run seed:exercises` (reads `dataset/catalog.json`; hand-edited fields and custom exercises are kept, and it only unhides an exercise it hid itself, never one hidden in the admin). Rebuild `catalog.json` with `python3 dataset/scripts/build_lyfta_catalog.py` (Story 16-01; `--dry-run` to preview, `--no-check` to skip the media-URL check). `pnpm run check:exercise-refs` (add `-- --catalog` before a re-seed) reports any planner entry, workout session, media suggestion or skill-pinned id that wouldn't resolve (Story 16-06, read-only). The e2e suite runs on an in-memory MongoDB and needs no database.
 
 ### Admin web app (local only)
 
@@ -115,7 +115,7 @@ The app is single-user with no login — it opens straight to the Dashboard afte
 
 - **Workout** (Dashboard) — Apple Health cards, weight trend chart, a tappable week strip, today's workout (mark exercises done, optional selfie, complete) and today's habits
 - **Habits** — configure daily habits (reminders as local notifications) and check them off
-- **Library** — browse and filter the 5,125-exercise catalog
+- **Library** — browse and filter the exercise catalog (4,618 visible, with instructions and tips from Lyfta)
 - **Progress** (Settings) — profile, exercise planner, workout diary, weight log, Apple Health sync, notifications
 
 Every screen's confirmed behavior (and the few flagged open questions) is documented screen-by-screen in [`docs/spec/idea.md`](docs/spec/idea.md).

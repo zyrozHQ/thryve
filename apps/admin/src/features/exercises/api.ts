@@ -5,12 +5,18 @@ import type { AdminExercise, ExerciseFilters, ExerciseUpdate, MissingFilter, Mis
 
 const PAGE_SIZE = 25;
 
-function filterQuery({ search, bodyPart, includeHidden }: ExerciseFilters) {
+function filterQuery({ search, bodyPart, equipment, includeHidden }: ExerciseFilters) {
   return {
     search: search.trim() || undefined,
     bodyPart: bodyPart || undefined,
+    equipment: equipment || undefined,
     includeHidden: includeHidden || undefined,
   };
+}
+
+/** The filters plus the Missing option — exactly which exercises the list shows. */
+function matchQuery(filters: ExerciseFilters, missing: MissingFilter) {
+  return { ...filterQuery(filters), missing: missing === 'all' ? undefined : missing };
 }
 
 export function useAdminExercises(filters: ExerciseFilters, missing: MissingFilter, page: number) {
@@ -18,7 +24,7 @@ export function useAdminExercises(filters: ExerciseFilters, missing: MissingFilt
     queryKey: ['admin-exercises', filters, missing, page],
     queryFn: async (): Promise<{ items: AdminExercise[]; pagination?: ApiPaginationMeta }> => {
       const res = await apiGet<AdminExercise[]>('/admin/exercises', {
-        query: { ...filterQuery(filters), missing: missing === 'all' ? undefined : missing, page, limit: PAGE_SIZE },
+        query: { ...matchQuery(filters, missing), page, limit: PAGE_SIZE },
       });
       return { items: res.data, pagination: res.meta?.pagination };
     },
@@ -74,5 +80,30 @@ export function useSetExerciseHidden() {
     mutationFn: async ({ id, hidden }: { id: string; hidden: boolean }) =>
       (await apiPost<AdminExercise>(`/admin/exercises/${id}/${hidden ? 'hide' : 'unhide'}`)).data,
     onSuccess: (updated) => saved(queryClient, updated),
+  });
+}
+
+/** Story 13-08 — what a bulk action applies to: the selected rows, or every
+ * exercise the current filters match ("select all matching"). */
+export type BulkTarget = { ids: string[] } | { filters: ExerciseFilters; missing: MissingFilter };
+
+/** Story 13-08 — hide or unhide a selection in one request. */
+export function useSetExercisesHidden() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ target, hidden }: { target: BulkTarget; hidden: boolean }) => {
+      const action = hidden ? 'hide' : 'unhide';
+      const res =
+        'ids' in target
+          ? await apiPost<{ updated: number }>(`/admin/exercises/${action}-batch`, { ids: target.ids })
+          : await apiPost<{ updated: number }>(`/admin/exercises/${action}-matching`, matchQuery(target.filters, target.missing));
+      return res.data;
+    },
+    onSuccess: () => {
+      // Each changed exercise's cached detail is stale too.
+      void queryClient.invalidateQueries({ queryKey: ['admin-exercise'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-exercises'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-exercise-stats'] });
+    },
   });
 }

@@ -1,19 +1,21 @@
 import Foundation
 
-/// Library tab home screen (Story 02-02) — search bar + 15-real-`body_parts`
+/// Library tab home screen (Story 02-02) — search bar + 20 `body_parts`
 /// filter chips + a paginated list. `selectedBodyPart == nil` means "All"
 /// (the default, per docs/spec/spec.md#09) — the backend contract has no
 /// literal "All" value, just an omitted filter.
 @Observable
 @MainActor
 final class LibraryViewModel {
-    /// The 15 `body_parts` categories with actual exercises — matches
+    /// The 20 `body_parts` categories with actual exercises — matches
     /// `apps/backend/src/modules/exercises/dto/list-exercises-query.dto.ts`'s
     /// `BODY_PART_CATEGORIES` exactly (order matters: this is the chip row's
     /// display order).
     static let bodyPartCategories = [
         "Chest", "Back", "Shoulders", "Upper Arms", "Forearms", "Biceps", "Triceps",
         "Thighs", "Quadriceps", "Hamstrings", "Calves", "Hips", "Waist", "Cardio", "Neck",
+        // Story 16-03 — added with Lyfta's library.
+        "Plyometrics", "Weightlifting", "Yoga", "Full body", "Stretching",
     ]
 
     private let exerciseRepository: ExerciseRepository

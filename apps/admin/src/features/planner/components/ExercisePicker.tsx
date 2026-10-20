@@ -17,7 +17,7 @@ interface Props {
 export function ExercisePicker({ day, dayLabel, entries, onClose }: Props) {
   const [search, setSearch] = useState('');
   const [bodyPart, setBodyPart] = useState<BodyPartCategory | ''>('');
-  const filters = useDeferredValue({ search, bodyPart, includeHidden: false });
+  const filters = useDeferredValue({ search, bodyPart, equipment: '' as const, includeHidden: false });
   const catalog = useAdminExercises(filters, 'all', 1);
   const add = useAddPlannerExercise(day);
   const [error, setError] = useState<string | null>(null);

@@ -486,6 +486,8 @@ The Library/Exercise Video Demo spec in `idea.md` was written from the Stitch de
 2. Per-exercise muscle-group tags (on Library rows and Exercise Video Demo's category chips) are **plain neutral badges** — no per-group colors. The original 3-color scheme (Chest cyan / Back volt-green / Legs pink) doesn't scale to 15 real categories, so it's dropped everywhere it appeared, not just expanded.
 
 **D — Content fields with zero data**
+> **Superseded in part by Epic 16 (2026-10-20):** the catalog is now built from Lyfta (`dataset/catalog.json`) — 20 body-part chips (Plyometrics, Weightlifting, Yoga, Full body, Stretching added) and Overview/Instructions/Key Tips shown on Exercise Detail when present. See `docs/workflow/16-03` and `16-05`. The text below is the original 2026 reconciliation.
+
 1. **Description, Instructions, and Key Tips** are **completely absent** (0% populated) across all 5,125 records — not partially missing, no data exists for any of the three anywhere in the dataset.
 2. These three sections are **dropped entirely** from Exercise Video Demo — not rendered empty, not placeholder'd, simply not part of the screen.
 

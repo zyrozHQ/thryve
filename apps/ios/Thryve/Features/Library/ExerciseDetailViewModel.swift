@@ -2,10 +2,9 @@ import Foundation
 
 /// The shared Exercise Video Demo screen (docs/spec/spec.md#09), Library
 /// entry point (Story 02-03). Receives the already-loaded `Exercise` from
-/// the Library row directly — no extra network round-trip, since the list
-/// fetch already has every field this screen needs. `GET /exercises/:id`
-/// still exists on the backend for other future entry points, just not
-/// used by this one.
+/// the Library row directly, so the screen renders at once. Story 16-05 —
+/// the overview, instructions and tips aren't on list rows, so
+/// `loadDetail()` fetches them from `GET /exercises/:id` afterwards.
 @Observable
 @MainActor
 final class ExerciseDetailViewModel {
@@ -17,6 +16,9 @@ final class ExerciseDetailViewModel {
     let context: ExerciseDetailContext
 
     private(set) var relatedExercises: [Exercise] = []
+    private(set) var overview: String?
+    private(set) var instructions: [String] = []
+    private(set) var tips: [String] = []
     private(set) var isLoadingRelated = false
     private(set) var isAdding = false
     private(set) var addErrorMessage: String?
@@ -25,6 +27,7 @@ final class ExerciseDetailViewModel {
         self.exercise = exercise
         self.exerciseRepository = exerciseRepository
         self.context = context
+        apply(exercise)
     }
 
     /// Criterion 2: the video section renders only when this is true.
@@ -57,6 +60,25 @@ final class ExerciseDetailViewModel {
     /// — independently of `hasVideo`.
     var hasTargetMuscles: Bool {
         !(exercise.targetMuscles?.isEmpty ?? true)
+    }
+
+    /// Story 16-05 — each section renders only when it has something to show.
+    var hasOverview: Bool { overview != nil }
+    var hasInstructions: Bool { !instructions.isEmpty }
+    var hasTips: Bool { !tips.isEmpty }
+
+    /// Story 16-05 — fails silently, like the related exercises: the text is
+    /// extra, so the screen keeps what it already shows.
+    func loadDetail() async {
+        guard let detail = try? await exerciseRepository.fetchExercise(id: exercise.id) else { return }
+        apply(detail)
+    }
+
+    private func apply(_ source: Exercise) {
+        let trimmed = source.overview?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        overview = trimmed.isEmpty ? nil : trimmed
+        instructions = source.instructions ?? []
+        tips = source.tips ?? []
     }
 
     /// User follow-up: a "Related Exercises" section below the CTA, so the

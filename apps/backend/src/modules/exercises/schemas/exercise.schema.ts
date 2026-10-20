@@ -10,8 +10,9 @@ import type { ExerciseSource } from '@shared-types';
  * source's own stable id (already valid ObjectId hex), not auto-generated,
  * so re-seeding upserts in place rather than creating duplicates.
  *
- * Description/Instructions/Key Tips are deliberately NOT modeled here —
- * 0% populated in the source data (Criterion 4, `docs/spec/spec.md#09`).
+ * Story 16-02 — the source is now `dataset/catalog.json` (Lyfta merged onto
+ * the old catalog), which adds instructions, tips and overview, Lyfta's id,
+ * and the old media URLs as `legacyImageUrl`/`legacyVideoUrl`.
  */
 @Schema({ collection: 'exercises', timestamps: true })
 export class Exercise {
@@ -56,6 +57,32 @@ export class Exercise {
 
   @Prop({ required: true })
   sortPriority!: number;
+
+  // Story 16-02 — optional like the fields above: absent when the source has none.
+  @Prop()
+  lyftaId?: string;
+
+  @Prop({ type: [String], default: undefined })
+  instructions?: string[];
+
+  @Prop({ type: [String], default: undefined })
+  tips?: string[];
+
+  @Prop()
+  overview?: string;
+
+  // The media URLs the catalog had before Lyfta's (Story 16-02), kept so
+  // the admin can switch back if a Lyfta URL stops working.
+  @Prop()
+  legacyImageUrl?: string;
+
+  @Prop()
+  legacyVideoUrl?: string;
+
+  // Story 16-02 — why the seed hid this exercise (e.g. "duplicate"). Only the
+  // seed sets it, and only an exercise with one can be unhidden by the seed.
+  @Prop()
+  hiddenReason?: string;
 
   // Story 13-01 — where the exercise came from: the seeded dataset, or one
   // the owner added in the admin. The seed never touches `custom` ones.

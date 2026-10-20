@@ -17,11 +17,11 @@ Per [`docs/spec/spec.md#13-04`](../../spec/spec.md#13-04--add-custom--hideunhide
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** "New exercise" creates an exercise from the same form as edit (name, body part and exercise type required); it appears in the admin and in the iPhone Library.
-- [ ] **Criterion 2:** Custom exercises are labelled "Custom" in the admin and are never touched by the seed.
-- [ ] **Criterion 3:** Hide asks for confirmation, then removes the exercise from the iPhone Library, search, Related Exercises and the Planner add flow.
-- [ ] **Criterion 4:** A hidden exercise that's already in a Planner day still shows there as a normal card, not a broken one.
-- [ ] **Criterion 5:** Unhide restores the exercise everywhere.
+- [x] **Criterion 1:** "New exercise" creates an exercise from the same form as edit (name, body part and exercise type required); it appears in the admin and in the iPhone Library.
+- [x] **Criterion 2:** Custom exercises are labelled "Custom" in the admin and are never touched by the seed.
+- [x] **Criterion 3:** Hide asks for confirmation, then removes the exercise from the iPhone Library, search, Related Exercises and the Planner add flow.
+- [x] **Criterion 4:** A hidden exercise that's already in a Planner day still shows there as a normal card, not a broken one.
+- [x] **Criterion 5:** Unhide restores the exercise everywhere.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -37,11 +37,11 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `POST /admin/exercises` (custom source), hide and unhide endpoints. — [THRYV-190](https://zyrozhq.atlassian.net/browse/THRYV-190)
-- [ ] **Backend Task:** Planner and workout-session lookups still resolve hidden exercises. — [THRYV-191](https://zyrozhq.atlassian.net/browse/THRYV-191)
-- [ ] **Web Task:** New exercise form, Custom badge, Hide (with confirmation) and Unhide actions. — [THRYV-192](https://zyrozhq.atlassian.net/browse/THRYV-192)
-- [ ] **Testing Task:** Create/hide/unhide e2e, including a planner day containing a hidden exercise and the seed leaving custom exercises alone. — [THRYV-193](https://zyrozhq.atlassian.net/browse/THRYV-193)
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `POST /admin/exercises` (custom source), hide and unhide endpoints. — [THRYV-190](https://zyrozhq.atlassian.net/browse/THRYV-190)
+- [x] **Backend Task:** Planner and workout-session lookups still resolve hidden exercises. — [THRYV-191](https://zyrozhq.atlassian.net/browse/THRYV-191)
+- [x] **Web Task:** New exercise form, Custom badge, Hide (with confirmation) and Unhide actions. — [THRYV-192](https://zyrozhq.atlassian.net/browse/THRYV-192)
+- [x] **Testing Task:** Create/hide/unhide e2e, including a planner day containing a hidden exercise and the seed leaving custom exercises alone. — [THRYV-193](https://zyrozhq.atlassian.net/browse/THRYV-193)
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

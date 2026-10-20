@@ -34,12 +34,14 @@ Decisions (user, 2026-10-08):
 ### Stories in this Epic
 
 - [x] [STORY-13-01 — Admin API Access & Re-seed Protection](../stories/story-13-01-admin-api-access-reseed-protection.md)
-- [ ] [STORY-13-02 — Admin Web App & Exercise Browser](../stories/story-13-02-admin-web-app-exercise-browser.md)
-- [ ] [STORY-13-03 — Edit an Exercise](../stories/story-13-03-edit-exercise.md)
-- [ ] [STORY-13-04 — Add Custom & Hide/Unhide Exercises](../stories/story-13-04-add-custom-hide-exercises.md)
-- [ ] [STORY-13-05 — Plan the Week from Admin](../stories/story-13-05-plan-week-from-admin.md)
+- [x] [STORY-13-02 — Admin Web App & Exercise Browser](../stories/story-13-02-admin-web-app-exercise-browser.md)
+- [x] [STORY-13-03 — Edit an Exercise](../stories/story-13-03-edit-exercise.md)
+- [x] [STORY-13-04 — Add Custom & Hide/Unhide Exercises](../stories/story-13-04-add-custom-hide-exercises.md)
+- [x] [STORY-13-05 — Plan the Week from Admin](../stories/story-13-05-plan-week-from-admin.md)
 - [ ] [STORY-13-06 — Missing-Media Report & URL Import Scripts](../stories/story-13-06-missing-media-report-url-import.md)
 - [ ] [STORY-13-07 — Review Media Suggestions](../stories/story-13-07-review-media-suggestions.md)
+- [ ] [STORY-13-08 — Bulk Hide/Unhide & Equipment Filter](../stories/story-13-08-bulk-hide-equipment-filter.md)
+- [ ] [STORY-13-09 — Exercise Catalog Cleanup](../stories/story-13-09-catalog-cleanup.md)
 
 Order: 13-01 → 13-02 → 13-03 / 13-04 → 13-05 → 13-06 → 13-07 (13-06 needs only 13-01 and 13-03's URL validator).
 

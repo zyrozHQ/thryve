@@ -55,6 +55,17 @@ final class LibraryViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.exercises.isEmpty)
     }
 
+    /// Story 16-03 — Lyfta's extra body parts come after the original 15, in order.
+    @MainActor
+    func testBodyPartChipsIncludeLyftasNewCategories() {
+        XCTAssertEqual(LibraryViewModel.bodyPartCategories.count, 20)
+        XCTAssertEqual(LibraryViewModel.bodyPartCategories.prefix(15).last, "Neck")
+        XCTAssertEqual(
+            Array(LibraryViewModel.bodyPartCategories.suffix(5)),
+            ["Plyometrics", "Weightlifting", "Yoga", "Full body", "Stretching"]
+        )
+    }
+
     @MainActor
     func testOnAppearLoadsPageOneWithNoFilters() async {
         let repository = FakeExerciseRepository()

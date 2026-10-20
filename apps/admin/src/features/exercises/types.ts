@@ -1,4 +1,4 @@
-import type { BodyPartCategory, MissingMedia } from '@shared-types';
+import type { BodyPartCategory, EquipmentOption, MissingMedia } from '@shared-types';
 
 export type { AdminExercise, MissingMediaCounts } from '@shared-types';
 
@@ -6,6 +6,8 @@ export type { AdminExercise, MissingMediaCounts } from '@shared-types';
 export interface ExerciseFilters {
   search: string;
   bodyPart: BodyPartCategory | '';
+  /** Story 13-08. */
+  equipment: EquipmentOption | '';
   includeHidden: boolean;
 }
 
@@ -21,5 +23,9 @@ export interface ExerciseUpdate {
   synergistMuscles?: string[];
   imageUrl?: string;
   videoUrl?: string;
+  /** Story 16-04 — an empty list or string clears it. */
+  instructions?: string[];
+  tips?: string[];
+  overview?: string;
 }
 

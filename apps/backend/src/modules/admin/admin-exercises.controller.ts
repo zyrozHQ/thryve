@@ -4,7 +4,12 @@ import { PaginatedResponse } from '../../core/interceptors/paginated-response';
 import { MissingMediaCounts } from '@shared-types';
 import { AdminExercisesService } from './admin-exercises.service';
 import { AdminExerciseResponseDto } from './dto/admin-exercise-response.dto';
-import { AdminExerciseFiltersQueryDto, ListAdminExercisesQueryDto } from './dto/admin-exercises-query.dto';
+import {
+  AdminExerciseFiltersQueryDto,
+  AdminExerciseMatchDto,
+  ExerciseIdsBatchDto,
+  ListAdminExercisesQueryDto,
+} from './dto/admin-exercises-query.dto';
 import { CreateAdminExerciseDto } from './dto/create-admin-exercise.dto';
 import { UpdateAdminExerciseDto } from './dto/update-admin-exercise.dto';
 
@@ -41,6 +46,31 @@ export class AdminExercisesController {
   @HttpCode(201)
   async create(@Body() dto: CreateAdminExerciseDto): Promise<AdminExerciseResponseDto> {
     return this.service.create(dto);
+  }
+
+  // Story 13-08 — bulk hide/unhide.
+  @Post('hide-batch')
+  @HttpCode(200)
+  async hideBatch(@Body() dto: ExerciseIdsBatchDto): Promise<{ updated: number }> {
+    return this.service.setHiddenMany(dto.ids, true);
+  }
+
+  @Post('unhide-batch')
+  @HttpCode(200)
+  async unhideBatch(@Body() dto: ExerciseIdsBatchDto): Promise<{ updated: number }> {
+    return this.service.setHiddenMany(dto.ids, false);
+  }
+
+  @Post('hide-matching')
+  @HttpCode(200)
+  async hideMatching(@Body() dto: AdminExerciseMatchDto): Promise<{ updated: number }> {
+    return this.service.setHiddenMatching(dto, true);
+  }
+
+  @Post('unhide-matching')
+  @HttpCode(200)
+  async unhideMatching(@Body() dto: AdminExerciseMatchDto): Promise<{ updated: number }> {
+    return this.service.setHiddenMatching(dto, false);
   }
 
   @Post(':id/hide')
