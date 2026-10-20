@@ -29,7 +29,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 | Notifications | On-device local notifications (`UNUserNotificationCenter`) for habit reminders — no push service (switched from FCM, 2026-09-28) |
 | Repo layout | One monorepo — the `apps/`-nested variant of [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s convention: `apps/ios/`, `apps/android/`, `apps/backend/` |
 | Monorepo tooling | Nx (pnpm package manager) — scoped to `apps/backend/` only; `apps/ios/`/`apps/android/` use native tooling (Xcode, Gradle) |
-| CI/CD & distribution | Backend: Render (auto-deploys `main`). iOS: `pnpm run ios:distribute` — Ad Hoc build (team `22G49VWYYZ`) uploaded to Firebase App Distribution (project `thryve-97996`) |
+| CI/CD & distribution | Backend: Render (manual deploy of `main`; auto-deploy is off). iOS: `pnpm run ios:distribute` — Ad Hoc build (team `22G49VWYYZ`) uploaded to Firebase App Distribution (project `thryve-97996`) |
 | Crash reporting / analytics | Skipped for now |
 
 ## Project Structure
@@ -129,9 +129,15 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 | Images | Cloudflare R2, private bucket, presigned upload/download URLs |
 | Auth | `X-API-Key` on every endpoint except `GET /api/health` |
 | iOS | `Thryve` (bundle `com.dtskill.thryve.habbit.prod`, team `22G49VWYYZ`), distributed via Firebase App Distribution (project `thryve-97996`) |
-| Version | **1.0.0**, git tag `v1.0.0`. Declared in the root `package.json`, `packages/shared-types/package.json`, and `apps/ios/project.yml` (`MARKETING_VERSION`); bump all three together, then tag `v<version>`. See [`CHANGELOG.md`](CHANGELOG.md). |
+| Version | **1.1.0**, git tag `v1.1.0`. Declared in the root `package.json`, `packages/shared-types/package.json`, and `apps/ios/project.yml` (`MARKETING_VERSION`); bump all three together, then tag `v<version>`. See [`CHANGELOG.md`](CHANGELOG.md). |
 
-- **Deploying the backend:** Render deploys `main` on push (auto-deploy is on; it can be switched to manual in the service settings). Env vars — `MONGODB_URI`, `API_KEY`, `APP_TIMEZONE`, `R2_*`, `NODE_ENV=production` — live in the Render dashboard.
+- **Deploying the backend:** auto-deploy is **off** — push to `main`, then trigger a manual deploy of `thryve-backend` in the Render dashboard (or via the Render MCP). Env vars — `MONGODB_URI`, `API_KEY`, `ADMIN_API_KEY`, `APP_TIMEZONE`, `R2_*`, `NODE_ENV=production` — live in the Render dashboard.
+- **Re-seeding the exercise catalog (Epic 16):** `dataset/catalog.json` is git-ignored and never deployed — the seed runs from a laptop against production, **after** the matching backend is live. Put the production `MONGODB_URI` (and `API_KEY`/`ADMIN_API_KEY` for smoke tests) in the git-ignored `apps/backend/.env.production`, then pass it per command (`MONGODB_URI=… pnpm run …`, which overrides `.env`):
+  1. Back up: `mongodump --uri "$PROD_URI" --db thryve --collection exercises --out backups/exercises-<date>` (`brew install mongodb/brew/mongodb-database-tools`; `backups/` is git-ignored)
+  2. `pnpm run check:exercise-refs -- --catalog` → must be `ok: true`
+  3. `pnpm run seed:exercises`, then `pnpm run check:exercise-refs` → `ok: true`
+  4. **Restore** if needed: `mongorestore --uri "$PROD_URI" --drop --nsInclude 'thryve.exercises' backups/exercises-<date>` — the seed writes no other collection.
+  - Lyfta's terms allow personal use only and the media is © Gym visual — keep the catalog and repo private.
 - **Shipping the app:** `pnpm run ios:distribute`. A new device must be registered on team `22G49VWYYZ`, then the Ad Hoc profile regenerated once from Xcode (Organizer → Distribute App → Custom → Release Testing).
 - **Free-plan caveats:** the service sleeps after 15 minutes idle; the splash screen's catch-up sweep call wakes it (cold start up to ~20 s) and fills any habit days missed while it slept.
 

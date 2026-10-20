@@ -24,7 +24,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
     # 1.0.0 — first production release (Firebase App Distribution).
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
     # Paid Apple Developer Program team ("Pulse") — needed for on-device
     # signing/running (both this app target and ThryveTests), and required
