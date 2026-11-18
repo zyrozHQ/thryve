@@ -17,7 +17,11 @@ function parse(date: string): Date {
 
 /** "Mon 23 Nov". */
 export function formatDateLabel(date: string): string {
-  return parse(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return parse(date).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 /** Monday of this week through 13 weeks later. */
@@ -31,11 +35,22 @@ function calendarRange(): { from: string; to: string } {
 }
 
 function cellName(row: DatedPlanSummary): string {
-  const count = row.exerciseCount === 0 ? 'rest' : `${row.exerciseCount} exercise${row.exerciseCount === 1 ? '' : 's'}`;
+  const count =
+    row.exerciseCount === 0
+      ? 'rest'
+      : `${row.exerciseCount} exercise${row.exerciseCount === 1 ? '' : 's'}`;
   return `${formatDateLabel(row.date)} — ${count}${row.isOneTime ? ', one-time' : ''}`;
 }
 
-function DateEditor({ date, today, onMoved }: { date: string; today: string; onMoved: (to: string) => void }) {
+function DateEditor({
+  date,
+  today,
+  onMoved,
+}: {
+  date: string;
+  today: string;
+  onMoved: (to: string) => void;
+}) {
   const plan = useDatedPlan(date);
   const reset = useResetDatedPlan(date);
   const move = useMoveDatedPlan(date);
@@ -60,7 +75,10 @@ function DateEditor({ date, today, onMoved }: { date: string; today: string; onM
   }
 
   return (
-    <section aria-label={`Plan for ${label}`} className="space-y-3 rounded-xl bg-zinc-100 p-4">
+    <section
+      aria-label={`Plan for ${label}`}
+      className="space-y-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-semibold">{label}</h2>
         {plan.data && (
@@ -87,9 +105,11 @@ function DateEditor({ date, today, onMoved }: { date: string; today: string; onM
           {error}
         </p>
       )}
-      {plan.data && entries.length === 0 && <p className="text-sm text-zinc-500">Rest day — add an exercise</p>}
+      {plan.data && entries.length === 0 && (
+        <p className="text-sm text-zinc-500">Rest day — add an exercise</p>
+      )}
       {entries.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-2">
           {entries.map((entry) => (
             <PlannerEntryCard key={entry.id} target={target} entry={entry} readOnly={isPast} />
           ))}
@@ -97,12 +117,12 @@ function DateEditor({ date, today, onMoved }: { date: string; today: string; onM
       )}
 
       {!isPast && (
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-3">
           <button
             type="button"
             aria-label={`Add to ${label}`}
             onClick={() => setPicking(true)}
-            className="rounded-lg border border-dashed border-zinc-400 px-3 py-1.5 text-sm text-zinc-600 hover:bg-white"
+            className="w-full rounded-lg border border-dashed border-zinc-400 px-3 py-2 text-sm text-zinc-600 hover:bg-zinc-50"
           >
             + Add
           </button>
@@ -120,18 +140,26 @@ function DateEditor({ date, today, onMoved }: { date: string; today: string; onM
                 >
                   Confirm reset
                 </button>
-                <button type="button" onClick={() => setConfirmingReset(false)} className="underline">
+                <button
+                  type="button"
+                  onClick={() => setConfirmingReset(false)}
+                  className="underline"
+                >
                   Cancel
                 </button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirmingReset(true)} className="text-sm text-red-700 underline">
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(true)}
+                className="text-sm text-red-700 underline"
+              >
                 Reset to weekly plan
               </button>
             ))}
           {plan.data?.isOneTime && (
-            <span className="flex items-end gap-2 text-sm">
-              <label className="flex flex-col text-xs">
+            <span className="flex items-end gap-2 border-t border-zinc-200 pt-3 text-sm">
+              <label className="flex flex-1 flex-col text-xs">
                 Move to date
                 <input
                   type="date"
@@ -154,9 +182,19 @@ function DateEditor({ date, today, onMoved }: { date: string; today: string; onM
         </div>
       )}
       {plan.data?.isOneTime && !isPast && (
-        <p className="text-xs text-zinc-500">Moving replaces any one-time plan on the target date; this date goes back to its weekly plan.</p>
+        <p className="text-xs text-zinc-500">
+          Moving replaces any one-time plan on the target date; this date goes back to its weekly
+          plan.
+        </p>
       )}
-      {picking && <ExercisePicker target={target} dayLabel={label} entries={entries} onClose={() => setPicking(false)} />}
+      {picking && (
+        <ExercisePicker
+          target={target}
+          dayLabel={label}
+          entries={entries}
+          onClose={() => setPicking(false)}
+        />
+      )}
     </section>
   );
 }
@@ -173,7 +211,8 @@ export function CalendarPage() {
     <main className="mx-auto max-w-7xl space-y-4 px-4 py-6">
       <h1 className="text-2xl font-semibold">Calendar</h1>
       <p className="text-sm text-zinc-600">
-        Days marked <span className="font-medium text-sky-700">one-time</span> have their own plan; the rest follow the weekly planner.
+        Days marked <span className="font-medium text-sky-700">one-time</span> have their own plan;
+        the rest follow the weekly planner.
       </p>
       {range.isPending && <p className="text-sm text-zinc-500">Loading…</p>}
       {range.isError && (
@@ -184,39 +223,55 @@ export function CalendarPage() {
           </button>
         </p>
       )}
-      {range.data && (
-        <div className="grid grid-cols-7 gap-1">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-            <div key={d} className="px-1 text-xs font-semibold text-zinc-500">
-              {d}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
+        <div>
+          {range.data && (
+            <div className="grid grid-cols-7 gap-1">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+                <div
+                  key={d}
+                  className="sticky top-0 z-[1] bg-zinc-50 px-1 py-1 text-xs font-semibold text-zinc-500"
+                >
+                  {d}
+                </div>
+              ))}
+              {range.data.map((row) => {
+                const isSelected = row.date === selected;
+                const isPast = row.date < today;
+                return (
+                  <button
+                    key={row.date}
+                    type="button"
+                    aria-label={cellName(row)}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelected(row.date)}
+                    className={`flex min-h-14 flex-col items-start rounded-lg p-1.5 text-left text-xs ring-1 hover:ring-zinc-500 ${
+                      isSelected
+                        ? 'bg-zinc-900 text-white ring-zinc-900'
+                        : row.isOneTime
+                          ? 'bg-sky-50 ring-sky-300'
+                          : 'bg-white ring-zinc-200'
+                    } ${isPast ? 'opacity-50' : ''}`}
+                  >
+                    <span className="font-semibold">
+                      {parse(row.date).getDate()}{' '}
+                      {parse(row.date).getDate() === 1 || row.date === from
+                        ? parse(row.date).toLocaleDateString('en-GB', { month: 'short' })
+                        : ''}
+                      {row.date === today && ' · today'}
+                    </span>
+                    <span>{row.exerciseCount === 0 ? 'Rest' : `${row.exerciseCount} ex`}</span>
+                    {row.isOneTime && (
+                      <span className={isSelected ? 'text-sky-200' : 'text-sky-700'}>one-time</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-          ))}
-          {range.data.map((row) => {
-            const isSelected = row.date === selected;
-            const isPast = row.date < today;
-            return (
-              <button
-                key={row.date}
-                type="button"
-                aria-label={cellName(row)}
-                aria-pressed={isSelected}
-                onClick={() => setSelected(row.date)}
-                className={`flex min-h-16 flex-col items-start rounded-lg p-1.5 text-left text-xs ring-1 ${
-                  isSelected ? 'bg-zinc-900 text-white ring-zinc-900' : row.isOneTime ? 'bg-sky-50 ring-sky-300' : 'bg-white ring-zinc-200'
-                } ${isPast ? 'opacity-50' : ''}`}
-              >
-                <span className="font-semibold">
-                  {parse(row.date).getDate()} {parse(row.date).getDate() === 1 || row.date === from ? parse(row.date).toLocaleDateString('en-GB', { month: 'short' }) : ''}
-                  {row.date === today && ' · today'}
-                </span>
-                <span>{row.exerciseCount === 0 ? 'Rest' : `${row.exerciseCount} ex`}</span>
-                {row.isOneTime && <span className={isSelected ? 'text-sky-200' : 'text-sky-700'}>one-time</span>}
-              </button>
-            );
-          })}
+          )}
         </div>
-      )}
-      <DateEditor key={selected} date={selected} today={today} onMoved={setSelected} />
+        <DateEditor key={selected} date={selected} today={today} onMoved={setSelected} />
+      </div>
     </main>
   );
 }
