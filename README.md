@@ -129,7 +129,7 @@ Every screen's confirmed behavior (and the few flagged open questions) is docume
 | Images | Cloudflare R2, private bucket, presigned upload/download URLs |
 | Auth | `X-API-Key` on every endpoint except `GET /api/health` |
 | iOS | `Thryve` (bundle `com.dtskill.thryve.habbit.prod`, team `22G49VWYYZ`), distributed via Firebase App Distribution (project `thryve-97996`) |
-| Version | **1.1.0**, git tag `v1.1.0`. Declared in the root `package.json`, `packages/shared-types/package.json`, and `apps/ios/project.yml` (`MARKETING_VERSION`); bump all three together, then tag `v<version>`. See [`CHANGELOG.md`](CHANGELOG.md). |
+| Version | **1.2.0**, git tag `v1.2.0`. Declared in the root `package.json`, `packages/shared-types/package.json`, and `apps/ios/project.yml` (`MARKETING_VERSION`); bump all three together, then tag `v<version>`. See [`CHANGELOG.md`](CHANGELOG.md). |
 
 - **Deploying the backend:** auto-deploy is **off** — push to `main`, then trigger a manual deploy of `thryve-backend` in the Render dashboard (or via the Render MCP). Env vars — `MONGODB_URI`, `API_KEY`, `ADMIN_API_KEY`, `APP_TIMEZONE`, `R2_*`, `NODE_ENV=production` — live in the Render dashboard.
 - **Re-seeding the exercise catalog (Epic 16):** `dataset/catalog.json` is git-ignored and never deployed — the seed runs from a laptop against production, **after** the matching backend is live. Put the production `MONGODB_URI` (and `API_KEY`/`ADMIN_API_KEY` for smoke tests) in the git-ignored `apps/backend/.env.production`, then pass it per command (`MONGODB_URI=… pnpm run …`, which overrides `.env`):
