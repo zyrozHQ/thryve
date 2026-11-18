@@ -20,6 +20,9 @@ final class TodayExerciseListViewModel {
     let day: DayOfWeek
     /// Story 08-03 — the calendar day being viewed; `nil` means today.
     let date: Date?
+
+    /// Story 17-02 — "YYYY-MM-DD" of the date this list shows (today when `date` is nil).
+    var dateString: String { Self.dateFormatter.string(from: date ?? Date()) }
     /// Story 08-03 — any day other than today is view-only: no Mark as
     /// Done, no Selfie, no Complete Workout (every action below is a no-op).
     let isReadOnly: Bool
@@ -28,6 +31,8 @@ final class TodayExerciseListViewModel {
     let showsDoneStatus: Bool
 
     private(set) var exercises: [TodayWorkoutExercise] = []
+    /// Story 17-02 — this date's workout is its own one-time plan.
+    private(set) var isOneTime = false
     private(set) var isLoading = false
     /// Exercise ids with a done/un-done request currently in flight —
     /// mirrors `WorkoutViewModel.togglingHabitIds`' same guard against a
@@ -103,6 +108,7 @@ final class TodayExerciseListViewModel {
             session = try? await workoutSessionRepository.fetchToday()
         }
         exercises = session?.exercises ?? []
+        isOneTime = session?.isOneTimePlan ?? false
         // Story 06-04 — a selfie attached earlier today is still shown on
         // coming back, not only right after taking it. Never overwrite one
         // just taken on this visit with a failed fetch's nil.

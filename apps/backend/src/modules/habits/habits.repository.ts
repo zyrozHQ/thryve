@@ -35,15 +35,21 @@ export class HabitsRepository {
    */
   async update(id: string, data: Partial<Habit>): Promise<HabitDocument | null> {
     if (!Types.ObjectId.isValid(id)) return null;
-    const { selectedDays, ...rest } = data;
-    const update: Record<string, unknown> = { $set: rest };
+    const { selectedDays, date, ...rest } = data;
+    const set: Record<string, unknown> = { ...rest };
+    const unset: Record<string, ''> = {};
+    // An explicit `undefined` for these optional, schedule-dependent fields
+    // means "remove it" (e.g. switching schedules), not "leave as is".
     if ('selectedDays' in data) {
-      if (selectedDays === undefined) {
-        update.$unset = { selectedDays: '' };
-      } else {
-        (update.$set as Record<string, unknown>).selectedDays = selectedDays;
-      }
+      if (selectedDays === undefined) unset.selectedDays = '';
+      else set.selectedDays = selectedDays;
     }
+    if ('date' in data) {
+      if (date === undefined) unset.date = '';
+      else set.date = date;
+    }
+    const update: Record<string, unknown> = { $set: set };
+    if (Object.keys(unset).length > 0) update.$unset = unset;
     return this.model.findOneAndUpdate({ _id: id }, update, { returnDocument: 'after' }).exec();
   }
 
@@ -68,17 +74,25 @@ export class HabitsRepository {
    * `selectedDays` includes `dayOfWeek` — Story 04-01's due-today query.
    * With `createdBefore`, only habits that already existed before that
    * instant — the catch-up sweep's "did this habit exist on that day?". */
-  async findDueOn(dayOfWeek: DayOfWeek, createdBefore?: Date): Promise<HabitDocument[]> {
+  /**
+   * Habits due on a calendar day: Daily ones, Specific Days ones whose
+   * `selectedDays` include its weekday, and (Story 17-03) One time ones
+   * whose `date` is that day. `createdBefore` limits it to habits that
+   * already existed (the sweep).
+   */
+  async findDueOn(dayOfWeek: DayOfWeek, date: string, createdBefore?: Date): Promise<HabitDocument[]> {
     return this.model
       .find({
-        $or: [{ repeat: HabitRepeat.Daily }, { repeat: HabitRepeat.SpecificDays, selectedDays: dayOfWeek }],
+        $or: [
+          { repeat: HabitRepeat.Daily },
+          { repeat: HabitRepeat.SpecificDays, selectedDays: dayOfWeek },
+          { repeat: HabitRepeat.Once, date },
+        ],
         ...(createdBefore ? { createdAt: { $lt: createdBefore } } : {}),
       })
       .exec();
   }
 
-  /** When the oldest habit was created — where a first-ever catch-up sweep
-   * starts. `null` with no habits. */
   async findEarliestCreatedAt(): Promise<Date | null> {
     const oldest = await this.model.findOne().sort({ createdAt: 1 }).select({ createdAt: 1 }).exec();
     return oldest?.createdAt ?? null;

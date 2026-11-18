@@ -47,6 +47,11 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [15-01](#15-01--add--delete-exercises-in-todays-workout) | Add & Delete Exercises in Today's Workout | Today-only changes: "+ Add exercise" (Library picker) and a delete button per card; first change saves today's own list (`customExercises`) so later Planner edits apply from next week; "Customized for today"; works on rest days. |
 | [15-02](#15-02--edit-todays-setsrepsweight) | Edit Today's Sets/Reps/Weight | Inline edit of today's sets/reps/weight (Planner interaction), today only, DONE state untouched. |
 | [15-03](#15-03--swap-an-exercise-in-todays-workout) | Swap an Exercise in Today's Workout | Replace an exercise in place via the Library picker, keeping sets/reps/weight; starts not done; confirmation if it was DONE. |
+| [17-01](#17-01--one-time-workout-for-a-date) | One-time Workout for a Date | `dated_plans`: one plan per calendar date that **replaces** the weekday's plan for that date (empty = rest day); `GET`/`PUT`/`DELETE /planner/dates/:date`; no past dates; today's/any day's workout, Mark as Done, Complete and the week strip use it (`isOneTime`). |
+| [17-02](#17-02--plan-a-dates-workout-on-the-iphone) | Plan a Date's Workout on the iPhone | Week strip "Plan this day" opens a date editor (Planner layout); copy-on-first-write from the weekday; One-time label, Reset to weekly plan, Move to…; Epic 15's today-only add/delete/edit/swap edit today's one-time plan. |
+| [17-03](#17-03--one-time-habits) | One-time Habits | Habit schedule **One time** + date: due only that date, added to the recurring ones, no streak, missed only for its date, own list group, one-shot reminder. |
+| [17-04](#17-04--make-it-recurring) | Make It Recurring | One-time workout → a weekday's plan (Replace or Add, duplicates skipped); one-time habit → Daily/Specific Days. |
+| [17-05](#17-05--plan-dates-from-the-admin-app-and-the-coach-skill) | Plan Dates from the Admin App and the Coach Skill | Range listing endpoint; admin Calendar view with date editor; `/recommend-exercise` writes dated plans instead of the weekly planner. |
 
 ---
 
@@ -1244,3 +1249,184 @@ Replace one exercise in today's list with another, in the same position, keeping
 
 ### Out of scope / open questions
 - Suggested alternatives (e.g. same muscle group); swapping in the weekly plan.
+
+---
+
+## 17-01 — One-time Workout for a Date
+
+> Added 2026-11-18 (Epic 17). The owner's office days change week to week and training follows a rotation, so a fixed weekday plan no longer describes real weeks. Decisions were made in conversation, not a full interview — see `docs/workflow/17-01-one-time-workout-plans.md`.
+
+### Overview
+A **one-time plan** is the exercise list for one calendar date. When a date has one, it is that date's workout, **replacing** the weekday's plan for that date only. Dates without one keep using the weekly Planner, which is unchanged. An empty one-time plan is an explicit rest day.
+
+### Entry points
+API only in this story: `GET` / `PUT` / `DELETE /api/planner/dates/:date`. Used by 17-02 (iPhone), 17-05 (admin, coach skill). Its effect is visible on the iPhone right away through today's workout, any calendar day's workout and the week strip.
+
+### Preconditions
+- `:date` is `YYYY-MM-DD` and a real calendar date.
+- Writes (`PUT`, `DELETE`) only for **today or later** (the backend's calendar day, `APP_TIMEZONE`). Reads work for any date.
+
+### Flow
+1. `PUT /api/planner/dates/2026-11-23` with `{ "exercises": [{ "exerciseId", "sets", "reps", "weight"? }, …] }` replaces the date's whole one-time plan (creating it if needed). List order is display order. Response: the effective plan (below).
+2. `GET /api/planner/dates/2026-11-23` → `{ date, day, isOneTime, exercises: [PlannerEntry] }`. `isOneTime: true` with the one-time entries if the date has a plan, else `false` with the weekday's entries. Entries have the same shape as `GET /planner/:day` (`id`, `exerciseId`, `name`, `imageUrl?`, `sets`, `reps`, `weight`).
+3. `DELETE /api/planner/dates/2026-11-23` → 204; the date goes back to its weekday's plan. Idempotent.
+4. Workout sessions resolve "the plan for date X" the same way:
+   - `GET /workout-sessions/today` and `GET /workout-sessions/day/:date` return the effective plan with that date's DONE states and selfie, plus `isOneTime`.
+   - Mark as Done and Complete Workout check against today's effective plan.
+   - `GET /workout-sessions/week-summary`: `isRestDay` is per date — a one-time date is a rest day only if its plan is empty.
+
+### UI states
+None in this story (API only).
+
+### Edge cases
+- **Past date write** → 400 "can't change the plan for a past date". Past dates keep whatever plan they had, so history (08-03 read-only day view) shows the one-time plan for a past date that had one.
+- **Unknown or hidden exercise** in a `PUT` → 404 (same as adding to the weekly Planner; hidden exercises can't be newly planned). Already-saved entries whose exercise is hidden later still render (13-04 rule).
+- **Same exercise twice** in one list → 400.
+- **Sets/reps** positive whole numbers; **weight** optional, positive (decimals allowed); omitted → `null` placeholder. **At most 30** exercises.
+- **Plan changed after marking DONE today:** DONE states are stored by exercise id per date, so exercises still in the new list keep their state; Complete Workout requires every exercise in the *current* list to be DONE.
+- **Weekly plan edited later:** dates with a one-time plan are not affected; dates without one pick up the change.
+- **Exercise deleted from the catalog** after being planned: dropped from the response (same as the weekly Planner).
+
+### Acceptance criteria
+See [Story 17-01](../plan/stories/story-17-01-one-time-workout-for-a-date.md) Criteria 1–8.
+
+### Out of scope / open questions
+- Single-entry edits, move, swap — 17-02. Range listing — 17-05.
+- Whether a one-time plan should ever expire or be cleaned up — not needed at this app's scale (one document per planned date).
+
+---
+
+## 17-02 — Plan a Date's Workout on the iPhone
+
+> Added 2026-11-18 (Epic 17). Replaces Epic 15's `customExercises` mechanism: §15-01–15-03's UI stands, but the today-only list is today's one-time plan.
+
+### Overview
+The iPhone can create and change the workout for today or any future date. Today-only changes (Epic 15) are the same feature applied to today.
+
+### Entry points
+- Dashboard week strip: tapping a today/future day → the Current Workout card shows **PLAN** next to VIEW WORKOUTS (also on rest days).
+- Today's Exercise List: **EDIT TODAY'S PLAN** → the date editor for today.
+
+### Preconditions
+Date is today or later; past days stay read-only (08-03).
+
+### Flow
+1. "Plan this day" opens the **date editor**: the Planner's card layout titled with the date ("MON 23 NOV"), showing the effective plan and a "One-time plan" / "Weekly plan" label.
+2. Add (Library picker, "ADD TO MON 23 NOV", duplicates blocked), delete, inline sets/reps/weight edit. The first change to a date without a one-time plan copies the weekday's plan into a new one-time plan, then applies the change.
+3. Overflow menu: **Reset to weekly plan** (confirmation) and **Move to…** (date picker, today or later; confirmation if the target already has a one-time plan, which is replaced). After a move, the source date shows its weekday's plan.
+4. Today's list shows a "ONE-TIME PLAN" badge when today has one, and **EDIT TODAY'S PLAN** opens the date editor for today (changed during the build from Epic 15's per-card controls: one editor, not two). Each date-editor card has **SWAP** (opens the Library; its CTA reads "SWAP IN") next to DELETE; DELETE asks for confirmation. Coming back reloads Today's list.
+
+### UI states
+Loading, error with Retry, empty ("Rest day — add an exercise to train"), one-time label.
+
+### Edge cases
+- Swapping or deleting a DONE exercise on today's list: confirmation (15-03 rule); the DONE state goes with the removed exercise.
+- Moving today's plan away after marking exercises DONE: the DONE states stay on today's session but no longer match any planned exercise; Complete Workout follows today's new plan.
+
+### Acceptance criteria
+See [Story 17-02](../plan/stories/story-17-02-plan-date-workout-ios.md).
+
+### Out of scope / open questions
+Bulk multi-date planning on the phone (admin and skill — 17-05).
+
+---
+
+## 17-03 — One-time Habits
+
+> Added 2026-11-18 (Epic 17).
+
+### Overview
+A habit can be scheduled **One time** on a single date. It shows up that day next to the recurring habits and works like any habit that day, but has no streak.
+
+### Entry points
+Create/Edit Habit → Schedule: Daily · Specific Days · **One time** (+ date picker).
+
+### Preconditions
+Date today or later when creating or changing the date.
+
+### Flow
+1. Pick One time and a date; save. API: `repeat: "once"`, `date: "YYYY-MM-DD"`.
+2. On that date it appears in the Dashboard's Daily Habits and can be toggled done/undone that day.
+3. After the day, the sweep records it as missed if it wasn't done.
+4. Habits list: a "One time" group under the recurring habits, soonest first, each row showing its date. *(Changed 2026-11-18:)* `GET /habits` leaves out a one-time habit once it's ticked off or its date has passed; its record, completion and that day's Dashboard row stay, and unticking it the same day brings it back.
+5. Reminders: one local notification on that date at `timeOfDay − remindBefore`.
+
+### UI states
+No streak: the API always returns `streak: 0` for a one-time habit (keeps older app builds decoding). The Habits list row reads "ONE TIME" with the date in its schedule line; the Dashboard row shows a calendar mark instead of the streak number.
+
+Editing a one-time habit whose date has passed is allowed; resending its unchanged date (the iPhone form resends every field) is accepted.
+
+### Edge cases
+- Changing a one-time habit's date to the past → 400. Editing other fields after the date has passed is allowed (no effect on due lists).
+- Deleting works as for any habit.
+- The Dashboard's min-of-streaks display ignores one-time habits.
+
+### Acceptance criteria
+See [Story 17-03](../plan/stories/story-17-03-one-time-habits.md).
+
+### Out of scope / open questions
+Date ranges; one-time habits created from the coach skill (possible later via the same API).
+
+---
+
+## 17-04 — Make It Recurring
+
+> Added 2026-11-18 (Epic 17).
+
+### Overview
+Promote something one-time into the recurring layer.
+
+### Entry points
+Date editor overflow menu → "Make it recurring…"; a one-time habit's Edit screen → "Make it recurring".
+
+### Preconditions
+The date has a one-time plan / the habit is one-time.
+
+### Flow
+- **Workout:** pick a weekday → **Replace** (the weekday's plan becomes a copy of this date's list) or **Add** (appended, duplicates and hidden exercises skipped, 14-01 rules) → "Copied N, skipped M". The one-time plan stays on its date.
+- **Habit:** the schedule switches to Daily (or Specific Days); saving clears its date and the habit starts a normal streak; its past completion is kept.
+
+### UI states
+Confirmation sheet with Replace / Add; result message.
+
+### Edge cases
+Replacing a weekday's plan affects every future date of that weekday that has no one-time plan, including today if it's that weekday — say so in the confirmation.
+
+### Acceptance criteria
+See [Story 17-04](../plan/stories/story-17-04-make-it-recurring.md).
+
+### Out of scope / open questions
+Recurring → one-time.
+
+---
+
+## 17-05 — Plan Dates from the Admin App and the Coach Skill
+
+> Added 2026-11-18 (Epic 17).
+
+### Overview
+Plan weeks ahead from the laptop: a calendar in the admin app, and `/recommend-exercise` writing dated plans.
+
+### Entry points
+Admin nav → **Calendar**; `/recommend-exercise week`.
+
+### Preconditions
+Admin signed in to the chosen instance; the skill's usual instance question.
+
+### Flow
+1. `GET /api/planner/dates?from=&to=` (≤ 93 days) → per date `{ date, day, isOneTime, exerciseCount }`.
+2. Admin Calendar: ~3 months of week rows; one-time dates marked; click → date editor (same as the weekly planner editor) with Reset and Move to….
+3. Skill: asks which days are office/trip days for the week, lays out the rotation, shows a dry-run diff per date, asks Production / Local / Not now, then `PUT`s each date.
+
+### UI states
+Admin: loading, error, empty range.
+
+### Edge cases
+Range > 93 days or `to` before `from` → 400.
+
+### Acceptance criteria
+See [Story 17-05](../plan/stories/story-17-05-plan-dates-admin-skill.md).
+
+### Out of scope / open questions
+Planning more than ~3 months at once.
+

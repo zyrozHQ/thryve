@@ -37,13 +37,32 @@ struct HabitsView: View {
                     } else {
                         ScrollView {
                             LazyVStack(spacing: 0) {
-                                ForEach(Array(viewModel.habits.enumerated()), id: \.element.id) { index, habit in
+                                ForEach(Array(viewModel.recurringHabits.enumerated()), id: \.element.id) { index, habit in
                                     // Criterion 1: tapping a row opens Edit
                                     // Existing pre-filled.
                                     NavigationLink(value: habit) {
                                         HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
                                     }
                                     .buttonStyle(.plain)
+                                }
+
+                                // Story 17-03 — upcoming one-time habits in
+                                // their own group (done or past ones aren't sent).
+                                if !viewModel.oneTimeHabits.isEmpty {
+                                    Text("ONE TIME")
+                                        .font(.thryveLabelCaps)
+                                        .tracking(2)
+                                        .foregroundStyle(Color.thryveOnSurfaceVariant)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, Spacing.containerMargin)
+                                        .padding(.top, Spacing.lg)
+                                        .padding(.bottom, Spacing.sm)
+                                    ForEach(Array(viewModel.oneTimeHabits.enumerated()), id: \.element.id) { index, habit in
+                                        NavigationLink(value: habit) {
+                                            HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
                                 }
                             }
                         }

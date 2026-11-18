@@ -101,7 +101,7 @@ export class HabitSweepService {
     const dateStr = dateToString(day);
     const dayOfWeek = JS_DAY_TO_DAY_OF_WEEK[day.getDay()];
 
-    const dueHabits = await this.habitsRepository.findDueOn(dayOfWeek, addDays(day, 1));
+    const dueHabits = await this.habitsRepository.findDueOn(dayOfWeek, dateStr, addDays(day, 1));
     const habitIds = dueHabits.map((habit) => habit._id.toString());
     await this.completionsRepository.markMissedForHabits(habitIds, dateStr);
 

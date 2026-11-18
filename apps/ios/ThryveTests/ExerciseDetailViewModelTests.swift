@@ -32,6 +32,8 @@ final class ExerciseDetailViewModelTests: XCTestCase {
     /// state and the actual add call.
     private final class FakePlannerAddTarget: PlannerAddTarget {
         let selectedDay: DayOfWeek
+        var isSwapping = false
+        var planLabel: String { selectedDay.fullName }
         private(set) var plannedExerciseIds: Set<String>
         var shouldThrow = false
         private(set) var addCallCount = 0

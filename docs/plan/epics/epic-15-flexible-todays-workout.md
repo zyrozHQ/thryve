@@ -4,6 +4,8 @@
 
 ---
 
+> **Changed 2026-11-18:** rebuilt on [Epic 17](epic-17-one-time-plans.md). "Today's own copy" is today's **one-time plan** (`dated_plans`, 17-01), not a `customExercises` field on the workout session. The UI decisions below still apply; the work is done in [17-02](../stories/story-17-02-plan-date-workout-ios.md).
+
 ### Overview & Context
 
 Added 2026-10-08 for release v1.1. Today's Exercise List is read live from the weekday's Planner entries. Only DONE state, completion time and selfie are stored per date (`WorkoutSession`), so there's no way to change just today.

@@ -28,7 +28,7 @@ function DayColumn({ day, label }: { day: DayKey; label: string }) {
       {entries.length > 0 && (
         <ul className="space-y-2">
           {entries.map((entry) => (
-            <PlannerEntryCard key={entry.id} day={day} entry={entry} />
+            <PlannerEntryCard key={entry.id} target={{ kind: 'day', day }} entry={entry} />
           ))}
         </ul>
       )}
@@ -40,7 +40,7 @@ function DayColumn({ day, label }: { day: DayKey; label: string }) {
       >
         + Add
       </button>
-      {picking && <ExercisePicker day={day} dayLabel={label} entries={entries} onClose={() => setPicking(false)} />}
+      {picking && <ExercisePicker target={{ kind: 'day', day }} dayLabel={label} entries={entries} onClose={() => setPicking(false)} />}
     </section>
   );
 }

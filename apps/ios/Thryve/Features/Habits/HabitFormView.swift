@@ -121,11 +121,31 @@ struct HabitFormView: View {
             Picker("Repeat", selection: $viewModel.repeatOption) {
                 Text("Daily").tag(HabitRepeat.daily)
                 Text("Specific Days").tag(HabitRepeat.specificDays)
+                Text("One time").tag(HabitRepeat.once)
             }
             .pickerStyle(.segmented)
 
             if viewModel.repeatOption == .specificDays {
                 dayChipRow
+            }
+            // Story 17-03 — a One time habit is due on this date only.
+            if viewModel.repeatOption == .once {
+                DatePicker("Date", selection: $viewModel.oneTimeDate, in: viewModel.earliestOneTimeDate..., displayedComponents: .date)
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(Color.thryveOnSurface)
+                    .tint(Color.thryvePrimaryContainer)
+            }
+            // Story 17-04 — turn a one-time habit into a routine.
+            if viewModel.canMakeRecurring {
+                Button {
+                    viewModel.makeRecurring()
+                } label: {
+                    Label("MAKE IT RECURRING", systemImage: "repeat")
+                        .font(.thryveLabelCaps)
+                        .foregroundStyle(Color.thryvePrimaryFixedDim)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, Spacing.xs)
             }
         }
     }

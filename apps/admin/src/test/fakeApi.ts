@@ -46,6 +46,8 @@ interface FakeApiOptions {
   suggestions?: FakeSuggestion[];
   /** Story 13-05 — the weekly plan, by day (`mon`…`sun`). */
   planner?: Record<string, FakePlannerEntry[]>;
+  /** Story 17-05 — one-time plans, by date ("YYYY-MM-DD"). */
+  datedPlans?: Record<string, FakePlannerEntry[]>;
   validKey?: string;
   exercises?: AdminExercise[];
   stats?: MissingMediaCounts;
@@ -56,6 +58,17 @@ interface FakeApiOptions {
   revoked?: boolean;
   /** Answer `/admin/ping` with 404, as a backend deployed before Epic 13. */
   noAdminApi?: boolean;
+}
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+/** Local "YYYY-MM-DD", like the server's calendar days. */
+export function dateKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function weekdayOf(date: string): string {
+  return WEEKDAYS[new Date(`${date}T12:00:00`).getDay()];
 }
 
 function json(status: number, body: unknown): Response {
@@ -78,6 +91,7 @@ export function fakeApi(options: FakeApiOptions = {}) {
   const posts: { path: string; body?: Record<string, unknown> }[] = [];
   const deletes: string[] = [];
   const planner: Record<string, FakePlannerEntry[]> = options.planner ?? {};
+  const datedPlans: Record<string, FakePlannerEntry[]> = options.datedPlans ?? {};
   const suggestions: FakeSuggestion[] = options.suggestions ?? [];
 
   /** Mirrors the server: a URL with "bad" fails the re-check; a filled field
@@ -117,6 +131,66 @@ export function fakeApi(options: FakeApiOptions = {}) {
     if (url.pathname === '/api/admin/ping') return json(200, { data: { status: 'ok' } });
     if (options.revoked) return unauthorized;
     if (url.pathname === '/api/admin/exercises/stats') return json(200, { data: stats });
+    // Story 17-05 — `/planner/dates…`, mirroring the server's rules: the
+    // effective plan is the date's one-time plan, else its weekday's; the
+    // first change copies the weekday plan.
+    if (url.pathname === '/api/planner/dates') {
+      const from = url.searchParams.get('from') ?? '';
+      const to = url.searchParams.get('to') ?? '';
+      const rows = [];
+      for (let d = new Date(`${from}T12:00:00`); dateKey(d) <= to; d.setDate(d.getDate() + 1)) {
+        const date = dateKey(d);
+        const oneTime = datedPlans[date];
+        rows.push({ date, day: weekdayOf(date), isOneTime: !!oneTime, exerciseCount: (oneTime ?? planner[weekdayOf(date)] ?? []).length });
+      }
+      return json(200, { data: rows });
+    }
+    const dateMatch = url.pathname.match(/^\/api\/planner\/dates\/(\d{4}-\d{2}-\d{2})(?:\/(move|exercises)(?:\/([^/]+))?)?$/);
+    if (dateMatch) {
+      const [, date, action, entryId] = dateMatch;
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+      const effective = () => datedPlans[date] ?? planner[weekdayOf(date)] ?? [];
+      const ensure = () => (datedPlans[date] ??= effective().map((e) => ({ ...e })));
+      const view = () => json(200, { data: { date, day: weekdayOf(date), isOneTime: !!datedPlans[date], exercises: effective() } });
+      if (!action && init?.method === 'DELETE') {
+        deletes.push(url.pathname);
+        delete datedPlans[date];
+        return new Response(null, { status: 204 });
+      }
+      if (action === 'move' && init?.method === 'POST') {
+        posts.push({ path: url.pathname, body });
+        const to = String(body?.to);
+        if (!datedPlans[date]) return json(404, { title: 'Not Found', status: 404, detail: `${date} has no one-time plan to move` });
+        datedPlans[to] = datedPlans[date];
+        delete datedPlans[date];
+        return json(200, { data: { date: to, day: weekdayOf(to), isOneTime: true, exercises: datedPlans[to] } });
+      }
+      if (action === 'exercises' && init?.method === 'POST') {
+        posts.push({ path: url.pathname, body });
+        const found = exercises.find((e) => e.id === body?.exerciseId);
+        if (!found) return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
+        if (effective().some((e) => e.exerciseId === found.id)) {
+          return json(409, { title: 'Conflict', status: 409, detail: `Exercise ${found.id} is already in the plan for ${date}` });
+        }
+        const entry = { id: `entry-${found.id}`, exerciseId: found.id, name: found.name, imageUrl: found.imageUrl, sets: 3, reps: 10, weight: null };
+        ensure().push(entry);
+        return json(201, { data: entry });
+      }
+      if (action === 'exercises' && entryId && (init?.method === 'PATCH' || init?.method === 'DELETE')) {
+        const entries = ensure();
+        const entry = entries.find((e) => e.id === entryId);
+        if (!entry) return json(404, { title: 'Not Found', status: 404, detail: 'Entry not found' });
+        if (init.method === 'PATCH') {
+          patches.push({ id: entry.id, body: body ?? {} });
+          Object.assign(entry, body);
+          return json(200, { data: entry });
+        }
+        deletes.push(url.pathname);
+        entries.splice(entries.indexOf(entry), 1);
+        return new Response(null, { status: 204 });
+      }
+      return view();
+    }
     const plannerMatch = url.pathname.match(/^\/api\/planner\/(mon|tue|wed|thu|fri|sat|sun)(?:\/exercises(?:\/([^/]+))?)?$/);
     if (plannerMatch) {
       const [, day, entryId] = plannerMatch;
@@ -235,6 +309,7 @@ export function fakeApi(options: FakeApiOptions = {}) {
     posts,
     deletes,
     planner,
+    datedPlans,
     /** Query params of the most recent call to `path`. */
     lastQuery(path: string): URLSearchParams {
       const call = [...calls].reverse().find((u) => u.pathname === path);

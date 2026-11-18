@@ -23,6 +23,18 @@ final class HabitsViewModel {
         habits = (try? await habitRepository.fetchHabits()) ?? []
     }
 
+    // MARK: - Story 17-03: recurring habits first, then the "One time" group
+
+    var recurringHabits: [Habit] {
+        habits.filter { $0.repeat != .once }
+    }
+
+    /// Soonest first. The server already leaves out one-time habits that
+    /// are done or whose date has passed (Story 17-03, changed 2026-11-18).
+    var oneTimeHabits: [Habit] {
+        habits.filter { $0.repeat == .once }.sorted { ($0.date ?? "") < ($1.date ?? "") }
+    }
+
     func startCreatingHabit() {
         isShowingCreateForm = true
     }

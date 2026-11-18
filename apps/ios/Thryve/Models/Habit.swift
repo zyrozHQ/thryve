@@ -40,6 +40,8 @@ enum HabitIcon: String, Codable, CaseIterable, Identifiable {
 enum HabitRepeat: String, Codable, CaseIterable {
     case daily
     case specificDays
+    /// Story 17-03 — due on one date only (`Habit.date`), no streak.
+    case once
 }
 
 /// Mirrors backend `REMIND_BEFORE_MINUTES_OPTIONS` — the "Remind Me Before"
@@ -128,6 +130,8 @@ struct CreateHabitRequest: Encodable {
     let timeOfDay: String
     let remindersEnabled: Bool
     let remindBeforeMinutes: Int
+    /// Story 17-03 — "YYYY-MM-DD", only for One time; omitted from the JSON when nil.
+    var date: String? = nil
 }
 
 /// Mirrors backend `HabitResponseDto`. `streak` is the real per-day-aware
@@ -145,6 +149,8 @@ struct Habit: Decodable, Identifiable, Hashable {
     let remindBeforeMinutes: Int
     let streak: Int
     let isDone: Bool?
+    /// Story 17-03 — "YYYY-MM-DD" for a One time habit, nil otherwise.
+    var date: String? = nil
 
     /// Story 04-02/04-03: `WorkoutViewModel.toggleHabit`'s optimistic-update
     /// helpers — `Habit`'s fields are all `let`, so flipping `isDone` or
@@ -160,7 +166,8 @@ struct Habit: Decodable, Identifiable, Hashable {
             remindersEnabled: remindersEnabled,
             remindBeforeMinutes: remindBeforeMinutes,
             streak: streak,
-            isDone: isDone
+            isDone: isDone,
+            date: date
         )
     }
 
@@ -174,8 +181,10 @@ struct Habit: Decodable, Identifiable, Hashable {
             timeOfDay: timeOfDay,
             remindersEnabled: remindersEnabled,
             remindBeforeMinutes: remindBeforeMinutes,
-            streak: max(0, streak),
-            isDone: isDone
+            // Story 17-03 — a one-time habit has no streak.
+            streak: `repeat` == .once ? 0 : max(0, streak),
+            isDone: isDone,
+            date: date
         )
     }
 }

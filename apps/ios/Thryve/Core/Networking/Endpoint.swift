@@ -139,6 +139,45 @@ struct Endpoint {
         Endpoint(path: "planner/\(day.rawValue)/exercises/\(entryId)", method: .delete)
     }
 
+    // MARK: - Story 17-01/17-02 — one-time plans by date ("YYYY-MM-DD")
+
+    static func datedPlan(date: String) -> Endpoint {
+        Endpoint(path: "planner/dates/\(date)", method: .get)
+    }
+
+    static func resetDatedPlan(date: String) -> Endpoint {
+        Endpoint(path: "planner/dates/\(date)", method: .delete)
+    }
+
+    static func addDatedExercise(date: String, exerciseId: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(AddPlannerExerciseRequest(exerciseId: exerciseId))
+        return Endpoint(path: "planner/dates/\(date)/exercises", method: .post, body: body)
+    }
+
+    static func updateDatedExercise(date: String, entryId: String, sets: Int, reps: Int, weight: Double?) throws -> Endpoint {
+        let body = try JSONEncoder().encode(UpdatePlannerExerciseRequest(sets: sets, reps: reps, weight: weight))
+        return Endpoint(path: "planner/dates/\(date)/exercises/\(entryId)", method: .patch, body: body)
+    }
+
+    static func deleteDatedExercise(date: String, entryId: String) -> Endpoint {
+        Endpoint(path: "planner/dates/\(date)/exercises/\(entryId)", method: .delete)
+    }
+
+    static func swapDatedExercise(date: String, entryId: String, exerciseId: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(AddPlannerExerciseRequest(exerciseId: exerciseId))
+        return Endpoint(path: "planner/dates/\(date)/exercises/\(entryId)/swap", method: .post, body: body)
+    }
+
+    static func makeDatedPlanRecurring(date: String, day: DayOfWeek, mode: MakeRecurringMode) throws -> Endpoint {
+        let body = try JSONEncoder().encode(MakeRecurringRequest(day: day, mode: mode))
+        return Endpoint(path: "planner/dates/\(date)/make-recurring", method: .post, body: body)
+    }
+
+    static func moveDatedPlan(from: String, to: String) throws -> Endpoint {
+        let body = try JSONEncoder().encode(MoveDatedPlanRequest(to: to))
+        return Endpoint(path: "planner/dates/\(from)/move", method: .post, body: body)
+    }
+
     static let todayWorkoutSession = Endpoint(path: "workout-sessions/today", method: .get)
 
     static func setWorkoutExerciseDone(exerciseId: String, isDone: Bool) throws -> Endpoint {

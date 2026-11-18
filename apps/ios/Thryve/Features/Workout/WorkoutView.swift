@@ -18,6 +18,8 @@ struct WorkoutView: View {
     private let exerciseRepository: ExerciseRepository
     private let cameraPermissionRepository: CameraPermissionRepository
     private let weightLogRepository: WeightLogRepository
+    /// Story 17-02 — one-time plans by date.
+    private let datedPlanRepository: DatedPlanRepository
     /// Story 11-02 — the Weight card's own state.
     @State private var weightTrendViewModel: WeightTrendViewModel
 
@@ -36,6 +38,8 @@ struct WorkoutView: View {
         case workoutDay(Date)
         /// Story 11-02 — tapping the Weight card.
         case weightLog
+        /// Story 17-02 — the date editor for today or a future day.
+        case planDay(Date)
     }
 
     init(
@@ -46,8 +50,10 @@ struct WorkoutView: View {
         healthSyncSettingsStore: HealthSyncSettingsStore,
         cameraPermissionRepository: CameraPermissionRepository,
         weightLogRepository: WeightLogRepository,
+        datedPlanRepository: DatedPlanRepository,
         onNavigateToHabits: @escaping () -> Void
     ) {
+        self.datedPlanRepository = datedPlanRepository
         _weightTrendViewModel = State(initialValue: WeightTrendViewModel(weightLogRepository: weightLogRepository))
         self.weightLogRepository = weightLogRepository
         _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository, healthSyncSettingsStore: healthSyncSettingsStore))
@@ -89,7 +95,9 @@ struct WorkoutView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .todaysExerciseList:
-                    TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository)
+                    TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository, datedPlanRepository: datedPlanRepository)
+                case .planDay(let date):
+                    DatePlannerView(date: Self.routeDateFormatter.string(from: date), datedPlanRepository: datedPlanRepository, exerciseRepository: exerciseRepository)
                 case .weightLog:
                     WeightLogView(weightLogRepository: weightLogRepository)
                 case .workoutDay(let date):
@@ -392,10 +400,16 @@ struct WorkoutView: View {
                 )
                 .frame(height: 180)
 
-                Text(workoutCardTitle)
-                    .font(.thryveHeadlineLarge)
-                    .foregroundStyle(Color.thryveOnSurface)
-                    .padding(Spacing.md)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    // Story 17-02 — this date runs its own one-time plan.
+                    if viewModel.dayWorkoutSession?.isOneTimePlan == true {
+                        OneTimePlanBadge()
+                    }
+                    Text(workoutCardTitle)
+                        .font(.thryveHeadlineLarge)
+                        .foregroundStyle(Color.thryveOnSurface)
+                }
+                .padding(Spacing.md)
             }
 
             HStack {
@@ -408,6 +422,22 @@ struct WorkoutView: View {
                         .foregroundStyle(Color.thryveOnSurface)
                 }
                 Spacer()
+                // Story 17-02 — plan today or a future day (any day, even a rest day).
+                if canPlanSelectedDay {
+                    NavigationLink(value: Route.planDay(viewModel.selectedWorkoutDate)) {
+                        Text("PLAN")
+                            .font(.thryveHeadlineMedium)
+                            .tracking(0.5)
+                            .foregroundStyle(Color.thryvePrimaryFixedDim)
+                            .padding(.horizontal, Spacing.md)
+                            .frame(height: 48)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 8).strokeBorder(Color.thryvePrimaryFixedDim, lineWidth: 1)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Plan this day")
+                }
                 // Criterion 2: the *only* way into Today's Exercise List —
                 // and only present at all on a scheduled day (Criterion 4).
                 if !isRestDay {
@@ -443,6 +473,19 @@ struct WorkoutView: View {
         if viewModel.isWorkoutDayToday { return "TODAY'S WORKOUT" }
         return viewModel.selectedWorkoutDate < Calendar.current.startOfDay(for: Date()) ? "PAST WORKOUT" : "UPCOMING WORKOUT"
     }
+
+    /// Story 17-02 — past days stay read-only.
+    private var canPlanSelectedDay: Bool {
+        viewModel.selectedWorkoutDate >= Calendar.current.startOfDay(for: Date())
+    }
+
+    private static let routeDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        return formatter
+    }()
 
     private var isRestDay: Bool {
         viewModel.dayWorkoutSession?.isRestDay ?? false
@@ -495,10 +538,19 @@ struct WorkoutView: View {
         let isDone = habit.isDone ?? false
         let isToggling = viewModel.togglingHabitIds.contains(habit.id)
         return HStack(spacing: Spacing.md) {
-            Text("\(habit.streak)")
-                .font(.thryveStatValue)
-                .foregroundStyle(Color.thryveTertiaryFixedDim)
-                .frame(width: 48)
+            // Story 17-03 — a one-time habit has no streak: a calendar mark instead.
+            Group {
+                if habit.repeat == .once {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 22))
+                        .accessibilityLabel("One time")
+                } else {
+                    Text("\(habit.streak)")
+                        .font(.thryveStatValue)
+                }
+            }
+            .foregroundStyle(Color.thryveTertiaryFixedDim)
+            .frame(width: 48)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name)
@@ -551,6 +603,8 @@ struct WorkoutView: View {
             "Daily @ \(habit.timeOfDay)"
         case .specificDays:
             "\((habit.selectedDays ?? []).map(\.abbreviation).joined(separator: ", ")) @ \(habit.timeOfDay)"
+        case .once:
+            "One time @ \(habit.timeOfDay)"
         }
     }
 }

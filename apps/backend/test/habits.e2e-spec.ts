@@ -695,9 +695,12 @@ describe('Habits (e2e)', () => {
       await backdateHabitCreatedAt(habitId, 60);
       const objectId = Types.ObjectId.createFromHexString(habitId);
 
-      // Find the most recent Monday, Wednesday, and Friday on/before today.
+      // Find the most recent Monday, Wednesday, and Friday strictly before
+      // today — today is still in progress, so a "missed" dated today
+      // doesn't break a streak yet (this test failed on Wednesdays).
       const mostRecent = (targetDay: number): Date => {
         const date = new Date();
+        date.setDate(date.getDate() - 1);
         while (date.getDay() !== targetDay) date.setDate(date.getDate() - 1);
         return date;
       };

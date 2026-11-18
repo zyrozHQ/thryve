@@ -1,37 +1,74 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/core/api/client';
-import type { DayKey, PlannerDay, PlannerEntry, PlannerEntryUpdate } from './types';
+import {
+  targetKey,
+  targetPath,
+  type DatedPlan,
+  type DatedPlanSummary,
+  type DayKey,
+  type PlannerDay,
+  type PlannerEntry,
+  type PlannerEntryUpdate,
+  type PlanTarget,
+} from './types';
 
 /** Story 13-05 — the app's own Planner endpoints (the admin key opens them). */
 export function usePlannerDay(day: DayKey) {
   return useQuery({
-    queryKey: ['planner', day],
+    queryKey: targetKey({ kind: 'day', day }),
     queryFn: async () => (await apiGet<PlannerDay>(`/planner/${day}`)).data,
   });
 }
 
-/** Every change reloads the day, so the column always matches the server —
- * even when the phone changed it meanwhile (that's what a 409 means). */
-function usePlannerMutation<Vars, Result>(day: DayKey, fn: (vars: Vars) => Promise<Result>) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: fn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['planner', day] }),
+/** Story 17-05 — the plan that applies to one date (one-time or weekly). */
+export function useDatedPlan(date: string) {
+  return useQuery({
+    queryKey: targetKey({ kind: 'date', date }),
+    queryFn: async () => (await apiGet<DatedPlan>(`/planner/dates/${date}`)).data,
   });
 }
 
-export function useAddPlannerExercise(day: DayKey) {
-  return usePlannerMutation(day, async (exerciseId: string) =>
-    (await apiPost<PlannerEntry>(`/planner/${day}/exercises`, { exerciseId })).data,
+/** Story 17-05 — the Calendar's range (inclusive, ≤ 93 days). */
+export function useDatedPlanRange(from: string, to: string) {
+  return useQuery({
+    queryKey: ['planner', 'range', from, to],
+    queryFn: async () => (await apiGet<DatedPlanSummary[]>(`/planner/dates?from=${from}&to=${to}`)).data,
+  });
+}
+
+/** Every change reloads the plan (and every date view, since a weekly
+ * change shows through dates without a one-time plan), so the screen always
+ * matches the server — even when the phone changed it meanwhile (a 409). */
+function usePlannerMutation<Vars, Result>(fn: (vars: Vars) => Promise<Result>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['planner'] }),
+  });
+}
+
+export function useAddPlannerExercise(target: PlanTarget) {
+  return usePlannerMutation(async (exerciseId: string) =>
+    (await apiPost<PlannerEntry>(`${targetPath(target)}/exercises`, { exerciseId })).data,
   );
 }
 
-export function useUpdatePlannerEntry(day: DayKey) {
-  return usePlannerMutation(day, async ({ id, changes }: { id: string; changes: PlannerEntryUpdate }) =>
-    (await apiPatch<PlannerEntry>(`/planner/${day}/exercises/${id}`, changes)).data,
+export function useUpdatePlannerEntry(target: PlanTarget) {
+  return usePlannerMutation(async ({ id, changes }: { id: string; changes: PlannerEntryUpdate }) =>
+    (await apiPatch<PlannerEntry>(`${targetPath(target)}/exercises/${id}`, changes)).data,
   );
 }
 
-export function useRemovePlannerEntry(day: DayKey) {
-  return usePlannerMutation(day, (id: string) => apiDelete(`/planner/${day}/exercises/${id}`));
+export function useRemovePlannerEntry(target: PlanTarget) {
+  return usePlannerMutation((id: string) => apiDelete(`${targetPath(target)}/exercises/${id}`));
+}
+
+/** Story 17-05 — back to the weekday's plan. */
+export function useResetDatedPlan(date: string) {
+  return usePlannerMutation(() => apiDelete(`/planner/dates/${date}`));
+}
+
+/** Story 17-05 — moves a date's one-time plan to another date. */
+export function useMoveDatedPlan(date: string) {
+  return usePlannerMutation(async (to: string) => (await apiPost<DatedPlan>(`/planner/dates/${date}/move`, { to })).data);
 }

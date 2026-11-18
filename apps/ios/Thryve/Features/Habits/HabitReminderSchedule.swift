@@ -10,13 +10,16 @@ struct HabitReminder: Equatable {
     let hour: Int
     let minute: Int
     let weekday: Int?
+    /// Story 17-03 — set for a one-time habit: fires once on this day
+    /// (year/month/day) instead of repeating.
+    var onDate: DateComponents? = nil
 }
 
 /// Story 10-01 — the pure part of local habit reminders: which repeating
 /// reminders a habit needs, and when. No `UserNotifications` here, so the
 /// offset/midnight/weekday arithmetic is unit-testable directly.
 enum HabitReminderSchedule {
-    static func reminders(for habit: Habit) -> [HabitReminder] {
+    static func reminders(for habit: Habit, now: Date = Date()) -> [HabitReminder] {
         guard habit.remindersEnabled, let (hour, minute) = parse(habit.timeOfDay) else { return [] }
 
         var minutes = hour * 60 + minute - habit.remindBeforeMinutes
@@ -36,6 +39,8 @@ enum HabitReminderSchedule {
             // Every day is a reminder day, so "the day before" is too —
             // wrapping the time is all that's needed.
             return [HabitReminder(identifier: "habit-\(habit.id)", title: title, body: body, hour: reminderHour, minute: reminderMinute, weekday: nil)]
+        case .once:
+            return oneTimeReminder(for: habit, hour: reminderHour, minute: reminderMinute, daysBack: daysBack, now: now, title: title, body: body)
         case .specificDays:
             return DayOfWeek.allCases
                 .filter { (habit.selectedDays ?? []).contains($0) }
@@ -50,6 +55,22 @@ enum HabitReminderSchedule {
                     )
                 }
         }
+    }
+
+    /// Story 17-03 — one non-repeating reminder on the habit's date (the day
+    /// before when the offset crosses midnight); none once that moment has
+    /// passed or without a date.
+    private static func oneTimeReminder(for habit: Habit, hour: Int, minute: Int, daysBack: Int, now: Date, title: String, body: String) -> [HabitReminder] {
+        let calendar = Calendar.current
+        let parts = (habit.date ?? "").split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let day = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+              let reminderDay = calendar.date(byAdding: .day, value: -daysBack, to: day),
+              let fireDate = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: reminderDay),
+              fireDate > now
+        else { return [] }
+        let onDate = calendar.dateComponents([.year, .month, .day], from: reminderDay)
+        return [HabitReminder(identifier: "habit-\(habit.id)", title: title, body: body, hour: hour, minute: minute, weekday: nil, onDate: onDate)]
     }
 
     /// Whether a pending notification identifier is one of this habit's —

@@ -24,6 +24,9 @@ export function AppLayout() {
           <NavLink to="/planner" className={linkClass}>
             Planner
           </NavLink>
+          <NavLink to="/calendar" className={linkClass}>
+            Calendar
+          </NavLink>
           <NavLink to="/media-suggestions" className={linkClass}>
             Media suggestions
           </NavLink>

@@ -31,13 +31,22 @@ export class TodayWorkoutSessionResponseDto {
    * is private), so Today's Exercise List shows it whenever it's opened;
    * `null` until one is taken. */
   selfieUrl!: string | null;
+  /** Story 17-01 — `true` when this date's workout is its one-time plan,
+   * `false` when it's the weekday's weekly plan. */
+  isOneTime!: boolean;
 
-  static from(day: DayOfWeek, exercises: TodayWorkoutExerciseResponseDto[], selfieUrl: string | null): TodayWorkoutSessionResponseDto {
+  static from(
+    day: DayOfWeek,
+    exercises: TodayWorkoutExerciseResponseDto[],
+    selfieUrl: string | null,
+    isOneTime: boolean,
+  ): TodayWorkoutSessionResponseDto {
     const dto = new TodayWorkoutSessionResponseDto();
     dto.day = day;
     dto.isRestDay = exercises.length === 0;
     dto.exercises = exercises;
     dto.selfieUrl = selfieUrl;
+    dto.isOneTime = isOneTime;
     return dto;
   }
 }

@@ -55,7 +55,7 @@ final class LocalHabitReminderScheduler: HabitReminderScheduler {
             debugLog("[HabitReminders] Notifications not allowed — no reminders scheduled")
             return
         }
-        let reminders = habits.flatMap(HabitReminderSchedule.reminders(for:))
+        let reminders = habits.flatMap { HabitReminderSchedule.reminders(for: $0) }
         if reminders.count > Self.pendingLimit {
             debugLog("[HabitReminders] \(reminders.count) reminders exceed iOS's limit of \(Self.pendingLimit) — scheduling the first \(Self.pendingLimit)")
         }
@@ -71,15 +71,16 @@ final class LocalHabitReminderScheduler: HabitReminderScheduler {
         content.body = reminder.body
         content.sound = .default
 
-        var components = DateComponents()
+        var components = reminder.onDate ?? DateComponents()
         components.hour = reminder.hour
         components.minute = reminder.minute
         components.weekday = reminder.weekday
 
+        // Story 17-03 — a one-time habit's reminder fires once on its date.
         let request = UNNotificationRequest(
             identifier: reminder.identifier,
             content: content,
-            trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+            trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: reminder.onDate == nil)
         )
         do {
             try await center.add(request)

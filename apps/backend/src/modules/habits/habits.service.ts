@@ -1,5 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { dayOfWeekFor, parseDateString } from './date.util';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { dayOfWeekFor, parseDateString, todayDateString } from './date.util';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitCompletionsRepository } from './habit-completions.repository';
@@ -24,6 +24,7 @@ export class HabitsService {
       // drop any stray `selectedDays` the client sent rather than persist
       // dead data for a repeat mode that doesn't use it.
       selectedDays: dto.repeat === HabitRepeat.SpecificDays ? dto.selectedDays : undefined,
+      date: dto.repeat === HabitRepeat.Once ? this.validOneTimeDate(dto.date) : undefined,
       timeOfDay: dto.timeOfDay,
       remindersEnabled: dto.remindersEnabled ?? false,
       remindBeforeMinutes: dto.remindBeforeMinutes ?? 10,
@@ -32,9 +33,20 @@ export class HabitsService {
     return this.toResponseDto(habit);
   }
 
+  /**
+   * The Habits list. Story 17-03 (changed 2026-11-18): a one-time habit
+   * leaves the list once it's ticked off or its date has passed — its
+   * record stays (`GET /habits/:id`, completions, the day's due list).
+   * It can only be ticked off on its own date, so only today's done ids
+   * are needed.
+   */
   async findAll(): Promise<HabitResponseDto[]> {
-    const habits = await this.repository.findAll();
-    return Promise.all(habits.map((habit) => this.toResponseDto(habit)));
+    const today = todayDateString();
+    const [habits, doneToday] = await Promise.all([this.repository.findAll(), this.completionsRepository.findDoneHabitIds(today)]);
+    const listed = habits.filter(
+      (habit) => habit.repeat !== HabitRepeat.Once || (habit.date !== undefined && habit.date >= today && !doneToday.has(habit._id.toString())),
+    );
+    return Promise.all(listed.map((habit) => this.toResponseDto(habit)));
   }
 
   async findById(id: string): Promise<HabitResponseDto> {
@@ -65,6 +77,16 @@ export class HabitsService {
     // the repository's `update()` for why this drives an actual `$unset`.
     const resolvedRepeat = dto.repeat ?? existing.repeat;
     data.selectedDays = resolvedRepeat === HabitRepeat.SpecificDays ? (dto.selectedDays ?? existing.selectedDays) : undefined;
+    // Story 17-03 — a new or changed date must be today or later; keeping a
+    // one-time habit's existing (possibly past) date is fine, including when
+    // the iPhone form resends it unchanged with every other field.
+    if (resolvedRepeat === HabitRepeat.Once) {
+      const keepsExistingDate =
+        existing.repeat === HabitRepeat.Once && (dto.date === undefined || dto.date === existing.date);
+      data.date = keepsExistingDate ? existing.date : this.validOneTimeDate(dto.date);
+    } else {
+      data.date = undefined;
+    }
 
     const updated = await this.repository.update(id, data);
     if (!updated) throw new NotFoundException(`Habit ${id} not found`);
@@ -89,7 +111,7 @@ export class HabitsService {
     const date = parseDateString(dateStr);
     const dayOfWeek = dayOfWeekFor(date);
     const [habits, doneHabitIds] = await Promise.all([
-      this.repository.findDueOn(dayOfWeek),
+      this.repository.findDueOn(dayOfWeek, dateStr),
       this.completionsRepository.findDoneHabitIds(dateStr),
     ]);
     return Promise.all(
@@ -99,6 +121,15 @@ export class HabitsService {
         return dto;
       }),
     );
+  }
+
+  /** Story 17-03 — a one-time habit's date: required, a real calendar
+   * date, today or later. */
+  private validOneTimeDate(date: string | undefined): string {
+    if (!date) throw new BadRequestException('A one-time habit needs a date');
+    parseDateString(date);
+    if (date < todayDateString()) throw new BadRequestException(`A one-time habit can't be scheduled in the past (${date})`);
+    return date;
   }
 
   /** Story 04-03: every `HabitResponseDto` gets its real streak, computed

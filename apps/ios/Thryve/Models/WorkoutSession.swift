@@ -28,6 +28,12 @@ struct TodayWorkoutSession: Decodable, Equatable {
     /// Story 06-04 — today's selfie as a short-lived signed URL, `nil`
     /// until one is taken. Defaulted so existing call sites needn't pass it.
     var selfieUrl: String? = nil
+    /// Story 17-01 — `true` when this date's workout is its one-time plan.
+    /// Optional so a backend without Epic 17 (no key at all) still decodes;
+    /// read it through `isOneTimePlan`.
+    var isOneTime: Bool? = nil
+
+    var isOneTimePlan: Bool { isOneTime ?? false }
 }
 
 /// Mirrors backend `UpdateWorkoutSessionExerciseDto` — the

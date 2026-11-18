@@ -5,6 +5,7 @@ import { ExerciseEditPage } from '@/features/exercises/ExerciseEditPage';
 import { ExercisesPage } from '@/features/exercises/ExercisesPage';
 import { NewExercisePage } from '@/features/exercises/NewExercisePage';
 import { MediaSuggestionsPage } from '@/features/media/MediaSuggestionsPage';
+import { CalendarPage } from '@/features/planner/CalendarPage';
 import { PlannerPage } from '@/features/planner/PlannerPage';
 import { AppLayout } from './AppLayout';
 
@@ -28,6 +29,7 @@ export function AppRoutes() {
         <Route path="/exercises/new" element={<NewExercisePage />} />
         <Route path="/exercises/:id" element={<ExerciseEditPage />} />
         <Route path="/planner" element={<PlannerPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/media-suggestions" element={<MediaSuggestionsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

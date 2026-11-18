@@ -12,6 +12,8 @@ export class HabitResponseDto {
   icon!: HabitIcon;
   repeat!: HabitRepeat;
   selectedDays?: DayOfWeek[];
+  /** Story 17-03 — only for one-time habits. */
+  date?: string;
   timeOfDay!: string;
   remindersEnabled!: boolean;
   remindBeforeMinutes!: number;
@@ -36,6 +38,7 @@ export class HabitResponseDto {
     dto.remindBeforeMinutes = doc.remindBeforeMinutes;
     dto.streak = streak;
     if (doc.selectedDays?.length) dto.selectedDays = doc.selectedDays;
+    if (doc.repeat === HabitRepeat.Once && doc.date) dto.date = doc.date;
     return dto;
   }
 }

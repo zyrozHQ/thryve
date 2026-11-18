@@ -15,6 +15,8 @@ export enum HabitIcon {
 export enum HabitRepeat {
   Daily = 'daily',
   SpecificDays = 'specificDays',
+  /** Story 17-03 — due on one date only (`date`), no streak. */
+  Once = 'once',
 }
 
 export enum DayOfWeek {
@@ -63,6 +65,10 @@ export class Habit {
 
   // Free-form "HH:mm" (24-hour) rather than a Date — applies regardless of
   // Repeat type and has no associated calendar date of its own.
+  /** Story 17-03 — "YYYY-MM-DD", only for `repeat: once`. */
+  @Prop({ type: String, default: undefined })
+  date?: string;
+
   @Prop({ required: true })
   timeOfDay!: string;
 

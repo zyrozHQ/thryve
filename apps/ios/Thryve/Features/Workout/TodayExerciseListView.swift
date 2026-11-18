@@ -8,12 +8,16 @@ import UIKit
 struct TodayExerciseListView: View {
     @State private var viewModel: TodayExerciseListViewModel
     private let exerciseRepository: ExerciseRepository
+    /// Story 17-02 — when set, today's list offers EDIT TODAY'S PLAN.
+    private let datedPlanRepository: DatedPlanRepository?
+    @State private var isShowingDateEditor = false
 
     /// `date`: Story 08-03 — `nil` (or today) is the interactive list; any
     /// other day opens it read-only.
-    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, cameraPermissionRepository: CameraPermissionRepository, date: Date? = nil) {
+    init(workoutSessionRepository: WorkoutSessionRepository, exerciseRepository: ExerciseRepository, cameraPermissionRepository: CameraPermissionRepository, datedPlanRepository: DatedPlanRepository? = nil, date: Date? = nil) {
         _viewModel = State(initialValue: TodayExerciseListViewModel(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository, date: date))
         self.exerciseRepository = exerciseRepository
+        self.datedPlanRepository = datedPlanRepository
     }
 
     var body: some View {
@@ -104,6 +108,13 @@ struct TodayExerciseListView: View {
         .navigationDestination(item: completionSummaryBinding) { summary in
             CompletionSummaryView(summary: summary)
         }
+        // Story 17-02 — today's add / delete / edit / swap happen in the
+        // date editor; this list reloads on coming back (`.task`).
+        .navigationDestination(isPresented: $isShowingDateEditor) {
+            if let datedPlanRepository {
+                DatePlannerView(date: viewModel.dateString, datedPlanRepository: datedPlanRepository, exerciseRepository: exerciseRepository)
+            }
+        }
     }
 
     // MARK: - Criterion 1/2 (06-05): COMPLETE WORKOUT gate
@@ -186,6 +197,24 @@ struct TodayExerciseListView: View {
             Text(subtitle)
                 .font(.thryveBodyMedium)
                 .foregroundStyle(Color.thryveOnSurfaceVariant)
+
+            if viewModel.isOneTime || (!viewModel.isReadOnly && datedPlanRepository != nil) {
+                HStack(spacing: Spacing.sm) {
+                    if viewModel.isOneTime { OneTimePlanBadge() }
+                    Spacer()
+                    if !viewModel.isReadOnly, datedPlanRepository != nil {
+                        Button {
+                            isShowingDateEditor = true
+                        } label: {
+                            Label("EDIT TODAY'S PLAN", systemImage: "square.and.pencil")
+                                .font(.thryveLabelCaps)
+                                .foregroundStyle(Color.thryvePrimaryFixedDim)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, Spacing.xs)
+            }
 
             selfieStatus
         }

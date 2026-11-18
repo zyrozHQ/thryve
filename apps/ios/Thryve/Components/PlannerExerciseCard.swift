@@ -45,6 +45,9 @@ struct PlannerExerciseCard: View {
     /// Story 05-04 — the parent owns the actual `DELETE` call via
     /// `PlannerViewModel.deleteExercise`, keyed by this card's `exercise.id`.
     let onDelete: () -> Void
+    /// Story 17-02 — when set (the date editor), a SWAP button sits next to
+    /// DELETE. The weekly Planner leaves it `nil`.
+    var onSwap: (() -> Void)? = nil
 
     @State private var isEditing = false
     @State private var draftSets = ""
@@ -123,7 +126,14 @@ struct PlannerExerciseCard: View {
                 }
                 .buttonStyle(.plain)
 
-                deleteButton
+                if let onSwap {
+                    HStack(spacing: Spacing.sm) {
+                        swapButton(onSwap)
+                        deleteButton
+                    }
+                } else {
+                    deleteButton
+                }
             }
         }
         .padding(Spacing.md)
@@ -171,6 +181,22 @@ struct PlannerExerciseCard: View {
         .background(Color.thryveSurfaceContainer)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .innerStroke(cornerRadius: 8)
+    }
+
+    private func swapButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text("SWAP")
+                .font(.thryveHeadlineMedium)
+                .foregroundStyle(Color.thryvePrimaryFixedDim)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.thryveSurfaceContainer)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8).strokeBorder(Color.thryvePrimaryFixedDim.opacity(0.4), lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Criterion 1 (05-04): full-width DELETE, matching the reference

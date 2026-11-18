@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useRemovePlannerEntry, useUpdatePlannerEntry } from '../api';
-import type { DayKey, PlannerEntry, PlannerEntryUpdate } from '../types';
+import type { PlanTarget, PlannerEntry, PlannerEntryUpdate } from '../types';
 
 export function formatTargets(entry: Pick<PlannerEntry, 'sets' | 'reps' | 'weight'>): string {
   return `${entry.sets} × ${entry.reps}${entry.weight !== null ? ` · ${entry.weight} kg` : ''}`;
@@ -21,9 +21,10 @@ function validate(sets: string, reps: string, weight: string): { changes?: Plann
   return { changes };
 }
 
-export function PlannerEntryCard({ day, entry }: { day: DayKey; entry: PlannerEntry }) {
-  const update = useUpdatePlannerEntry(day);
-  const remove = useRemovePlannerEntry(day);
+/** `readOnly` (Story 17-05): a past date — no edit or remove. */
+export function PlannerEntryCard({ target, entry, readOnly = false }: { target: PlanTarget; entry: PlannerEntry; readOnly?: boolean }) {
+  const update = useUpdatePlannerEntry(target);
+  const remove = useRemovePlannerEntry(target);
   const [editing, setEditing] = useState(false);
   const [sets, setSets] = useState(String(entry.sets));
   const [reps, setReps] = useState(String(entry.reps));
@@ -67,6 +68,7 @@ export function PlannerEntryCard({ day, entry }: { day: DayKey; entry: PlannerEn
           <p className="text-sm font-medium leading-tight">{entry.name}</p>
           {!editing && <p className="text-xs text-zinc-600">{formatTargets(entry)}</p>}
         </div>
+        {!readOnly && (
         <button
           type="button"
           aria-label={`Remove ${entry.name}`}
@@ -76,6 +78,7 @@ export function PlannerEntryCard({ day, entry }: { day: DayKey; entry: PlannerEn
         >
           ✕
         </button>
+        )}
       </div>
       {editing ? (
         <form onSubmit={save} className="space-y-1">
@@ -95,9 +98,11 @@ export function PlannerEntryCard({ day, entry }: { day: DayKey; entry: PlannerEn
           </div>
         </form>
       ) : (
-        <button type="button" onClick={() => setEditing(true)} className="text-xs text-sky-700 underline">
-          Edit
-        </button>
+        !readOnly && (
+          <button type="button" onClick={() => setEditing(true)} className="text-xs text-sky-700 underline">
+            Edit
+          </button>
+        )
       )}
     </li>
   );

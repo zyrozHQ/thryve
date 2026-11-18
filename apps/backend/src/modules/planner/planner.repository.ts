@@ -67,4 +67,10 @@ export class PlannerRepository {
       .findOneAndUpdate({ day, 'entries._id': entryId }, { $pull: { entries: { _id: entryId } } }, { returnDocument: 'after' })
       .exec();
   }
+
+  /** Story 17-04 — replaces a weekday's whole list (creating the day's
+   * document if it has none yet). */
+  async replaceEntries(day: DayOfWeek, entries: PlannerEntry[]): Promise<void> {
+    await this.model.updateOne({ day }, { $set: { entries }, $setOnInsert: { day } }, { upsert: true }).exec();
+  }
 }

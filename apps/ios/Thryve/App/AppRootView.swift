@@ -40,7 +40,8 @@ struct AppRootView: View {
                     notificationPermissionRepository: appEnvironment.notificationPermissionRepository,
                     habitReminderScheduler: appEnvironment.habitReminderScheduler,
                     weightLogRepository: appEnvironment.weightLogRepository,
-                    cameraPermissionRepository: appEnvironment.cameraPermissionRepository
+                    cameraPermissionRepository: appEnvironment.cameraPermissionRepository,
+                    datedPlanRepository: appEnvironment.datedPlanRepository
                 )
             }
         }

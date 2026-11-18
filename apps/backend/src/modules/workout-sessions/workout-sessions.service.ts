@@ -2,8 +2,6 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { ApiPaginationMeta } from '@shared-types';
 import { ObjectStorageService } from '../../core/storage/object-storage.service';
 import { addDays, dateToString, dayOfWeekFor, parseDateString, todayDateString } from '../habits/date.util';
-import { DayOfWeek } from '../habits/schemas/habit.schema';
-import { PlannerRepository } from '../planner/planner.repository';
 import { PlannerService } from '../planner/planner.service';
 import { CompletionSummaryResponseDto } from './dto/completion-summary-response.dto';
 import { ListWorkoutSessionsQueryDto } from './dto/list-workout-sessions-query.dto';
@@ -33,7 +31,6 @@ export class WorkoutSessionsService {
   constructor(
     private readonly repository: WorkoutSessionsRepository,
     private readonly plannerService: PlannerService,
-    private readonly plannerRepository: PlannerRepository,
     private readonly storage: ObjectStorageService,
   ) {}
 
@@ -42,25 +39,22 @@ export class WorkoutSessionsService {
   }
 
   /**
-   * Story 08-03 — any calendar day's workout: that weekday's Planner
-   * entries merged with that date's own done state and selfie. The Planner
-   * is a per-weekday template, so a past date shows the *current* plan for
-   * its weekday (an accepted limitation — see `docs/spec/spec.md#08-03`).
-   * Throws 400 for an impossible date.
+   * Story 08-03 — any calendar day's workout: the plan for that date merged
+   * with that date's own done state and selfie. Story 17-01: the plan is the
+   * date's one-time plan if it has one, otherwise its weekday's weekly plan
+   * (so a past date without one shows the *current* weekly plan — an
+   * accepted limitation, `docs/spec/spec.md#08-03`). Throws 400 for an
+   * impossible date.
    */
   async getDay(date: string): Promise<TodayWorkoutSessionResponseDto> {
-    const day = dayOfWeekFor(parseDateString(date));
-    const [plannerDay, session] = await Promise.all([
-      this.plannerService.findByDay(day),
-      this.repository.findByDate(date),
-    ]);
+    const [plan, session] = await Promise.all([this.plannerService.findForDate(date), this.repository.findByDate(date)]);
     const doneIds = new Set(session?.doneExerciseIds ?? []);
 
-    const exercises = plannerDay.exercises.map((entry) =>
+    const exercises = plan.exercises.map((entry) =>
       TodayWorkoutExerciseResponseDto.fromEntry(entry, doneIds.has(entry.exerciseId)),
     );
 
-    return TodayWorkoutSessionResponseDto.from(day, exercises, await this.signedSelfieUrl(session?.selfieKey ?? null));
+    return TodayWorkoutSessionResponseDto.from(plan.day, exercises, await this.signedSelfieUrl(session?.selfieKey ?? null), plan.isOneTime);
   }
 
   /**
@@ -72,8 +66,7 @@ export class WorkoutSessionsService {
    * from an explicit boundary check.
    */
   async setExerciseDone(exerciseId: string, isDone: boolean): Promise<TodayWorkoutExerciseResponseDto> {
-    const day = dayOfWeekFor(new Date());
-    const plannerDay = await this.plannerService.findByDay(day);
+    const plannerDay = await this.plannerService.findForDate(todayDateString());
     const entry = plannerDay.exercises.find((e) => e.exerciseId === exerciseId);
     if (!entry) throw new NotFoundException(`Exercise ${exerciseId} is not in today's plan`);
 
@@ -90,8 +83,7 @@ export class WorkoutSessionsService {
    * document in place — never a duplicate Ledger entry.
    */
   async completeToday(): Promise<CompletionSummaryResponseDto> {
-    const day = dayOfWeekFor(new Date());
-    const plannerDay = await this.plannerService.findByDay(day);
+    const plannerDay = await this.plannerService.findForDate(todayDateString());
     if (plannerDay.exercises.length === 0) {
       throw new BadRequestException('Nothing is planned for today');
     }
@@ -213,15 +205,13 @@ export class WorkoutSessionsService {
       }
     }
 
-    const [plannerDaysByWeekday, loggedDates] = await Promise.all([
-      Promise.all(Object.values(DayOfWeek).map(async (day) => [day, await this.plannerRepository.findByDay(day)] as const)),
+    // Story 17-01 — rest days are per date: a date's one-time plan wins
+    // over its weekday's plan.
+    const [isRestDayByDate, loggedDates] = await Promise.all([
+      this.plannerService.restDaysFor(dates),
       this.repository.findLoggedDates(dates),
     ]);
-    const isRestDayByWeekday = new Map(plannerDaysByWeekday.map(([day, doc]) => [day, (doc?.entries.length ?? 0) === 0]));
 
-    return dates.map((date) => {
-      const weekday = dayOfWeekFor(parseDateString(date));
-      return WorkoutDaySummaryResponseDto.from(date, isRestDayByWeekday.get(weekday) ?? true, loggedDates.has(date));
-    });
+    return dates.map((date) => WorkoutDaySummaryResponseDto.from(date, isRestDayByDate.get(date) ?? true, loggedDates.has(date)));
   }
 }

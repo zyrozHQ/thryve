@@ -36,6 +36,12 @@ export class CreateHabitDto {
   @IsEnum(DayOfWeek, { each: true })
   selectedDays?: DayOfWeek[];
 
+  // Story 17-03 — required (format only here; past/impossible dates are
+  // rejected by the service) when repeat is One time. Ignored otherwise.
+  @ValidateIf((dto: CreateHabitDto) => dto.repeat === HabitRepeat.Once)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date must be YYYY-MM-DD' })
+  date?: string;
+
   @Matches(/^([01]\d|2[0-3]):([0-5]\d)$/, { message: 'timeOfDay must be in 24-hour HH:mm format' })
   timeOfDay!: string;
 

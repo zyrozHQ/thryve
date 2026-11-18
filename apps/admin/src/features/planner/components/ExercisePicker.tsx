@@ -3,10 +3,10 @@ import { BODY_PART_CATEGORIES, type BodyPartCategory } from '@shared-types';
 import { ApiError } from '@/core/api/client';
 import { useAdminExercises } from '@/features/exercises/api';
 import { useAddPlannerExercise } from '../api';
-import type { DayKey, PlannerEntry } from '../types';
+import type { PlanTarget, PlannerEntry } from '../types';
 
 interface Props {
-  day: DayKey;
+  target: PlanTarget;
   dayLabel: string;
   entries: PlannerEntry[];
   onClose: () => void;
@@ -14,12 +14,12 @@ interface Props {
 
 /** Story 13-05 — the 13-02 catalog (search + body part, hidden excluded) as
  * a picker; exercises already in the day can't be added again. */
-export function ExercisePicker({ day, dayLabel, entries, onClose }: Props) {
+export function ExercisePicker({ target, dayLabel, entries, onClose }: Props) {
   const [search, setSearch] = useState('');
   const [bodyPart, setBodyPart] = useState<BodyPartCategory | ''>('');
   const filters = useDeferredValue({ search, bodyPart, equipment: '' as const, includeHidden: false });
   const catalog = useAdminExercises(filters, 'all', 1);
-  const add = useAddPlannerExercise(day);
+  const add = useAddPlannerExercise(target);
   const [error, setError] = useState<string | null>(null);
   const planned = new Set(entries.map((e) => e.exerciseId));
   const alreadyLabel = `Already in ${dayLabel}'s plan`;

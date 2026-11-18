@@ -71,6 +71,9 @@ final class PlannerViewModel {
 /// check for/append a duplicate-free add without depending on this whole
 /// view model's concrete type.
 extension PlannerViewModel: PlannerAddTarget {
+    var planLabel: String { selectedDay.fullName }
+    var isSwapping: Bool { false }
+
     func isExerciseInPlan(_ exerciseId: String) -> Bool {
         exercises.contains { $0.exerciseId == exerciseId }
     }

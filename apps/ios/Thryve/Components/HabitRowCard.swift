@@ -31,7 +31,7 @@ struct HabitRowCard: View {
             bleedingIcon
 
             VStack(alignment: .leading, spacing: 0) {
-                Text("STREAK: \(habit.streak) DAYS")
+                Text(habit.repeat == .once ? "ONE TIME" : "STREAK: \(habit.streak) DAYS")
                     .font(.thryveLabelCaps)
                     .tracking(2)
                     .foregroundStyle(Color.thryvePrimaryContainer)
@@ -76,6 +76,8 @@ struct HabitRowCard: View {
             "DAILY @ \(habit.timeOfDay)"
         case .specificDays:
             "\((habit.selectedDays ?? []).map(\.abbreviation).joined(separator: ", ")) @ \(habit.timeOfDay)"
+        case .once:
+            "\(HabitDateLabel.text(for: habit.date)) @ \(habit.timeOfDay)"
         }
     }
 }

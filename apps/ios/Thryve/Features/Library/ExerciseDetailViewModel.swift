@@ -103,8 +103,8 @@ final class ExerciseDetailViewModel {
             "ADD TO CURRENT WORKOUT"
         case .plannerDay(let target):
             target.isExerciseInPlan(exercise.id)
-                ? "ALREADY IN \(target.selectedDay.fullName)'S PLAN"
-                : "ADD TO \(target.selectedDay.fullName)'S PLAN"
+                ? "ALREADY IN \(target.planLabel)'S PLAN"
+                : (target.isSwapping ? "SWAP IN" : "ADD TO \(target.planLabel)'S PLAN")
         }
     }
 

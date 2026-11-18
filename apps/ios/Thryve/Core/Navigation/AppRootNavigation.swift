@@ -32,6 +32,8 @@ struct AppRootNavigation: View {
     let weightLogRepository: WeightLogRepository
     /// Threaded down to Today's Exercise List's Selfie action (Story 06-04).
     let cameraPermissionRepository: CameraPermissionRepository
+    /// Threaded down to the Dashboard and Today's list (Story 17-02).
+    let datedPlanRepository: DatedPlanRepository
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -61,6 +63,7 @@ struct AppRootNavigation: View {
                 healthSyncSettingsStore: healthSyncSettingsStore,
                 cameraPermissionRepository: cameraPermissionRepository,
                 weightLogRepository: weightLogRepository,
+                datedPlanRepository: datedPlanRepository,
                 onNavigateToHabits: { selectedTab = .habits }
             )
         case .habits:

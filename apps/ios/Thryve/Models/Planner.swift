@@ -40,3 +40,40 @@ struct UpdatePlannerExerciseRequest: Encodable {
     let reps: Int
     let weight: Double?
 }
+
+/// Story 17-01/17-02 — mirrors backend `DatedPlanResponseDto`: the plan that
+/// applies to one calendar date. `isOneTime` is `true` for the date's own
+/// one-time plan, `false` when it's the weekday's weekly plan. `date` is
+/// "YYYY-MM-DD".
+struct DatedPlan: Decodable, Equatable {
+    let date: String
+    let day: DayOfWeek
+    let isOneTime: Bool
+    let exercises: [PlannerExercise]
+}
+
+/// Story 17-02 — `POST /planner/dates/:date/move` body.
+struct MoveDatedPlanRequest: Encodable {
+    let to: String
+}
+
+/// Story 17-04 — how a one-time plan goes into a weekday's plan.
+enum MakeRecurringMode: String, Encodable {
+    /// The weekday's plan becomes a copy of the date's list.
+    case replace
+    /// Appended, skipping exercises the weekday already has.
+    case add
+}
+
+/// Story 17-04 — `POST /planner/dates/:date/make-recurring` body.
+struct MakeRecurringRequest: Encodable {
+    let day: DayOfWeek
+    let mode: MakeRecurringMode
+}
+
+/// Story 17-04 — mirrors backend `MakeRecurringResponseDto`.
+struct MakeRecurringResult: Decodable, Equatable {
+    let day: DayOfWeek
+    let copied: Int
+    let skipped: Int
+}

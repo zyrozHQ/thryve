@@ -19,6 +19,8 @@ final class HabitFormViewModel {
     var icon: HabitIcon
     var repeatOption: HabitRepeat
     var selectedDays: Set<DayOfWeek>
+    /// Story 17-03 — the date of a One time habit (today or later for a new one).
+    var oneTimeDate: Date
     var timeOfDay: Date
     var remindersEnabled: Bool
     var remindBeforeMinutes: Int
@@ -50,6 +52,7 @@ final class HabitFormViewModel {
             icon = habit.icon
             repeatOption = habit.repeat
             selectedDays = Set(habit.selectedDays ?? [])
+            oneTimeDate = habit.date.flatMap { Self.dateFormatter.date(from: $0) } ?? Calendar.current.startOfDay(for: Date())
             timeOfDay = Self.timeOfDayFormatter.date(from: habit.timeOfDay) ?? Self.defaultTimeOfDay
             remindersEnabled = habit.remindersEnabled
             remindBeforeMinutes = habit.remindBeforeMinutes
@@ -58,6 +61,7 @@ final class HabitFormViewModel {
             icon = .waterDrop
             repeatOption = .daily
             selectedDays = []
+            oneTimeDate = Calendar.current.startOfDay(for: Date())
             timeOfDay = HabitFormViewModel.defaultTimeOfDay
             remindersEnabled = false
             remindBeforeMinutes = 10
@@ -76,11 +80,42 @@ final class HabitFormViewModel {
         return formatter
     }()
 
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        return formatter
+    }()
+
+    /// Story 17-03 — the earliest date the picker offers: today, or an
+    /// existing one-time habit's own (possibly past) date.
+    var earliestOneTimeDate: Date {
+        let today = Calendar.current.startOfDay(for: Date())
+        guard let existingHabit, existingHabit.repeat == .once,
+              let existing = existingHabit.date.flatMap({ Self.dateFormatter.date(from: $0) }) else { return today }
+        return min(existing, today)
+    }
+
+    // MARK: - Story 17-04: make a one-time habit recurring
+
+    /// Offered on an existing one-time habit while it's still One time.
+    var canMakeRecurring: Bool {
+        existingHabit?.repeat == .once && repeatOption == .once
+    }
+
+    /// Switches the schedule to Daily (changeable to Specific Days before
+    /// saving). Saving drops the date server side; the habit then starts a
+    /// normal streak, and its earlier completion is kept.
+    func makeRecurring() {
+        repeatOption = .daily
+    }
+
     // MARK: - Criterion 3 (03-01) / Criterion 2 (03-02): Specific Days needs ≥1 day before save
 
     var canSave: Bool {
         let hasName = !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let hasValidSchedule = repeatOption == .daily || !selectedDays.isEmpty
+        let hasValidSchedule = repeatOption != .specificDays || !selectedDays.isEmpty
         return hasName && hasValidSchedule
     }
 
@@ -137,7 +172,8 @@ final class HabitFormViewModel {
             selectedDays: daysToSend,
             timeOfDay: Self.timeOfDayFormatter.string(from: timeOfDay),
             remindersEnabled: remindersEnabled,
-            remindBeforeMinutes: remindBeforeMinutes
+            remindBeforeMinutes: remindBeforeMinutes,
+            date: repeatOption == .once ? Self.dateFormatter.string(from: oneTimeDate) : nil
         )
 
         do {

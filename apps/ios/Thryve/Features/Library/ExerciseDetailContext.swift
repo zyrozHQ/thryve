@@ -6,7 +6,12 @@ import Foundation
 /// tests. `PlannerViewModel` conforms to this directly.
 @MainActor
 protocol PlannerAddTarget: AnyObject {
-    var selectedDay: DayOfWeek { get }
+    /// What the CTA names: "FRIDAY" for a weekly day, "MON 23 NOV" for a
+    /// date (Story 17-02) — "ADD TO FRIDAY'S PLAN".
+    var planLabel: String { get }
+    /// Story 17-02 — `true` while the Library is open to swap one entry;
+    /// the CTA then reads "SWAP IN" and `addExercise` swaps instead.
+    var isSwapping: Bool { get }
     func isExerciseInPlan(_ exerciseId: String) -> Bool
     /// Performs the actual `POST` and appends the result locally on
     /// success — the one call this flow needs from whichever Planner
