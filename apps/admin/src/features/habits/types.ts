@@ -16,6 +16,8 @@ export interface Habit {
   note: string | null;
   group: HabitGroup;
   streak: number;
+  /** Story 19-06 — ticked from Apple Health steps on the iPhone. */
+  healthLink?: { metric: 'steps'; target: number };
 }
 
 export interface HabitInput {
@@ -29,6 +31,8 @@ export interface HabitInput {
   remindBeforeMinutes: number;
   note: string;
   group: HabitGroup;
+  /** Story 19-06 — `null` removes the link. */
+  healthLink?: { metric: 'steps'; target: number } | null;
 }
 
 export interface HabitHistoryDay {

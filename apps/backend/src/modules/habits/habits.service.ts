@@ -32,6 +32,7 @@ export class HabitsService {
       remindBeforeMinutes: dto.remindBeforeMinutes ?? 10,
       note: cleanNote(dto.note),
       group: dto.group ?? HabitGroup.Daily,
+      healthLink: dto.healthLink ? { metric: dto.healthLink.metric, target: dto.healthLink.target } : null,
     };
     const habit = await this.repository.create(data);
     return this.toResponseDto(habit);
@@ -74,6 +75,9 @@ export class HabitsService {
       ...(dto.remindBeforeMinutes !== undefined && { remindBeforeMinutes: dto.remindBeforeMinutes }),
       ...(dto.note !== undefined && { note: cleanNote(dto.note) }),
       ...(dto.group !== undefined && { group: dto.group }),
+      ...(dto.healthLink !== undefined && {
+        healthLink: dto.healthLink ? { metric: dto.healthLink.metric, target: dto.healthLink.target } : null,
+      }),
     };
     // `selectedDays` is the one field always explicitly assigned (even to
     // `undefined`) — resolved against whichever `repeat` this update ends

@@ -19,6 +19,7 @@ export function habitToInput(h: Habit): HabitInput {
     remindBeforeMinutes: h.remindBeforeMinutes,
     note: h.note ?? '',
     group: h.group ?? 'daily',
+    healthLink: h.healthLink,
   };
 }
 
@@ -36,6 +37,9 @@ function toPayload(form: HabitInput): HabitInput {
   };
   if (form.repeat === 'specificDays') out.selectedDays = DAYS.map((d) => d.key).filter((d) => form.selectedDays?.includes(d));
   if (form.repeat === 'once') out.date = form.date;
+  // Story 19-06 — sent when set; null only to remove an existing link.
+  if (form.healthLink) out.healthLink = form.healthLink;
+  else if (form.healthLink === null) out.healthLink = null;
   return out;
 }
 
@@ -118,6 +122,26 @@ export function HabitForm({ initial, title, saving, onSave, onCancel }: { initia
             ))}
           </select>
         </div>
+      </div>
+      <div className="mt-2 flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={!!form.healthLink}
+            onChange={(e) => set({ healthLink: e.target.checked ? { metric: 'steps', target: 10000 } : initial.healthLink ? null : undefined })}
+          />
+          Tick from Apple Health steps
+        </label>
+        {form.healthLink && (
+          <input
+            aria-label="Steps target"
+            type="number"
+            min={100}
+            className={`${input} w-28`}
+            value={form.healthLink.target}
+            onChange={(e) => set({ healthLink: { metric: 'steps', target: Number(e.target.value) } })}
+          />
+        )}
       </div>
       {form.repeat === 'specificDays' && (
         <div className="mt-2 flex gap-3 text-sm">

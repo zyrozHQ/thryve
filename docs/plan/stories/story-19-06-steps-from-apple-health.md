@@ -37,10 +37,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `healthLink` field and validation.
-- [ ] **iOS Task:** check steps on load/refresh; auto-tick; progress text.
-- [ ] **Web Task:** link setting in the admin habit form.
-- [ ] **Testing Task:** backend e2e for the field; iOS view-model tests (reaches target, below target, sync off).
+- [x] **Backend Task:** `healthLink` field and validation.
+- [x] **iOS Task:** check steps on load/refresh; auto-tick; progress text.
+- [x] **Web Task:** link setting in the admin habit form.
+- [x] **Testing Task:** backend e2e for the field; iOS view-model tests (reaches target, below target, sync off).
 
 ---
 

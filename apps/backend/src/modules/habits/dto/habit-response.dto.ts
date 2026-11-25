@@ -20,6 +20,8 @@ export class HabitResponseDto {
   /** Story 19-01. */
   note!: string | null;
   group!: HabitGroup;
+  /** Story 19-06 — absent when not linked. */
+  healthLink?: { metric: 'steps'; target: number };
   // Real per-day streak, computed by `HabitStreakService` (Story 04-03) —
   // `from()` requires the caller to supply it explicitly rather than
   // silently defaulting, so every call site has to think about where its
@@ -41,6 +43,7 @@ export class HabitResponseDto {
     dto.remindBeforeMinutes = doc.remindBeforeMinutes;
     dto.note = doc.note ?? null;
     dto.group = doc.group ?? HabitGroup.Daily;
+    if (doc.healthLink) dto.healthLink = { metric: doc.healthLink.metric, target: doc.healthLink.target };
     dto.streak = streak;
     if (doc.selectedDays?.length) dto.selectedDays = doc.selectedDays;
     if (doc.repeat === HabitRepeat.Once && doc.date) dto.date = doc.date;

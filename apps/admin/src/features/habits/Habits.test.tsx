@@ -135,4 +135,28 @@ describe('Habits in the admin (Story 19-02)', () => {
     await waitFor(() => expect(api.deletes).toEqual(['/api/habits/h1']));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Edit Water' })).not.toBeInTheDocument());
   });
+
+  it('links a habit to Apple Health steps with a target (Story 19-06)', async () => {
+    const api = fakeApi({ habits: habits() });
+    await openHabits();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Water' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Tick from Apple Health steps' }));
+    const target = screen.getByLabelText('Steps target');
+    await userEvent.clear(target);
+    await userEvent.type(target, '8000');
+    await userEvent.click(screen.getByRole('button', { name: 'Save habit' }));
+
+    await waitFor(() => expect(api.patches).toHaveLength(1));
+    expect(api.patches[0].body).toMatchObject({ healthLink: { metric: 'steps', target: 8000 } });
+  });
+
+  it('removing the link sends null', async () => {
+    const api = fakeApi({ habits: [habit({ healthLink: { metric: 'steps', target: 10000 } })] });
+    await openHabits();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Water' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Tick from Apple Health steps' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save habit' }));
+    await waitFor(() => expect(api.patches).toHaveLength(1));
+    expect(api.patches[0].body).toMatchObject({ healthLink: null });
+  });
 });

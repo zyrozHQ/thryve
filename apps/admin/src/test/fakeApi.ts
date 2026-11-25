@@ -97,6 +97,7 @@ export interface FakeHabit {
   note: string | null;
   group: string;
   streak: number;
+  healthLink?: { metric: 'steps'; target: number };
 }
 
 /** Story 19-03 — the weight goal. */

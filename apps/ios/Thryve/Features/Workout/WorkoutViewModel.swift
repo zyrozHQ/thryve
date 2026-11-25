@@ -82,6 +82,28 @@ final class WorkoutViewModel {
         async let workout: Void = loadDayWorkoutSession()
         async let week: Void = loadWeekSummary()
         _ = await (health, due, workout, week)
+        await tickStepHabits()
+    }
+
+    // MARK: - Story 19-06: step habits tick themselves from Apple Health
+
+    /// Today only, with Apple Health sync on: marks linked habits done once
+    /// today's steps reach their target. Never unticks.
+    func tickStepHabits() async {
+        guard isViewingToday, isHealthSyncEnabled else { return }
+        let toTick = StepHabits.habitsToTick(dueHabits, steps: healthMetrics?.stepCount)
+        guard !toTick.isEmpty else { return }
+        let dateString = Self.dueDateFormatter.string(from: selectedDate)
+        for habit in toTick {
+            try? await habitRepository.markHabitDone(id: habit.id, date: dateString)
+        }
+        await loadDueHabits()
+    }
+
+    /// "7,420 / 10,000 steps" for a step-linked habit.
+    func stepsProgress(for habit: Habit) -> String? {
+        guard isViewingToday, isHealthSyncEnabled else { return nil }
+        return StepHabits.progress(habit, steps: healthMetrics?.stepCount)
     }
 
     // MARK: - Story 08-02: Weekly Calendar Strip status

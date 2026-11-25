@@ -573,6 +573,12 @@ struct WorkoutView: View {
                 Text(scheduleLine(for: habit))
                     .font(.thryveBodyMedium)
                     .foregroundStyle(Color.thryveOnSurfaceVariant)
+                // Story 19-06 — Apple Health steps against the target.
+                if let progress = viewModel.stepsProgress(for: habit) {
+                    Text(progress)
+                        .font(.thryveLabelCaps)
+                        .foregroundStyle(Color.thryveAccent)
+                }
             }
 
             Spacer()

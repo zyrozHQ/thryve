@@ -178,6 +178,8 @@ struct Habit: Decodable, Identifiable, Hashable {
     var note: String? = nil
     /// Story 19-01 — nil from a backend before 19-01 (reads as Daily).
     var group: HabitGroup? = nil
+    /// Story 19-06 — ticked from Apple Health steps on the phone.
+    var healthLink: HabitHealthLink? = nil
 
     var displayGroup: HabitGroup { group ?? .daily }
 
@@ -204,7 +206,8 @@ struct Habit: Decodable, Identifiable, Hashable {
             isDone: isDone,
             date: date,
             note: note,
-            group: group
+            group: group,
+            healthLink: healthLink
         )
     }
 
@@ -223,7 +226,8 @@ struct Habit: Decodable, Identifiable, Hashable {
             isDone: isDone,
             date: date,
             note: note,
-            group: group
+            group: group,
+            healthLink: healthLink
         )
     }
 }
@@ -244,5 +248,31 @@ enum HabitGrouping {
         let oneTime = habits.filter { $0.repeat == .once }
         if !oneTime.isEmpty { result.append(Group(title: "ONE TIME", habits: oneTime)) }
         return result
+    }
+}
+
+/// Story 19-06 — mirrors the backend's `healthLink`.
+struct HabitHealthLink: Codable, Hashable {
+    let metric: String
+    let target: Int
+}
+
+/// Story 19-06 — the pure part of ticking step habits from Apple Health.
+enum StepHabits {
+    /// Not-yet-done habits linked to steps whose target today's steps reach.
+    static func habitsToTick(_ habits: [Habit], steps: Double?) -> [Habit] {
+        guard let steps else { return [] }
+        return habits.filter { habit in
+            guard let link = habit.healthLink, link.metric == "steps", !(habit.isDone ?? false) else { return false }
+            return steps >= Double(link.target)
+        }
+    }
+
+    /// "7,420 / 10,000 steps".
+    static func progress(_ habit: Habit, steps: Double?) -> String? {
+        guard let link = habit.healthLink, link.metric == "steps" else { return nil }
+        let format = { (value: Int) in value.formatted(.number.locale(Locale(identifier: "en_US"))) }
+        let current = steps.map { format(Int($0)) } ?? "—"
+        return "\(current) / \(format(link.target)) steps"
     }
 }

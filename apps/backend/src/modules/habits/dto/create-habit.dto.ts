@@ -1,18 +1,34 @@
 import { PartialType } from '@nestjs/mapped-types';
+import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
   IsEnum,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
+  Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { DayOfWeek, HabitGroup, HabitIcon, HabitRepeat, REMIND_BEFORE_MINUTES_OPTIONS } from '../schemas/habit.schema';
+
+/** Story 19-06 — tick from Apple Health steps once `target` is reached. */
+export class HealthLinkDto {
+  @IsIn(['steps'])
+  metric!: 'steps';
+
+  @IsInt()
+  @Min(100)
+  @Max(100000)
+  target!: number;
+}
 
 export class CreateHabitDto {
   @IsString()
@@ -62,6 +78,12 @@ export class CreateHabitDto {
   @IsOptional()
   @IsEnum(HabitGroup)
   group?: HabitGroup;
+
+  /** Story 19-06 — `null` removes the link. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => HealthLinkDto)
+  healthLink?: HealthLinkDto | null;
 }
 
 /**

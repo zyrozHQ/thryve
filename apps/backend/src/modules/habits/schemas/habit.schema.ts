@@ -54,6 +54,17 @@ export const REMIND_BEFORE_MINUTES_OPTIONS = [5, 10, 15, 30, 60] as const;
  * cascade-deletes the habit's tracking history, so there's nothing a soft
  * delete would meaningfully preserve.
  */
+/** Story 19-06 — a habit ticked on the phone from Apple Health. */
+@Schema({ _id: false })
+export class HealthLink {
+  @Prop({ required: true, enum: ['steps'] })
+  metric!: 'steps';
+
+  @Prop({ required: true })
+  target!: number;
+}
+const HealthLinkSchema = SchemaFactory.createForClass(HealthLink);
+
 @Schema({ collection: 'habits', timestamps: true })
 export class Habit {
   @Prop({ required: true, trim: true })
@@ -93,6 +104,9 @@ export class Habit {
 
   @Prop({ type: String, enum: HabitGroup, default: HabitGroup.Daily })
   group!: HabitGroup;
+
+  @Prop({ type: HealthLinkSchema, default: null })
+  healthLink!: HealthLink | null;
 
   // Not `@Prop()`-decorated — `timestamps: true` above already makes
   // Mongoose populate these at runtime; declaring them as plain class

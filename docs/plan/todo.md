@@ -157,7 +157,7 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 - [ ] [19-03 — Goal & Weekly Checkpoints](stories/story-19-03-goal-weekly-checkpoints.md) — first checkpoint Wed 2 Dec 2026 — **built 2026-11-25 ([log](../workflow/19-03-goal-weekly-checkpoints.md)); iOS device run and live check pending**
 - [ ] [19-04 — Cardio Entries in the Plan](stories/story-19-04-cardio-entries.md) — **built 2026-11-25 ([log](../workflow/19-04-cardio-entries.md)); iOS device run and live check pending**
 - [ ] [19-05 — Coach Skill Writes Habits, Goal & Cardio](stories/story-19-05-coach-skill-habits-goal-cardio.md)
-- [ ] [19-06 — Steps Tick from Apple Health](stories/story-19-06-steps-from-apple-health.md) — optional
+- [ ] [19-06 — Steps Tick from Apple Health](stories/story-19-06-steps-from-apple-health.md) — optional — **built 2026-11-25 ([log](../workflow/19-06-steps-from-apple-health.md)); iOS device run and live check pending**
 
 ## Deferred / Lower Priority (not in the epic sequence above)
 
