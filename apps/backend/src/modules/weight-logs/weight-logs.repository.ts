@@ -16,9 +16,11 @@ export class WeightLogsRepository {
 
   /** Creates `date`'s entry, or overwrites its weight if it already exists
    * — the unique `date` index means a day never gets a second entry. */
-  async upsertForDate(date: string, weightKg: number): Promise<WeightLogDocument> {
+  async upsertForDate(date: string, weightKg: number, waistCm?: number): Promise<WeightLogDocument> {
+    const set: Record<string, number> = { weightKg };
+    if (waistCm !== undefined) set.waistCm = waistCm;
     return this.model
-      .findOneAndUpdate({ date }, { $set: { weightKg }, $setOnInsert: { date } }, { upsert: true, returnDocument: 'after' })
+      .findOneAndUpdate({ date }, { $set: set, $setOnInsert: { date } }, { upsert: true, returnDocument: 'after' })
       .exec();
   }
 }

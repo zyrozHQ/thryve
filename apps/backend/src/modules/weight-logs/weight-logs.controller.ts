@@ -18,6 +18,6 @@ export class WeightLogsController {
   // idempotent). There is deliberately no route that takes a date.
   @Put('today')
   async logToday(@Body() dto: LogWeightDto): Promise<WeightLogResponseDto> {
-    return this.service.logToday(dto.weightKg);
+    return this.service.logToday(dto.weightKg, dto.waistCm);
   }
 }

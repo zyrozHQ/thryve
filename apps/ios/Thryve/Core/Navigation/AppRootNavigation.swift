@@ -40,6 +40,8 @@ struct AppRootNavigation: View {
     let mealReminderSettingsStore: MealReminderSettingsStore
     /// Story 18-05 — the on-device model that reads "what did you eat".
     let foodParser: FoodParser
+    /// Story 19-03.
+    let goalServices: GoalServices
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -69,6 +71,7 @@ struct AppRootNavigation: View {
                 healthSyncSettingsStore: healthSyncSettingsStore,
                 cameraPermissionRepository: cameraPermissionRepository,
                 weightLogRepository: weightLogRepository,
+                goalServices: goalServices,
                 datedPlanRepository: datedPlanRepository,
                 onNavigateToHabits: { selectedTab = .habits }
             )
@@ -99,7 +102,8 @@ struct AppRootNavigation: View {
                 healthMetricsRepository: healthMetricsRepository,
                 healthSyncSettingsStore: healthSyncSettingsStore,
                 notificationPermissionRepository: notificationPermissionRepository,
-                weightLogRepository: weightLogRepository
+                weightLogRepository: weightLogRepository,
+                goalServices: goalServices
             )
         }
     }

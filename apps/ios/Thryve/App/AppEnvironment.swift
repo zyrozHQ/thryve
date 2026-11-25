@@ -27,6 +27,8 @@ final class AppEnvironment {
     let mealReminderScheduler: MealReminderScheduler
     let mealReminderSettingsStore: MealReminderSettingsStore
     let foodParser: FoodParser
+    /// Story 19-03 — the weight goal and its weigh-in reminder.
+    let goalServices: GoalServices
     private let foregroundNotificationPresenter = ForegroundNotificationPresenter()
 
     init() {
@@ -52,6 +54,11 @@ final class AppEnvironment {
         mealReminderScheduler = LocalMealReminderScheduler(notificationPermissionRepository: notificationPermissionRepository)
         mealReminderSettingsStore = UserDefaultsMealReminderSettingsStore()
         foodParser = OnDeviceFoodParser()
+        goalServices = GoalServices(
+            goalRepository: APIGoalRepository(apiClient: client),
+            weighInReminders: LocalWeighInReminderScheduler(notificationPermissionRepository: notificationPermissionRepository),
+            weighInSettings: UserDefaultsWeighInReminderSettingsStore()
+        )
         // `delegate` is weak — this environment lives for the whole app, so
         // it keeps the presenter alive.
         UNUserNotificationCenter.current().delegate = foregroundNotificationPresenter

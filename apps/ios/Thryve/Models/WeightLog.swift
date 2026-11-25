@@ -5,6 +5,8 @@ import Foundation
 struct WeightLog: Decodable, Equatable, Identifiable {
     let date: String
     let weightKg: Double
+    /// Story 19-03 — absent when not logged.
+    var waistCm: Double? = nil
 
     var id: String { date }
 }
@@ -12,4 +14,6 @@ struct WeightLog: Decodable, Equatable, Identifiable {
 /// Mirrors backend `LogWeightDto` — the `PUT /weight-logs/today` body.
 struct LogWeightRequest: Encodable {
     let weightKg: Double
+    /// Story 19-03 — omitted keeps today's earlier waist.
+    var waistCm: Double? = nil
 }

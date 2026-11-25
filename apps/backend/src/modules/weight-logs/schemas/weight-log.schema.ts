@@ -13,6 +13,10 @@ export class WeightLog {
 
   @Prop({ required: true })
   weightKg!: number;
+
+  /** Story 19-03 — waist at the navel, logged with the weight (optional). */
+  @Prop({ type: Number, default: null })
+  waistCm!: number | null;
 }
 
 export type WeightLogDocument = HydratedDocument<WeightLog>;

@@ -39,10 +39,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** goal schema and endpoints; checkpoint generation; waist on weight logs.
-- [ ] **Web Task:** Goal page (form, checkpoints table, chart).
-- [ ] **iOS Task:** target line and status on the weight card; weigh-in reminder and toggle; waist field.
-- [ ] **Testing Task:** backend e2e (generation, edits, status inputs, waist); iOS view-model tests (on track / behind, no goal).
+- [x] **Backend Task:** goal schema and endpoints; checkpoint generation; waist on weight logs.
+- [x] **Web Task:** Goal page (form, checkpoints table, chart).
+- [x] **iOS Task:** target line and status on the weight card; weigh-in reminder and toggle; waist field.
+- [x] **Testing Task:** backend e2e (generation, edits, status inputs, waist); iOS view-model tests (on track / behind, no goal).
 
 ---
 

@@ -192,6 +192,9 @@ struct Endpoint {
 
     static let dietRules = Endpoint(path: "diet/rules", method: .get)
 
+    /// Story 19-03 — the weight goal (null when none).
+    static let goal = Endpoint(path: "goal", method: .get)
+
     // Story 18-05 — logging today's food; every write returns the whole day.
     static func calculateFood(_ request: FoodItemsRequest) throws -> Endpoint {
         Endpoint(path: "diet/calculate", method: .post, body: try JSONEncoder().encode(request))

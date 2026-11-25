@@ -17,6 +17,7 @@ import { WorkoutSessionsModule } from './modules/workout-sessions/workout-sessio
 import { WeightLogsModule } from './modules/weight-logs/weight-logs.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { DietModule } from './modules/diet/diet.module';
+import { GoalsModule } from './modules/goals/goals.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { DietModule } from './modules/diet/diet.module';
     WeightLogsModule,
     AdminModule,
     DietModule,
+    GoalsModule,
   ],
   // Production readiness — every route needs the API key unless @Public().
   providers: [{ provide: APP_GUARD, useClass: ApiKeyGuard }],

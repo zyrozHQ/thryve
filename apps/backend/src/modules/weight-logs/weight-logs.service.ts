@@ -25,8 +25,8 @@ export class WeightLogsService {
    * edited and a future one can't be logged. Also sets the profile's
    * current weight, so the physical baseline never goes stale.
    */
-  async logToday(weightKg: number): Promise<WeightLogResponseDto> {
-    const doc = await this.repository.upsertForDate(todayDateString(), weightKg);
+  async logToday(weightKg: number, waistCm?: number): Promise<WeightLogResponseDto> {
+    const doc = await this.repository.upsertForDate(todayDateString(), weightKg, waistCm);
     await this.profileRepository.upsert({ currentWeightKg: weightKg });
     return WeightLogResponseDto.from(doc);
   }

@@ -95,7 +95,27 @@ export interface FakeHabit {
   streak: number;
 }
 
+/** Story 19-03 — the weight goal. */
+export interface FakeGoal {
+  startDate: string;
+  startWeightKg: number;
+  targetDate: string;
+  targetWeightKg: number;
+  weighInDay: string;
+  checkpoints: { date: string; targetKg: number }[];
+  progress: {
+    latestWeighIn: { date: string; weightKg: number } | null;
+    checkpoint: { date: string; targetKg: number } | null;
+    onTrack: boolean | null;
+    behindKg: number | null;
+    daysLeft: number;
+  };
+}
+
 interface FakeApiOptions {
+  /** Story 19-03 — the goal and logged weights. */
+  goal?: FakeGoal | null;
+  weightLogs?: { date: string; weightKg: number; waistCm?: number }[];
   /** Story 19-02 — habits and each habit's last-7-days statuses. */
   habits?: FakeHabit[];
   habitHistory?: Record<string, { date: string; status: string }[]>;
@@ -159,6 +179,32 @@ export function fakeApi(options: FakeApiOptions = {}) {
   const suggestions: FakeSuggestion[] = options.suggestions ?? [];
   const puts: { path: string; body?: Record<string, unknown> }[] = [];
   const habits: FakeHabit[] = options.habits ?? [];
+  let goal: FakeGoal | null = options.goal ?? null;
+
+  /** Story 19-03 — `/goal`, `/admin/goal`, `/weight-logs`. */
+  function goalRoute(url: URL, method: string, body?: Record<string, unknown>): Response | undefined {
+    const p = url.pathname;
+    if (p === '/api/goal') return json(200, { data: goal });
+    if (p === '/api/admin/goal' && method === 'PUT') {
+      puts.push({ path: p, body });
+      const checkpoints = (body?.checkpoints as FakeGoal['checkpoints'] | undefined) ?? [{ date: String(body?.targetDate), targetKg: Number(body?.targetWeightKg) }];
+      goal = {
+        startDate: String(body?.startDate),
+        startWeightKg: Number(body?.startWeightKg),
+        targetDate: String(body?.targetDate),
+        targetWeightKg: Number(body?.targetWeightKg),
+        weighInDay: String(body?.weighInDay ?? 'wed'),
+        checkpoints,
+        progress: goal?.progress ?? { latestWeighIn: null, checkpoint: null, onTrack: null, behindKg: null, daysLeft: 79 },
+      };
+      return json(200, { data: goal });
+    }
+    if (p === '/api/weight-logs') {
+      const from = url.searchParams.get('from') ?? '';
+      return json(200, { data: (options.weightLogs ?? []).filter((w) => w.date >= from).sort((a, b) => b.date.localeCompare(a.date)) });
+    }
+    return undefined;
+  }
 
   /** Story 19-02 — the app's own habit endpoints (the admin key opens them). */
   function habitRoute(url: URL, method: string, body?: Record<string, unknown>): Response | undefined {
@@ -319,6 +365,8 @@ export function fakeApi(options: FakeApiOptions = {}) {
     if (dietResponse) return dietResponse;
     const habitResponse = habitRoute(url, method, dietBody);
     if (habitResponse) return habitResponse;
+    const goalResponse = goalRoute(url, method, dietBody);
+    if (goalResponse) return goalResponse;
     if (url.pathname === '/api/admin/exercises/stats') return json(200, { data: stats });
     // Story 17-05 — `/planner/dates…`, mirroring the server's rules: the
     // effective plan is the date's one-time plan, else its weekday's; the

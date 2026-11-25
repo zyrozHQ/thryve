@@ -54,6 +54,17 @@ struct WeightTrendCard<LinkValue: Hashable>: View {
                         .foregroundStyle(Color.thryveOnSurfaceVariant)
                 }
 
+                // Story 19-03 — the goal's status.
+                if let status = viewModel.goalStatus {
+                    Text(status.uppercased())
+                        .font(.thryveLabelCaps)
+                        .foregroundStyle(status == "On track" ? Color.thryveAccent : Color.thryveTertiaryFixedDim)
+                }
+                if let days = viewModel.goalDaysText {
+                    Text(days)
+                        .font(.thryveLabelCaps)
+                        .foregroundStyle(Color.thryveOutline)
+                }
                 if let latest = viewModel.latestWeightKg {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         (Text(Self.format(latest)) + Text(" kg").font(.thryveHeadlineMedium))
@@ -99,10 +110,22 @@ struct WeightTrendCard<LinkValue: Hashable>: View {
     // spans the whole range.
 
     private var chart: some View {
-        Chart(viewModel.points) { point in
+        Chart {
+            // Story 19-03 — the goal's target, dashed, under the logged line.
+            ForEach(viewModel.targetPoints) { point in
+                LineMark(
+                    x: .value("Date", point.date, unit: .day),
+                    y: .value("Weight", point.weightKg),
+                    series: .value("Series", "Target")
+                )
+                .foregroundStyle(Color.thryveAccent.opacity(0.8))
+                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+            }
+            ForEach(viewModel.points) { point in
             LineMark(
                 x: .value("Date", point.date, unit: .day),
-                y: .value("Weight", point.weightKg)
+                y: .value("Weight", point.weightKg),
+                series: .value("Series", "Weight")
             )
             .foregroundStyle(Color.thryvePrimaryContainer)
             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
@@ -114,6 +137,7 @@ struct WeightTrendCard<LinkValue: Hashable>: View {
             )
             .foregroundStyle(Color.thryvePrimaryContainer)
             .symbolSize(viewModel.points.count == 1 ? 60 : 24)
+            }
         }
         .chartXScale(domain: viewModel.dateDomain)
         .chartYScale(domain: yDomain)
@@ -136,7 +160,7 @@ struct WeightTrendCard<LinkValue: Hashable>: View {
 
     /// Padded around the data so a flat week isn't a line glued to an edge.
     private var yDomain: ClosedRange<Double> {
-        let weights = viewModel.points.map(\.weightKg)
+        let weights = viewModel.points.map(\.weightKg) + viewModel.targetPoints.map(\.weightKg)
         guard let low = weights.min(), let high = weights.max() else { return 0 ... 1 }
         let padding = max((high - low) * 0.2, 1)
         return (low - padding) ... (high + padding)

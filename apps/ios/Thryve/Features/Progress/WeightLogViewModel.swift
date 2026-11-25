@@ -9,6 +9,7 @@ final class WeightLogViewModel {
     static let maxWeightKg = 500.0
 
     private let weightLogRepository: WeightLogRepository
+    private let goalServices: GoalServices?
     private let now: () -> Date
 
     private(set) var todayEntry: WeightLog?
@@ -19,11 +20,25 @@ final class WeightLogViewModel {
     private(set) var isEditing = false
     private(set) var errorMessage: String?
     var weightInput = ""
+    /// Story 19-03 — waist in cm, optional.
+    var waistInput = ""
+    private(set) var hasGoal = false
+    private(set) var weighInRemindersEnabled = true
 
     /// `now` is injectable so tests can pin "today".
-    init(weightLogRepository: WeightLogRepository, now: @escaping () -> Date = Date.init) {
+    init(weightLogRepository: WeightLogRepository, goalServices: GoalServices? = nil, now: @escaping () -> Date = Date.init) {
         self.weightLogRepository = weightLogRepository
+        self.goalServices = goalServices
         self.now = now
+        self.weighInRemindersEnabled = goalServices?.weighInSettings.areWeighInRemindersEnabled ?? true
+    }
+
+    /// Story 19-03 — the weekly weigh-in reminder's toggle.
+    func setWeighInRemindersEnabled(_ enabled: Bool) async {
+        guard let goalServices else { return }
+        goalServices.weighInSettings.areWeighInRemindersEnabled = enabled
+        weighInRemindersEnabled = enabled
+        await goalServices.syncReminder(for: try? await goalServices.goalRepository.fetchGoal())
     }
 
     private static let dateFormatter: DateFormatter = {
@@ -51,6 +66,9 @@ final class WeightLogViewModel {
             // strictly-earlier dates keeps history honest regardless.
             history = logs.filter { $0.date < today }
             errorMessage = nil
+            if let goalServices {
+                hasGoal = (try? await goalServices.goalRepository.fetchGoal()) != nil
+            }
         } catch {
             errorMessage = "Couldn't load your weight log."
         }
@@ -59,6 +77,7 @@ final class WeightLogViewModel {
     func startEditing() {
         guard let todayEntry else { return }
         weightInput = Self.format(todayEntry.weightKg)
+        waistInput = todayEntry.waistCm.map(Self.format) ?? ""
         errorMessage = nil
         isEditing = true
     }
@@ -77,12 +96,23 @@ final class WeightLogViewModel {
             errorMessage = "Enter your weight in kg (above 0, up to \(Int(Self.maxWeightKg)))."
             return
         }
+        // Story 19-03 — waist is optional; something typed must be a real waist.
+        let waistText = waistInput.trimmingCharacters(in: .whitespaces)
+        var waistCm: Double?
+        if !waistText.isEmpty {
+            guard let value = Double(waistText.replacingOccurrences(of: ",", with: ".")), value >= 40, value <= 250 else {
+                errorMessage = "Enter your waist in cm (40–250), or leave it empty."
+                return
+            }
+            waistCm = value
+        }
         isSaving = true
         defer { isSaving = false }
         do {
-            todayEntry = try await weightLogRepository.logTodayWeight(weightKg)
+            todayEntry = try await weightLogRepository.logTodayWeight(weightKg, waistCm: waistCm)
             isEditing = false
             weightInput = ""
+            waistInput = ""
             errorMessage = nil
         } catch {
             errorMessage = "Couldn't save your weight. Try again."

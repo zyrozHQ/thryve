@@ -21,6 +21,7 @@ struct ProgressTabView: View {
     let profileRepository: ProfileRepository
     let notificationPermissionRepository: NotificationPermissionRepository
     let weightLogRepository: WeightLogRepository
+    let goalServices: GoalServices?
 
     /// SwiftUI's `NavigationStack` requires *one consistent* navigation
     /// mechanism all the way down a given push chain — mixing the classic
@@ -43,7 +44,8 @@ struct ProgressTabView: View {
         healthMetricsRepository: HealthMetricsRepository,
         healthSyncSettingsStore: HealthSyncSettingsStore,
         notificationPermissionRepository: NotificationPermissionRepository,
-        weightLogRepository: WeightLogRepository
+        weightLogRepository: WeightLogRepository,
+        goalServices: GoalServices? = nil
     ) {
         _viewModel = State(initialValue: ProgressTabViewModel(onClearCache: onClearCache))
         _healthSyncViewModel = State(initialValue: HealthSyncViewModel(healthMetricsRepository: healthMetricsRepository, healthSyncSettingsStore: healthSyncSettingsStore))
@@ -53,6 +55,7 @@ struct ProgressTabView: View {
         self.profileRepository = profileRepository
         self.notificationPermissionRepository = notificationPermissionRepository
         self.weightLogRepository = weightLogRepository
+        self.goalServices = goalServices
     }
 
     var body: some View {
@@ -109,7 +112,7 @@ struct ProgressTabView: View {
                 case .notifications:
                     NotificationsView(notificationPermissionRepository: notificationPermissionRepository)
                 case .weightLog:
-                    WeightLogView(weightLogRepository: weightLogRepository)
+                    WeightLogView(weightLogRepository: weightLogRepository, goalServices: goalServices)
                 }
             }
         }

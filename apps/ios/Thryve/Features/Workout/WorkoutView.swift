@@ -18,6 +18,7 @@ struct WorkoutView: View {
     private let exerciseRepository: ExerciseRepository
     private let cameraPermissionRepository: CameraPermissionRepository
     private let weightLogRepository: WeightLogRepository
+    private let goalServices: GoalServices?
     /// Story 17-02 — one-time plans by date.
     private let datedPlanRepository: DatedPlanRepository
     /// Story 11-02 — the Weight card's own state.
@@ -50,11 +51,13 @@ struct WorkoutView: View {
         healthSyncSettingsStore: HealthSyncSettingsStore,
         cameraPermissionRepository: CameraPermissionRepository,
         weightLogRepository: WeightLogRepository,
+        goalServices: GoalServices? = nil,
         datedPlanRepository: DatedPlanRepository,
         onNavigateToHabits: @escaping () -> Void
     ) {
         self.datedPlanRepository = datedPlanRepository
-        _weightTrendViewModel = State(initialValue: WeightTrendViewModel(weightLogRepository: weightLogRepository))
+        _weightTrendViewModel = State(initialValue: WeightTrendViewModel(weightLogRepository: weightLogRepository, goalServices: goalServices))
+        self.goalServices = goalServices
         self.weightLogRepository = weightLogRepository
         _viewModel = State(initialValue: WorkoutViewModel(healthMetricsRepository: healthMetricsRepository, habitRepository: habitRepository, workoutSessionRepository: workoutSessionRepository, healthSyncSettingsStore: healthSyncSettingsStore))
         self.workoutSessionRepository = workoutSessionRepository
@@ -99,7 +102,7 @@ struct WorkoutView: View {
                 case .planDay(let date):
                     DatePlannerView(date: Self.routeDateFormatter.string(from: date), datedPlanRepository: datedPlanRepository, exerciseRepository: exerciseRepository)
                 case .weightLog:
-                    WeightLogView(weightLogRepository: weightLogRepository)
+                    WeightLogView(weightLogRepository: weightLogRepository, goalServices: goalServices)
                 case .workoutDay(let date):
                     TodayExerciseListView(workoutSessionRepository: workoutSessionRepository, exerciseRepository: exerciseRepository, cameraPermissionRepository: cameraPermissionRepository, date: date)
                 }

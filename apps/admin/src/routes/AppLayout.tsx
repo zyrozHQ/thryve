@@ -33,6 +33,9 @@ export function AppLayout() {
           <NavLink to="/habits" className={linkClass}>
             Habits
           </NavLink>
+          <NavLink to="/goal" className={linkClass}>
+            Goal
+          </NavLink>
           <NavLink to="/diet" className={linkClass}>
             Diet
           </NavLink>

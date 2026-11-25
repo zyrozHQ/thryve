@@ -7,14 +7,15 @@ struct WeightLogView: View {
     @State private var viewModel: WeightLogViewModel
     @FocusState private var isFieldFocused: Bool
 
-    init(weightLogRepository: WeightLogRepository) {
-        _viewModel = State(initialValue: WeightLogViewModel(weightLogRepository: weightLogRepository))
+    init(weightLogRepository: WeightLogRepository, goalServices: GoalServices? = nil) {
+        _viewModel = State(initialValue: WeightLogViewModel(weightLogRepository: weightLogRepository, goalServices: goalServices))
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 todayCard
+                if viewModel.hasGoal { weighInReminderToggle }
                 historySection
             }
             .padding(Spacing.containerMargin)
@@ -70,6 +71,17 @@ struct WeightLogView: View {
                     .foregroundStyle(Color.thryveOnSurfaceVariant)
             }
 
+            // Story 19-03 — waist at the navel, every two weeks (optional).
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                TextField("Waist (optional)", text: $viewModel.waistInput)
+                    .keyboardType(.decimalPad)
+                    .font(.thryveBodyLarge)
+                    .foregroundStyle(Color.thryveOnSurface)
+                Text("cm waist")
+                    .font(.thryveLabelCaps)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
+
             HStack(spacing: Spacing.sm) {
                 if viewModel.isEditing {
                     Button("CANCEL") {
@@ -106,6 +118,19 @@ struct WeightLogView: View {
         }
     }
 
+    private var weighInReminderToggle: some View {
+        Toggle(isOn: Binding(get: { viewModel.weighInRemindersEnabled }, set: { on in Task { await viewModel.setWeighInRemindersEnabled(on) } })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("WEIGH-IN REMINDER").font(.thryveLabelCaps).foregroundStyle(Color.thryveOnSurface)
+                Text("06:30 on your goal's weigh-in day").font(.thryveBodyMedium).foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
+        }
+        .tint(Color.thryveAccent)
+        .padding(Spacing.md)
+        .background(Color.thryveSurfaceContainer)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
     private func loggedValue(_ entry: WeightLog) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(WeightLogViewModel.format(entry.weightKg))
@@ -114,6 +139,11 @@ struct WeightLogView: View {
             Text("kg")
                 .font(.thryveHeadlineMedium)
                 .foregroundStyle(Color.thryveOnSurfaceVariant)
+            if let waist = entry.waistCm {
+                Text("· \(WeightLogViewModel.format(waist)) cm waist")
+                    .font(.thryveLabelCaps)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
             Spacer()
             Button("EDIT") {
                 viewModel.startEditing()

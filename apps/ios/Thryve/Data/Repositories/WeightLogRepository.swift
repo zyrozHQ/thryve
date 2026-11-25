@@ -12,6 +12,14 @@ protocol WeightLogRepository {
     /// Logs or corrects today's weight (kg); also updates the profile's
     /// current weight server-side.
     func logTodayWeight(_ weightKg: Double) async throws -> WeightLog
+    /// Story 19-03 — with today's waist (cm), when given.
+    func logTodayWeight(_ weightKg: Double, waistCm: Double?) async throws -> WeightLog
+}
+
+extension WeightLogRepository {
+    func logTodayWeight(_ weightKg: Double, waistCm: Double?) async throws -> WeightLog {
+        try await logTodayWeight(weightKg)
+    }
 }
 
 struct APIWeightLogRepository: WeightLogRepository {
@@ -28,7 +36,11 @@ struct APIWeightLogRepository: WeightLogRepository {
     }
 
     func logTodayWeight(_ weightKg: Double) async throws -> WeightLog {
-        let response: APIResponse<WeightLog> = try await apiClient.send(try Endpoint.logTodayWeight(LogWeightRequest(weightKg: weightKg)))
+        try await logTodayWeight(weightKg, waistCm: nil)
+    }
+
+    func logTodayWeight(_ weightKg: Double, waistCm: Double?) async throws -> WeightLog {
+        let response: APIResponse<WeightLog> = try await apiClient.send(try Endpoint.logTodayWeight(LogWeightRequest(weightKg: weightKg, waistCm: waistCm)))
         return response.data
     }
 }
