@@ -3,6 +3,7 @@ import { apiDelete, apiGet, apiPatch, apiPost } from '@/core/api/client';
 import {
   targetKey,
   targetPath,
+  type CloneResult,
   type DatedPlan,
   type DatedPlanSummary,
   type DayKey,
@@ -32,7 +33,8 @@ export function useDatedPlan(date: string) {
 export function useDatedPlanRange(from: string, to: string) {
   return useQuery({
     queryKey: ['planner', 'range', from, to],
-    queryFn: async () => (await apiGet<DatedPlanSummary[]>(`/planner/dates?from=${from}&to=${to}`)).data,
+    queryFn: async () =>
+      (await apiGet<DatedPlanSummary[]>(`/planner/dates?from=${from}&to=${to}`)).data,
   });
 }
 
@@ -48,14 +50,16 @@ function usePlannerMutation<Vars, Result>(fn: (vars: Vars) => Promise<Result>) {
 }
 
 export function useAddPlannerExercise(target: PlanTarget) {
-  return usePlannerMutation(async (exerciseId: string) =>
-    (await apiPost<PlannerEntry>(`${targetPath(target)}/exercises`, { exerciseId })).data,
+  return usePlannerMutation(
+    async (exerciseId: string) =>
+      (await apiPost<PlannerEntry>(`${targetPath(target)}/exercises`, { exerciseId })).data,
   );
 }
 
 export function useUpdatePlannerEntry(target: PlanTarget) {
-  return usePlannerMutation(async ({ id, changes }: { id: string; changes: PlannerEntryUpdate }) =>
-    (await apiPatch<PlannerEntry>(`${targetPath(target)}/exercises/${id}`, changes)).data,
+  return usePlannerMutation(
+    async ({ id, changes }: { id: string; changes: PlannerEntryUpdate }) =>
+      (await apiPatch<PlannerEntry>(`${targetPath(target)}/exercises/${id}`, changes)).data,
   );
 }
 
@@ -70,5 +74,15 @@ export function useResetDatedPlan(date: string) {
 
 /** Story 17-05 — moves a date's one-time plan to another date. */
 export function useMoveDatedPlan(date: string) {
-  return usePlannerMutation(async (to: string) => (await apiPost<DatedPlan>(`/planner/dates/${date}/move`, { to })).data);
+  return usePlannerMutation(
+    async (to: string) => (await apiPost<DatedPlan>(`/planner/dates/${date}/move`, { to })).data,
+  );
+}
+
+/** Story 14-01 — appends another day's exercises (skips duplicates and hidden). */
+export function useCloneDay(day: DayKey) {
+  return usePlannerMutation(
+    async (sourceDay: DayKey) =>
+      (await apiPost<CloneResult>(`/planner/${day}/clone-from/${sourceDay}`)).data,
+  );
 }

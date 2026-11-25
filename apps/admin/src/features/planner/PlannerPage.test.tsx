@@ -6,7 +6,15 @@ import { renderApp } from '@/test/renderApp';
 
 const curl = exercise({ id: 'curl', name: 'Alpha Curl' });
 const press = exercise({ id: 'press', name: 'Bravo Press', bodyParts: ['Chest'] });
-const mondayCurl: FakePlannerEntry = { id: 'e1', exerciseId: 'curl', name: 'Alpha Curl', imageUrl: curl.imageUrl, sets: 3, reps: 10, weight: 12.5 };
+const mondayCurl: FakePlannerEntry = {
+  id: 'e1',
+  exerciseId: 'curl',
+  name: 'Alpha Curl',
+  imageUrl: curl.imageUrl,
+  sets: 3,
+  reps: 10,
+  weight: 12.5,
+};
 
 const column = (day: string) => screen.getByRole('region', { name: day });
 
@@ -27,14 +35,24 @@ describe('Plan the week from admin (Story 13-05)', () => {
     fakeApi({ exercises: [curl, press], planner: { mon: [mondayCurl] } });
     await openPlanner();
 
-    for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) {
+    for (const day of [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ]) {
       expect(column(day)).toBeInTheDocument();
     }
     const card = await within(column('Monday')).findByRole('listitem');
     expect(within(card).getByText('Alpha Curl')).toBeInTheDocument();
     expect(within(card).getByText('3 × 10 · 12.5 kg')).toBeInTheDocument();
     expect(within(card).getByRole('img', { name: 'Alpha Curl' })).toBeInTheDocument();
-    expect(await within(column('Tuesday')).findByText('Rest day — add an exercise')).toBeInTheDocument();
+    expect(
+      await within(column('Tuesday')).findByText('Rest day — add an exercise'),
+    ).toBeInTheDocument();
   });
 
   it('adds an exercise from the catalog picker, blocking ones already in the day (Criterion 2)', async () => {
@@ -46,12 +64,18 @@ describe('Plan the week from admin (Story 13-05)', () => {
     const picker = await screen.findByRole('dialog', { name: 'Add to Monday' });
 
     const curlRow = (await within(picker).findByText('Alpha Curl')).closest('li') as HTMLElement;
-    expect(within(curlRow).getByRole('button', { name: "Already in Monday's plan" })).toBeDisabled();
+    expect(
+      within(curlRow).getByRole('button', { name: "Already in Monday's plan" }),
+    ).toBeDisabled();
 
     const pressRow = within(picker).getByText('Bravo Press').closest('li') as HTMLElement;
     await userEvent.click(within(pressRow).getByRole('button', { name: 'Add' }));
 
-    await waitFor(() => expect(api.posts).toEqual([{ path: '/api/planner/mon/exercises', body: { exerciseId: 'press' } }]));
+    await waitFor(() =>
+      expect(api.posts).toEqual([
+        { path: '/api/planner/mon/exercises', body: { exerciseId: 'press' } },
+      ]),
+    );
     expect(await within(column('Monday')).findByText('Bravo Press')).toBeInTheDocument();
     expect(within(column('Monday')).getAllByText('3 × 10')).toHaveLength(1);
   });
@@ -60,9 +84,14 @@ describe('Plan the week from admin (Story 13-05)', () => {
     const api = fakeApi({ exercises: [curl, press] });
     await openPlanner();
 
-    await userEvent.click(within(column('Tuesday')).getByRole('button', { name: 'Add to Tuesday' }));
+    await userEvent.click(
+      within(column('Tuesday')).getByRole('button', { name: 'Add to Tuesday' }),
+    );
     const picker = await screen.findByRole('dialog', { name: 'Add to Tuesday' });
-    await userEvent.type(within(picker).getByRole('searchbox', { name: 'Search by name' }), 'press');
+    await userEvent.type(
+      within(picker).getByRole('searchbox', { name: 'Search by name' }),
+      'press',
+    );
 
     await waitFor(() => expect(api.lastQuery('/api/admin/exercises').get('search')).toBe('press'));
     expect(api.lastQuery('/api/admin/exercises').get('includeHidden')).toBeNull();
@@ -75,12 +104,16 @@ describe('Plan the week from admin (Story 13-05)', () => {
     await within(column('Wednesday')).findByText('Rest day — add an exercise');
     api.planner.wed = [{ ...mondayCurl, id: 'e9' }];
 
-    await userEvent.click(within(column('Wednesday')).getByRole('button', { name: 'Add to Wednesday' }));
+    await userEvent.click(
+      within(column('Wednesday')).getByRole('button', { name: 'Add to Wednesday' }),
+    );
     const picker = await screen.findByRole('dialog', { name: 'Add to Wednesday' });
     const curlRow = (await within(picker).findByText('Alpha Curl')).closest('li') as HTMLElement;
     await userEvent.click(within(curlRow).getByRole('button', { name: 'Add' }));
 
-    expect(await within(picker).findByRole('alert')).toHaveTextContent("Already in Wednesday's plan");
+    expect(await within(picker).findByRole('alert')).toHaveTextContent(
+      "Already in Wednesday's plan",
+    );
   });
 
   it('edits sets, reps and weight inline, with the app’s validation (Criterion 3)', async () => {
@@ -103,7 +136,9 @@ describe('Plan the week from admin (Story 13-05)', () => {
     await userEvent.type(within(card).getByLabelText('Weight (kg)'), '20');
     await userEvent.click(within(card).getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(api.patches).toEqual([{ id: 'e1', body: { sets: 4, reps: 8, weight: 20 } }]));
+    await waitFor(() =>
+      expect(api.patches).toEqual([{ id: 'e1', body: { sets: 4, reps: 8, weight: 20 } }]),
+    );
     expect(await within(column('Monday')).findByText('4 × 8 · 20 kg')).toBeInTheDocument();
   });
 
@@ -115,6 +150,8 @@ describe('Plan the week from admin (Story 13-05)', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'Remove Alpha Curl' }));
 
     await waitFor(() => expect(api.deletes).toEqual(['/api/planner/mon/exercises/e1']));
-    expect(await within(column('Monday')).findByText('Rest day — add an exercise')).toBeInTheDocument();
+    expect(
+      await within(column('Monday')).findByText('Rest day — add an exercise'),
+    ).toBeInTheDocument();
   });
 });

@@ -44,3 +44,27 @@ export class PlannerDayResponseDto {
     return dto;
   }
 }
+
+/** Story 14-01 — `POST /planner/:day/clone-from/:sourceDay`: the target day
+ * after the clone, plus what was copied and what was skipped. */
+export class CloneDayResponseDto extends PlannerDayResponseDto {
+  copied!: number;
+  skippedDuplicates!: number;
+  skippedHidden!: number;
+
+  static fromClone(
+    day: DayOfWeek,
+    exercises: PlannerEntryResponseDto[],
+    copied: number,
+    skippedDuplicates: number,
+    skippedHidden: number,
+  ): CloneDayResponseDto {
+    const dto = new CloneDayResponseDto();
+    dto.day = day;
+    dto.exercises = exercises;
+    dto.copied = copied;
+    dto.skippedDuplicates = skippedDuplicates;
+    dto.skippedHidden = skippedHidden;
+    return dto;
+  }
+}

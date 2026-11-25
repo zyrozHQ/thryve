@@ -22,13 +22,13 @@ Added 2026-10-08 for release v1.1, after the shipped [Epic 05 — Weekly Exercis
 
 ### Stories in this Epic
 
-- [ ] [STORY-14-01 — Clone a Day's Plan](../stories/story-14-01-clone-day-plan.md)
+- [x] [STORY-14-01 — Clone a Day's Plan](../stories/story-14-01-clone-day-plan.md)
 
 ---
 
 ### Definition of Done
 
-- [ ] Every story above is complete and its functionality is working on the live app (per each story's own Acceptance Criteria).
+- [x] Every story above is complete and its functionality is working on the live app (per each story's own Acceptance Criteria).
 
 ---
 

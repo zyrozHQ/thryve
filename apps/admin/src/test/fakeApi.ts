@@ -83,7 +83,12 @@ function json(status: number, body: unknown): Response {
 export function fakeApi(options: FakeApiOptions = {}) {
   const validKey = options.validKey ?? ADMIN_KEY;
   const exercises = options.exercises ?? [exercise()];
-  const stats = options.stats ?? { total: exercises.length, missingImage: 0, missingVideo: 0, missingBoth: 0 };
+  const stats = options.stats ?? {
+    total: exercises.length,
+    missingImage: 0,
+    missingVideo: 0,
+    missingBoth: 0,
+  };
   const calls: URL[] = [];
   /** Which instance proxy (`/instance/<name>/api/...`) each call went to. */
   const instances: string[] = [];
@@ -104,11 +109,21 @@ export function fakeApi(options: FakeApiOptions = {}) {
         title: 'Unprocessable Entity',
         status: 422,
         detail: 'The suggested URL failed the media check.',
-        errors: [{ field: s.field === 'image' ? 'imageUrl' : 'videoUrl', message: 'Not an image (got text/html)' }],
+        errors: [
+          {
+            field: s.field === 'image' ? 'imageUrl' : 'videoUrl',
+            message: 'Not an image (got text/html)',
+          },
+        ],
       });
     }
     if (s.currentUrl && !replace) {
-      return json(409, { type: '/problems/media-field-filled', title: 'Conflict', status: 409, detail: `${s.exerciseName} already has an image: ${s.currentUrl}` });
+      return json(409, {
+        type: '/problems/media-field-filled',
+        title: 'Conflict',
+        status: 409,
+        detail: `${s.exerciseName} already has an image: ${s.currentUrl}`,
+      });
     }
     s.status = 'approved';
     return json(200, { data: s });
@@ -122,7 +137,11 @@ export function fakeApi(options: FakeApiOptions = {}) {
     url.pathname = prefix[2];
     calls.push(url);
     const key = new Headers(init?.headers).get('X-Admin-Key');
-    const unauthorized = json(401, { title: 'Unauthorized', status: 401, detail: 'Missing or invalid admin key' });
+    const unauthorized = json(401, {
+      title: 'Unauthorized',
+      status: 401,
+      detail: 'Missing or invalid admin key',
+    });
     if (key !== validKey) return unauthorized;
 
     if (url.pathname === '/api/admin/ping' && options.noAdminApi) {
@@ -141,17 +160,34 @@ export function fakeApi(options: FakeApiOptions = {}) {
       for (let d = new Date(`${from}T12:00:00`); dateKey(d) <= to; d.setDate(d.getDate() + 1)) {
         const date = dateKey(d);
         const oneTime = datedPlans[date];
-        rows.push({ date, day: weekdayOf(date), isOneTime: !!oneTime, exerciseCount: (oneTime ?? planner[weekdayOf(date)] ?? []).length });
+        rows.push({
+          date,
+          day: weekdayOf(date),
+          isOneTime: !!oneTime,
+          exerciseCount: (oneTime ?? planner[weekdayOf(date)] ?? []).length,
+        });
       }
       return json(200, { data: rows });
     }
-    const dateMatch = url.pathname.match(/^\/api\/planner\/dates\/(\d{4}-\d{2}-\d{2})(?:\/(move|exercises)(?:\/([^/]+))?)?$/);
+    const dateMatch = url.pathname.match(
+      /^\/api\/planner\/dates\/(\d{4}-\d{2}-\d{2})(?:\/(move|exercises)(?:\/([^/]+))?)?$/,
+    );
     if (dateMatch) {
       const [, date, action, entryId] = dateMatch;
-      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+      const body = init?.body
+        ? (JSON.parse(String(init.body)) as Record<string, unknown>)
+        : undefined;
       const effective = () => datedPlans[date] ?? planner[weekdayOf(date)] ?? [];
       const ensure = () => (datedPlans[date] ??= effective().map((e) => ({ ...e })));
-      const view = () => json(200, { data: { date, day: weekdayOf(date), isOneTime: !!datedPlans[date], exercises: effective() } });
+      const view = () =>
+        json(200, {
+          data: {
+            date,
+            day: weekdayOf(date),
+            isOneTime: !!datedPlans[date],
+            exercises: effective(),
+          },
+        });
       if (!action && init?.method === 'DELETE') {
         deletes.push(url.pathname);
         delete datedPlans[date];
@@ -160,26 +196,51 @@ export function fakeApi(options: FakeApiOptions = {}) {
       if (action === 'move' && init?.method === 'POST') {
         posts.push({ path: url.pathname, body });
         const to = String(body?.to);
-        if (!datedPlans[date]) return json(404, { title: 'Not Found', status: 404, detail: `${date} has no one-time plan to move` });
+        if (!datedPlans[date])
+          return json(404, {
+            title: 'Not Found',
+            status: 404,
+            detail: `${date} has no one-time plan to move`,
+          });
         datedPlans[to] = datedPlans[date];
         delete datedPlans[date];
-        return json(200, { data: { date: to, day: weekdayOf(to), isOneTime: true, exercises: datedPlans[to] } });
+        return json(200, {
+          data: { date: to, day: weekdayOf(to), isOneTime: true, exercises: datedPlans[to] },
+        });
       }
       if (action === 'exercises' && init?.method === 'POST') {
         posts.push({ path: url.pathname, body });
         const found = exercises.find((e) => e.id === body?.exerciseId);
-        if (!found) return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
+        if (!found)
+          return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
         if (effective().some((e) => e.exerciseId === found.id)) {
-          return json(409, { title: 'Conflict', status: 409, detail: `Exercise ${found.id} is already in the plan for ${date}` });
+          return json(409, {
+            title: 'Conflict',
+            status: 409,
+            detail: `Exercise ${found.id} is already in the plan for ${date}`,
+          });
         }
-        const entry = { id: `entry-${found.id}`, exerciseId: found.id, name: found.name, imageUrl: found.imageUrl, sets: 3, reps: 10, weight: null };
+        const entry = {
+          id: `entry-${found.id}`,
+          exerciseId: found.id,
+          name: found.name,
+          imageUrl: found.imageUrl,
+          sets: 3,
+          reps: 10,
+          weight: null,
+        };
         ensure().push(entry);
         return json(201, { data: entry });
       }
-      if (action === 'exercises' && entryId && (init?.method === 'PATCH' || init?.method === 'DELETE')) {
+      if (
+        action === 'exercises' &&
+        entryId &&
+        (init?.method === 'PATCH' || init?.method === 'DELETE')
+      ) {
         const entries = ensure();
         const entry = entries.find((e) => e.id === entryId);
-        if (!entry) return json(404, { title: 'Not Found', status: 404, detail: 'Entry not found' });
+        if (!entry)
+          return json(404, { title: 'Not Found', status: 404, detail: 'Entry not found' });
         if (init.method === 'PATCH') {
           patches.push({ id: entry.id, body: body ?? {} });
           Object.assign(entry, body);
@@ -191,19 +252,59 @@ export function fakeApi(options: FakeApiOptions = {}) {
       }
       return view();
     }
-    const plannerMatch = url.pathname.match(/^\/api\/planner\/(mon|tue|wed|thu|fri|sat|sun)(?:\/exercises(?:\/([^/]+))?)?$/);
+    // Story 14-01 — clone: append the source's entries, skipping duplicates.
+    const cloneMatch = url.pathname.match(
+      /^\/api\/planner\/(mon|tue|wed|thu|fri|sat|sun)\/clone-from\/(mon|tue|wed|thu|fri|sat|sun)$/,
+    );
+    if (cloneMatch && init?.method === 'POST') {
+      posts.push({ path: url.pathname, body: undefined });
+      const [, day, source] = cloneMatch;
+      if (day === source)
+        return json(400, {
+          title: 'Bad Request',
+          status: 400,
+          detail: 'A day cannot be cloned into itself',
+        });
+      const target = (planner[day] ??= []);
+      const fresh = (planner[source] ?? []).filter(
+        (e) => !target.some((t) => t.exerciseId === e.exerciseId),
+      );
+      target.push(...fresh.map((e) => ({ ...e, id: `${e.id}-${day}` })));
+      const skippedDuplicates = (planner[source] ?? []).length - fresh.length;
+      return json(200, {
+        data: { day, exercises: target, copied: fresh.length, skippedDuplicates, skippedHidden: 0 },
+      });
+    }
+    const plannerMatch = url.pathname.match(
+      /^\/api\/planner\/(mon|tue|wed|thu|fri|sat|sun)(?:\/exercises(?:\/([^/]+))?)?$/,
+    );
     if (plannerMatch) {
       const [, day, entryId] = plannerMatch;
       const entries = (planner[day] ??= []);
-      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+      const body = init?.body
+        ? (JSON.parse(String(init.body)) as Record<string, unknown>)
+        : undefined;
       if (init?.method === 'POST') {
         posts.push({ path: url.pathname, body });
         const found = exercises.find((e) => e.id === body?.exerciseId);
-        if (!found) return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
+        if (!found)
+          return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
         if (entries.some((e) => e.exerciseId === found.id)) {
-          return json(409, { title: 'Conflict', status: 409, detail: `Exercise ${found.id} is already in ${day}'s plan` });
+          return json(409, {
+            title: 'Conflict',
+            status: 409,
+            detail: `Exercise ${found.id} is already in ${day}'s plan`,
+          });
         }
-        const entry = { id: `entry-${found.id}`, exerciseId: found.id, name: found.name, imageUrl: found.imageUrl, sets: 3, reps: 10, weight: null };
+        const entry = {
+          id: `entry-${found.id}`,
+          exerciseId: found.id,
+          name: found.name,
+          imageUrl: found.imageUrl,
+          sets: 3,
+          reps: 10,
+          weight: null,
+        };
         entries.push(entry);
         return json(201, { data: entry });
       }
@@ -222,18 +323,34 @@ export function fakeApi(options: FakeApiOptions = {}) {
     }
     if (url.pathname === '/api/admin/media-suggestions') {
       const pending = suggestions.filter((s) => s.status === 'pending');
-      return json(200, { data: pending, meta: { pagination: { totalItems: pending.length, itemsPerPage: 20, totalPages: 1, currentPage: 1 } } });
+      return json(200, {
+        data: pending,
+        meta: {
+          pagination: {
+            totalItems: pending.length,
+            itemsPerPage: 20,
+            totalPages: 1,
+            currentPage: 1,
+          },
+        },
+      });
     }
-    const suggestionAction = url.pathname.match(/^\/api\/admin\/media-suggestions\/([^/]+)(?:\/(approve|reject))?$/);
+    const suggestionAction = url.pathname.match(
+      /^\/api\/admin\/media-suggestions\/([^/]+)(?:\/(approve|reject))?$/,
+    );
     if (suggestionAction && init?.method === 'POST') {
-      const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+      const body = init.body
+        ? (JSON.parse(String(init.body)) as Record<string, unknown>)
+        : undefined;
       posts.push({ path: url.pathname, body });
       const [, id, action] = suggestionAction;
       if (id === 'approve-batch') {
         const ids = (body?.ids as string[]) ?? [];
         const results = ids.map((sid) => {
           const res = approveSuggestion(sid, false);
-          return res.ok ? { id: sid, status: 'approved' } : { id: sid, status: 'failed', message: `Could not approve ${sid}` };
+          return res.ok
+            ? { id: sid, status: 'approved' }
+            : { id: sid, status: 'failed', message: `Could not approve ${sid}` };
         });
         return json(200, { data: results });
       }
@@ -244,16 +361,23 @@ export function fakeApi(options: FakeApiOptions = {}) {
       return json(200, { data: s });
     }
     if (init?.method === 'POST') {
-      const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+      const body = init.body
+        ? (JSON.parse(String(init.body)) as Record<string, unknown>)
+        : undefined;
       posts.push({ path: url.pathname, body });
       if (url.pathname === '/api/admin/exercises') {
-        const created = exercise({ ...(body as Partial<AdminExercise>), id: `new-${exercises.length + 1}`, source: 'custom' });
+        const created = exercise({
+          ...(body as Partial<AdminExercise>),
+          id: `new-${exercises.length + 1}`,
+          source: 'custom',
+        });
         exercises.push(created);
         return json(201, { data: created });
       }
       // Story 13-08 — bulk hide/unhide.
       const allMatching = url.pathname.match(/^\/api\/admin\/exercises\/(hide|unhide)-matching$/);
-      if (allMatching) return json(200, { data: { updated: options.totalItems ?? exercises.length } });
+      if (allMatching)
+        return json(200, { data: { updated: options.totalItems ?? exercises.length } });
       const bulk = url.pathname.match(/^\/api\/admin\/exercises\/(hide|unhide)-batch$/);
       if (bulk) {
         const targets = exercises.filter((e) => ((body?.ids as string[]) ?? []).includes(e.id));
@@ -271,16 +395,31 @@ export function fakeApi(options: FakeApiOptions = {}) {
     const byId = url.pathname.match(/^\/api\/admin\/exercises\/([^/]+)$/);
     if (byId) {
       const found = exercises.find((e) => e.id === byId[1]);
-      if (!found) return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
+      if (!found)
+        return json(404, { title: 'Not Found', status: 404, detail: 'Exercise not found' });
       if (init?.method === 'PATCH') {
         const body = JSON.parse(String(init.body)) as Record<string, unknown>;
         patches.push({ id: found.id, body });
         // Mirrors the server's media check: any URL containing "bad" fails.
         const errors = (['imageUrl', 'videoUrl'] as const)
           .filter((f) => typeof body[f] === 'string' && (body[f] as string).includes('bad'))
-          .map((field) => ({ field, message: field === 'imageUrl' ? 'Not an image (got text/html)' : 'Not an MP4 video (got text/html)' }));
-        if (errors.length) return json(422, { title: 'Unprocessable Entity', status: 422, detail: 'Media check failed', errors });
-        Object.assign(found, body, { editedFields: [...new Set([...found.editedFields, ...Object.keys(body)])] });
+          .map((field) => ({
+            field,
+            message:
+              field === 'imageUrl'
+                ? 'Not an image (got text/html)'
+                : 'Not an MP4 video (got text/html)',
+          }));
+        if (errors.length)
+          return json(422, {
+            title: 'Unprocessable Entity',
+            status: 422,
+            detail: 'Media check failed',
+            errors,
+          });
+        Object.assign(found, body, {
+          editedFields: [...new Set([...found.editedFields, ...Object.keys(body)])],
+        });
         for (const f of ['imageUrl', 'videoUrl'] as const) if (found[f] === '') delete found[f];
       }
       return json(200, { data: found });

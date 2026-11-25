@@ -139,6 +139,11 @@ struct Endpoint {
         Endpoint(path: "planner/\(day.rawValue)/exercises/\(entryId)", method: .delete)
     }
 
+    /// Story 14-01 — appends `sourceDay`'s exercises to `day`.
+    static func clonePlannerDay(day: DayOfWeek, sourceDay: DayOfWeek) -> Endpoint {
+        Endpoint(path: "planner/\(day.rawValue)/clone-from/\(sourceDay.rawValue)", method: .post)
+    }
+
     // MARK: - Story 17-01/17-02 — one-time plans by date ("YYYY-MM-DD")
 
     static func datedPlan(date: String) -> Endpoint {

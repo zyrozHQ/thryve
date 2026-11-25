@@ -59,3 +59,35 @@ export interface DatedPlanSummary {
   isOneTime: boolean;
   exerciseCount: number;
 }
+
+/** Story 14-01 — `POST /planner/:day/clone-from/:sourceDay`. */
+export interface CloneResult extends PlannerDay {
+  copied: number;
+  skippedDuplicates: number;
+  skippedHidden: number;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const was = (n: number) => (n === 1 ? 'was' : 'were');
+
+/** Story 14-01 — the result line shown after a clone (docs/spec/spec.md#14-01). */
+export function cloneResultMessage(
+  result: CloneResult,
+  sourceLabel: string,
+  targetLabel: string,
+): string {
+  const { copied, skippedDuplicates: dups, skippedHidden: hidden } = result;
+  if (copied === 0 && hidden === 0) {
+    return dups > 0
+      ? `Nothing to copy — ${targetLabel} already has all of ${sourceLabel}'s exercises.`
+      : `Nothing to copy — ${sourceLabel} has no exercises.`;
+  }
+  const parts = [
+    copied > 0
+      ? `Copied ${plural(copied, 'exercise')} from ${sourceLabel}`
+      : `Nothing to copy from ${sourceLabel}`,
+  ];
+  if (dups > 0) parts.push(`${dups} already in ${targetLabel} ${was(dups)} skipped`);
+  if (hidden > 0) parts.push(`${plural(hidden, 'hidden exercise')} ${was(hidden)} skipped`);
+  return parts.join(' · ');
+}

@@ -37,6 +37,16 @@ final class PlannerViewModelTests: XCTestCase {
             deleteCalls.append((day, entryId))
             if shouldThrowOnDelete { throw APIClientError.invalidResponse }
         }
+
+        var shouldThrowOnClone = false
+        private(set) var cloneCalls: [(day: DayOfWeek, sourceDay: DayOfWeek)] = []
+        var cloneResult: CloneDayResult?
+
+        func cloneFrom(day: DayOfWeek, sourceDay: DayOfWeek) async throws -> CloneDayResult {
+            cloneCalls.append((day, sourceDay))
+            if shouldThrowOnClone { throw APIClientError.invalidResponse }
+            return cloneResult ?? CloneDayResult(day: day, exercises: [], copied: 0, skippedDuplicates: 0, skippedHidden: 0)
+        }
     }
 
     private func makeExercise(id: String, sets: Int = 3, reps: Int = 10, weight: Double? = nil) -> PlannerExercise {
@@ -226,5 +236,108 @@ final class PlannerViewModelTests: XCTestCase {
         await viewModel.deleteExercise(entryId: "1")
 
         XCTAssertEqual(viewModel.exercises.map(\.id), ["1"])
+    }
+
+    // MARK: - Story 14-01: clone a day's plan
+
+    // Criterion 1: the picker lists the other six days with their counts.
+    @MainActor
+    func testCloneSourcesListTheOtherSixDaysWithCounts() async {
+        let repository = FakePlannerRepository()
+        repository.exercisesByDay[.mon] = [makeExercise(id: "1"), makeExercise(id: "2")]
+        let viewModel = PlannerViewModel(plannerRepository: repository, initialDay: .thu)
+        await viewModel.onAppear()
+
+        await viewModel.loadCloneSources()
+
+        XCTAssertEqual(viewModel.cloneSources.map(\.day), [.mon, .tue, .wed, .fri, .sat, .sun])
+        XCTAssertEqual(viewModel.cloneSources.first?.exerciseCount, 2)
+        XCTAssertEqual(viewModel.cloneSources.first?.canClone, true)
+        XCTAssertEqual(viewModel.cloneSources.last?.canClone, false)
+        XCTAssertNil(viewModel.cloneSourcesError)
+    }
+
+    @MainActor
+    func testCloneSourcesErrorWhenADayCannotBeLoaded() async {
+        let repository = FailingCountsRepository()
+        let viewModel = PlannerViewModel(plannerRepository: repository, initialDay: .thu)
+
+        await viewModel.loadCloneSources()
+
+        XCTAssertTrue(viewModel.cloneSources.isEmpty)
+        XCTAssertNotNil(viewModel.cloneSourcesError)
+    }
+
+    // Criteria 2/3: the day shows the server's list and a result message.
+    @MainActor
+    func testCloneFromReplacesTheListAndReportsTheResult() async {
+        let repository = FakePlannerRepository()
+        repository.exercisesByDay[.thu] = [makeExercise(id: "t1")]
+        repository.cloneResult = CloneDayResult(
+            day: .thu,
+            exercises: [makeExercise(id: "t1"), makeExercise(id: "c1", sets: 4, reps: 8, weight: 60)],
+            copied: 1,
+            skippedDuplicates: 2,
+            skippedHidden: 0
+        )
+        let viewModel = PlannerViewModel(plannerRepository: repository, initialDay: .thu)
+        await viewModel.onAppear()
+
+        await viewModel.cloneFrom(.mon)
+
+        XCTAssertEqual(repository.cloneCalls.first?.day, .thu)
+        XCTAssertEqual(repository.cloneCalls.first?.sourceDay, .mon)
+        XCTAssertEqual(viewModel.exercises.map(\.id), ["t1", "c1"])
+        XCTAssertEqual(viewModel.cloneMessage, "Copied 1 exercise from Monday · 2 already in Thursday were skipped")
+        XCTAssertNil(viewModel.cloneError)
+        XCTAssertFalse(viewModel.isCloning)
+    }
+
+    @MainActor
+    func testCloneFailureLeavesTheDayUnchangedAndShowsAnError() async {
+        let repository = FakePlannerRepository()
+        repository.exercisesByDay[.thu] = [makeExercise(id: "t1")]
+        repository.shouldThrowOnClone = true
+        let viewModel = PlannerViewModel(plannerRepository: repository, initialDay: .thu)
+        await viewModel.onAppear()
+
+        await viewModel.cloneFrom(.mon)
+
+        XCTAssertEqual(viewModel.exercises.map(\.id), ["t1"])
+        XCTAssertNil(viewModel.cloneMessage)
+        XCTAssertNotNil(viewModel.cloneError)
+    }
+
+    @MainActor
+    func testSelectingAnotherDayClearsTheCloneMessage() async {
+        let repository = FakePlannerRepository()
+        repository.cloneResult = CloneDayResult(day: .thu, exercises: [], copied: 0, skippedDuplicates: 0, skippedHidden: 0)
+        let viewModel = PlannerViewModel(plannerRepository: repository, initialDay: .thu)
+        await viewModel.cloneFrom(.mon)
+        XCTAssertNotNil(viewModel.cloneMessage)
+
+        await viewModel.selectDay(.fri)
+
+        XCTAssertNil(viewModel.cloneMessage)
+    }
+
+    func testCloneResultMessages() {
+        func result(_ copied: Int, _ dups: Int, _ hidden: Int) -> CloneDayResult {
+            CloneDayResult(day: .thu, exercises: [], copied: copied, skippedDuplicates: dups, skippedHidden: hidden)
+        }
+        XCTAssertEqual(result(5, 2, 0).message(source: .mon), "Copied 5 exercises from Monday · 2 already in Thursday were skipped")
+        XCTAssertEqual(result(0, 3, 0).message(source: .mon), "Nothing to copy — Thursday already has all of Monday's exercises.")
+        XCTAssertEqual(result(1, 0, 1).message(source: .mon), "Copied 1 exercise from Monday · 1 hidden exercise was skipped")
+        XCTAssertEqual(result(0, 0, 0).message(source: .mon), "Nothing to copy — Monday has no exercises.")
+    }
+
+    private final class FailingCountsRepository: PlannerRepository {
+        func fetchPlanner(day: DayOfWeek) async throws -> PlannerDay { throw APIClientError.invalidResponse }
+        func addExercise(day: DayOfWeek, exerciseId: String) async throws -> PlannerExercise { throw APIClientError.invalidResponse }
+        func updateExercise(day: DayOfWeek, entryId: String, sets: Int, reps: Int, weight: Double?) async throws -> PlannerExercise {
+            throw APIClientError.invalidResponse
+        }
+        func deleteExercise(day: DayOfWeek, entryId: String) async throws { throw APIClientError.invalidResponse }
+        func cloneFrom(day: DayOfWeek, sourceDay: DayOfWeek) async throws -> CloneDayResult { throw APIClientError.invalidResponse }
     }
 }

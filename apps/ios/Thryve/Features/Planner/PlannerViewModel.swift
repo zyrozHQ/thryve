@@ -13,6 +13,14 @@ final class PlannerViewModel {
     private(set) var exercises: [PlannerExercise] = []
     private(set) var isLoading = false
 
+    // Story 14-01 — "Clone from…"
+    private(set) var cloneSources: [CloneSource] = []
+    private(set) var isLoadingCloneSources = false
+    private(set) var cloneSourcesError: String?
+    private(set) var isCloning = false
+    private(set) var cloneMessage: String?
+    private(set) var cloneError: String?
+
     init(plannerRepository: PlannerRepository, initialDay: DayOfWeek = .today) {
         self.plannerRepository = plannerRepository
         selectedDay = initialDay
@@ -29,6 +37,8 @@ final class PlannerViewModel {
     func selectDay(_ day: DayOfWeek) async {
         guard day != selectedDay else { return }
         selectedDay = day
+        cloneMessage = nil
+        cloneError = nil
         await load(day: day)
     }
 
@@ -57,6 +67,45 @@ final class PlannerViewModel {
             exercises.removeAll { $0.id == entryId }
         } catch {
             // Fails silently — see doc comment above.
+        }
+    }
+
+    /// Story 14-01, Criterion 1: the other six days with their exercise
+    /// counts; days with none can't be picked.
+    func loadCloneSources() async {
+        isLoadingCloneSources = true
+        cloneSourcesError = nil
+        defer { isLoadingCloneSources = false }
+        let others = DayOfWeek.allCases.filter { $0 != selectedDay }
+        do {
+            var sources: [CloneSource] = []
+            for day in others {
+                let plan = try await plannerRepository.fetchPlanner(day: day)
+                sources.append(CloneSource(day: day, exerciseCount: plan.exercises.count))
+            }
+            cloneSources = sources
+        } catch {
+            cloneSources = []
+            cloneSourcesError = "Couldn't load the other days."
+            debugLog("Planner clone sources failed: \(error)")
+        }
+    }
+
+    /// Story 14-01, Criteria 2/3: appends `source`'s exercises (server-side,
+    /// skipping duplicates and hidden ones), shows the new list and the
+    /// result line. On failure the day is unchanged.
+    func cloneFrom(_ source: DayOfWeek) async {
+        isCloning = true
+        cloneMessage = nil
+        cloneError = nil
+        defer { isCloning = false }
+        do {
+            let result = try await plannerRepository.cloneFrom(day: selectedDay, sourceDay: source)
+            exercises = result.exercises
+            cloneMessage = result.message(source: source)
+        } catch {
+            cloneError = "Couldn't clone \(source.fullName.capitalized). The day is unchanged."
+            debugLog("Planner clone failed: \(error)")
         }
     }
 

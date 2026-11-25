@@ -23,12 +23,12 @@ Today's workout is read live from today's plan, with DONE state kept per exercis
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** The iPhone Exercise Planner has a "Clone from…" action for the selected day; the picker lists the other six days with their exercise counts, and days with no exercises can't be picked.
-- [ ] **Criterion 2:** Cloning appends the source day's exercises to the end of the target day, in the source's order, with their sets, reps and weight; nothing already in the target is removed or changed.
-- [ ] **Criterion 3:** Exercises already in the target day are skipped, and a result message says how many were copied and skipped (e.g. "Copied 5 exercises from Monday · 2 already in Thursday were skipped"); if all are duplicates it says "Nothing to copy — Thursday already has all of Monday's exercises."
-- [ ] **Criterion 4:** Cloned entries are independent: editing or deleting them doesn't affect the source day.
-- [ ] **Criterion 5:** Cloning into today updates today's workout immediately; already-done exercises stay done and new ones appear not done. If today already has its own customized list ([15-01](./story-15-01-add-delete-todays-exercises.md)), the clone only changes the weekly plan and today keeps its list.
-- [ ] **Criterion 6:** The admin's weekly planner (13-05) offers the same "Clone from…" on each day column, using the same endpoint.
+- [x] **Criterion 1:** The iPhone Exercise Planner has a "Clone from…" action for the selected day; the picker lists the other six days with their exercise counts, and days with no exercises can't be picked.
+- [x] **Criterion 2:** Cloning appends the source day's exercises to the end of the target day, in the source's order, with their sets, reps and weight; nothing already in the target is removed or changed.
+- [x] **Criterion 3:** Exercises already in the target day are skipped, and a result message says how many were copied and skipped (e.g. "Copied 5 exercises from Monday · 2 already in Thursday were skipped"); if all are duplicates it says "Nothing to copy — Thursday already has all of Monday's exercises."
+- [x] **Criterion 4:** Cloned entries are independent: editing or deleting them doesn't affect the source day.
+- [x] **Criterion 5:** Cloning into today updates today's workout immediately; already-done exercises stay done and new ones appear not done. If today already has its own customized list ([15-01](./story-15-01-add-delete-todays-exercises.md)), the clone only changes the weekly plan and today keeps its list.
+- [x] **Criterion 6:** The admin's weekly planner (13-05) offers the same "Clone from…" on each day column, using the same endpoint.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -44,11 +44,11 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `POST /planner/:day/clone-from/:sourceDay`, which appends copies, skips duplicates and hidden exercises, and returns the counts. — [THRYV-207](https://zyrozhq.atlassian.net/browse/THRYV-207)
-- [ ] **iOS Task:** Planner "Clone from…" action, source-day picker with counts, and the result message. — [THRYV-208](https://zyrozhq.atlassian.net/browse/THRYV-208)
-- [ ] **Web Task:** Admin weekly planner "Clone from…" on each day column (after 13-05). — [THRYV-209](https://zyrozhq.atlassian.net/browse/THRYV-209)
-- [ ] **Testing Task:** Clone e2e cases, iOS view-model tests, and an admin web test. — [THRYV-210](https://zyrozhq.atlassian.net/browse/THRYV-210)
-- [ ] **Migration/Seed Task:** N/A.
+- [x] **Backend Task:** `POST /planner/:day/clone-from/:sourceDay`, which appends copies, skips duplicates and hidden exercises, and returns the counts. — [THRYV-207](https://zyrozhq.atlassian.net/browse/THRYV-207)
+- [x] **iOS Task:** Planner "Clone from…" action, source-day picker with counts, and the result message. — [THRYV-208](https://zyrozhq.atlassian.net/browse/THRYV-208)
+- [x] **Web Task:** Admin weekly planner "Clone from…" on each day column (after 13-05). — [THRYV-209](https://zyrozhq.atlassian.net/browse/THRYV-209)
+- [x] **Testing Task:** Clone e2e cases, iOS view-model tests, and an admin web test. — [THRYV-210](https://zyrozhq.atlassian.net/browse/THRYV-210)
+- [x] **Migration/Seed Task:** N/A.
 
 ---
 

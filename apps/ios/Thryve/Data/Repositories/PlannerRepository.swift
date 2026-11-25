@@ -22,6 +22,10 @@ protocol PlannerRepository {
     /// `addExercise` for the same exerciseId/day (Criterion 3, enforced
     /// server-side).
     func deleteExercise(day: DayOfWeek, entryId: String) async throws
+
+    /// Story 14-01 — appends `sourceDay`'s exercises to the end of `day`,
+    /// skipping ones it already has and hidden ones; returns the new list.
+    func cloneFrom(day: DayOfWeek, sourceDay: DayOfWeek) async throws -> CloneDayResult
 }
 
 struct APIPlannerRepository: PlannerRepository {
@@ -46,5 +50,10 @@ struct APIPlannerRepository: PlannerRepository {
 
     func deleteExercise(day: DayOfWeek, entryId: String) async throws {
         try await apiClient.sendNoContent(.deletePlannerExercise(day: day, entryId: entryId))
+    }
+
+    func cloneFrom(day: DayOfWeek, sourceDay: DayOfWeek) async throws -> CloneDayResult {
+        let response: APIResponse<CloneDayResult> = try await apiClient.send(.clonePlannerDay(day: day, sourceDay: sourceDay))
+        return response.data
     }
 }

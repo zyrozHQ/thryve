@@ -77,3 +77,40 @@ struct MakeRecurringResult: Decodable, Equatable {
     let copied: Int
     let skipped: Int
 }
+
+/// Story 14-01 — `POST /planner/:day/clone-from/:sourceDay`: the target day
+/// after the clone, plus what was copied and what was skipped.
+struct CloneDayResult: Decodable, Equatable {
+    let day: DayOfWeek
+    let exercises: [PlannerExercise]
+    let copied: Int
+    let skippedDuplicates: Int
+    let skippedHidden: Int
+
+    /// The result line from `docs/spec/spec.md#14-01` (same wording as the
+    /// admin's `cloneResultMessage`).
+    func message(source: DayOfWeek) -> String {
+        let sourceName = source.fullName.capitalized
+        let targetName = day.fullName.capitalized
+        if copied == 0 && skippedHidden == 0 {
+            return skippedDuplicates > 0
+                ? "Nothing to copy — \(targetName) already has all of \(sourceName)'s exercises."
+                : "Nothing to copy — \(sourceName) has no exercises."
+        }
+        var parts = [copied > 0 ? "Copied \(Self.plural(copied, "exercise")) from \(sourceName)" : "Nothing to copy from \(sourceName)"]
+        if skippedDuplicates > 0 { parts.append("\(skippedDuplicates) already in \(targetName) \(Self.was(skippedDuplicates)) skipped") }
+        if skippedHidden > 0 { parts.append("\(Self.plural(skippedHidden, "hidden exercise")) \(Self.was(skippedHidden)) skipped") }
+        return parts.joined(separator: " · ")
+    }
+
+    private static func plural(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n == 1 ? "" : "s")" }
+    private static func was(_ n: Int) -> String { n == 1 ? "was" : "were" }
+}
+
+/// Story 14-01 — one row of the "Clone from…" picker.
+struct CloneSource: Equatable, Identifiable {
+    let day: DayOfWeek
+    let exerciseCount: Int
+    var id: DayOfWeek { day }
+    var canClone: Bool { exerciseCount > 0 }
+}

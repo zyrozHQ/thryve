@@ -28,6 +28,7 @@ struct PlannerView: View {
     @State private var viewModel: PlannerViewModel
     private let exerciseRepository: ExerciseRepository
     @Environment(\.dismiss) private var dismiss
+    @State private var isShowingClone = false
 
     /// Value-based push, matching every ancestor in this chain
     /// (`ProgressTabView` → here → `LibraryView`) — see
@@ -47,7 +48,9 @@ struct PlannerView: View {
             VStack(spacing: 0) {
                 header
                 dayChipRow
-                    .padding(.vertical, Spacing.lg)
+                    .padding(.top, Spacing.lg)
+                cloneBar
+                    .padding(.vertical, Spacing.sm)
 
                 if viewModel.exercises.isEmpty {
                     emptyState
@@ -61,6 +64,7 @@ struct PlannerView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .task { await viewModel.onAppear() }
+        .sheet(isPresented: $isShowingClone) { cloneSheet }
         // Criterion 1 (05-02): pushes the Library over the Planner — a
         // stacked screen on the same (Progress tab) `NavigationStack`, not
         // a tab switch, so Progress stays highlighted underneath.
@@ -162,6 +166,79 @@ struct PlannerView: View {
                 .innerStroke(cornerRadius: 12)
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Story 14-01: "Clone from…" and its result line
+
+    private var cloneBar: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Button {
+                isShowingClone = true
+            } label: {
+                Label("CLONE FROM…", systemImage: "doc.on.doc")
+                    .font(.thryveLabelCaps)
+                    .foregroundStyle(Color.thryvePrimaryFixedDim)
+            }
+            .buttonStyle(.plain)
+            .disabled(viewModel.isCloning)
+            .accessibilityLabel("Clone into \(viewModel.selectedDay.fullName.capitalized) from another day")
+
+            if let message = viewModel.cloneMessage {
+                Text(message)
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+            }
+            if let error = viewModel.cloneError {
+                Text(error)
+                    .font(.thryveBodyMedium)
+                    .foregroundStyle(.red)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.containerMargin)
+    }
+
+    private var cloneSheet: some View {
+        NavigationStack {
+            List {
+                Section {
+                    if viewModel.isLoadingCloneSources {
+                        ProgressView()
+                    } else if let error = viewModel.cloneSourcesError {
+                        VStack(alignment: .leading, spacing: Spacing.sm) {
+                            Text(error).foregroundStyle(.red)
+                            Button("Retry") { Task { await viewModel.loadCloneSources() } }
+                        }
+                    } else {
+                        ForEach(viewModel.cloneSources) { source in
+                            Button {
+                                isShowingClone = false
+                                Task { await viewModel.cloneFrom(source.day) }
+                            } label: {
+                                HStack {
+                                    Text(source.day.fullName.capitalized)
+                                    Spacer()
+                                    Text("\(source.exerciseCount) exercise\(source.exerciseCount == 1 ? "" : "s")")
+                                        .foregroundStyle(Color.thryveOnSurfaceVariant)
+                                }
+                            }
+                            .disabled(!source.canClone)
+                        }
+                    }
+                } footer: {
+                    Text("Adds that day's exercises to the end of \(viewModel.selectedDay.fullName.capitalized), with their sets, reps and weight. Exercises it already has are skipped; nothing is removed.")
+                }
+            }
+            .navigationTitle("Clone into \(viewModel.selectedDay.fullName.capitalized)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isShowingClone = false }
+                }
+            }
+            .task { await viewModel.loadCloneSources() }
+        }
+        .presentationDetents([.medium, .large])
     }
 
     // MARK: - Criterion 2: exercise cards for the selected day

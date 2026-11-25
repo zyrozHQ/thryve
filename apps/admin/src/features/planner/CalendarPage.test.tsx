@@ -7,7 +7,14 @@ import { formatDateLabel } from './CalendarPage';
 
 const curl = exercise({ id: 'curl', name: 'Alpha Curl' });
 const press = exercise({ id: 'press', name: 'Bravo Press', bodyParts: ['Chest'] });
-const entry = (ex: { id: string; name: string }, id = `e-${ex.id}`): FakePlannerEntry => ({ id, exerciseId: ex.id, name: ex.name, sets: 3, reps: 10, weight: null });
+const entry = (ex: { id: string; name: string }, id = `e-${ex.id}`): FakePlannerEntry => ({
+  id,
+  exerciseId: ex.id,
+  name: ex.name,
+  sets: 3,
+  reps: 10,
+  weight: null,
+});
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 function dayIn(n: number): Date {
@@ -28,7 +35,8 @@ async function openCalendar() {
   await screen.findByRole('heading', { name: 'Calendar' });
 }
 
-const dayButton = (n: number) => screen.findByRole('button', { name: new RegExp(`^${label(n)}\\b`) });
+const dayButton = (n: number) =>
+  screen.findByRole('button', { name: new RegExp(`^${label(n)}\\b`) });
 const editor = (n: number) => screen.findByRole('region', { name: `Plan for ${label(n)}` });
 
 describe('Calendar — plan dates from admin (Story 17-05)', () => {
@@ -39,7 +47,11 @@ describe('Calendar — plan dates from admin (Story 17-05)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('shows about 3 months of dates with exercise counts and one-time marks', async () => {
-    const api = fakeApi({ exercises: [curl, press], planner: { [weekdayIn(1)]: [entry(curl)] }, datedPlans: { [TODAY]: [] } });
+    const api = fakeApi({
+      exercises: [curl, press],
+      planner: { [weekdayIn(1)]: [entry(curl)] },
+      datedPlans: { [TODAY]: [] },
+    });
     await openCalendar();
 
     expect(await dayButton(0)).toHaveAccessibleName(`${label(0)} — rest, one-time`);
@@ -62,7 +74,7 @@ describe('Calendar — plan dates from admin (Story 17-05)', () => {
     expect(within(panel).getByText('Weekly plan')).toBeInTheDocument();
   });
 
-  it("adding to a date makes it one-time and leaves the weekly plan alone", async () => {
+  it('adding to a date makes it one-time and leaves the weekly plan alone', async () => {
     const api = fakeApi({ exercises: [curl, press], planner: { [weekdayIn(1)]: [entry(curl)] } });
     await openCalendar();
     await userEvent.click(await dayButton(1));
@@ -74,7 +86,11 @@ describe('Calendar — plan dates from admin (Story 17-05)', () => {
     const pressRow = (await within(picker).findByText('Bravo Press')).closest('li') as HTMLElement;
     await userEvent.click(within(pressRow).getByRole('button', { name: 'Add' }));
 
-    await waitFor(() => expect(api.posts).toEqual([{ path: `/api/planner/dates/${TOMORROW}/exercises`, body: { exerciseId: 'press' } }]));
+    await waitFor(() =>
+      expect(api.posts).toEqual([
+        { path: `/api/planner/dates/${TOMORROW}/exercises`, body: { exerciseId: 'press' } },
+      ]),
+    );
     expect(await within(panel).findByText('Bravo Press')).toBeInTheDocument();
     expect(await within(panel).findByText('One-time plan')).toBeInTheDocument();
     expect(api.planner[weekdayIn(1)].map((e) => e.exerciseId)).toEqual(['curl']);
@@ -88,17 +104,25 @@ describe('Calendar — plan dates from admin (Story 17-05)', () => {
     const panel = await editor(1);
 
     await userEvent.click(await within(panel).findByRole('button', { name: 'Remove Alpha Curl' }));
-    await waitFor(() => expect(api.deletes).toEqual([`/api/planner/dates/${TOMORROW}/exercises/e-curl`]));
+    await waitFor(() =>
+      expect(api.deletes).toEqual([`/api/planner/dates/${TOMORROW}/exercises/e-curl`]),
+    );
     expect(await within(panel).findByText('Rest day — add an exercise')).toBeInTheDocument();
   });
 
   it('resets a one-time date to the weekly plan after confirming', async () => {
-    const api = fakeApi({ exercises: [curl], planner: { [weekdayIn(1)]: [entry(curl)] }, datedPlans: { [TOMORROW]: [] } });
+    const api = fakeApi({
+      exercises: [curl],
+      planner: { [weekdayIn(1)]: [entry(curl)] },
+      datedPlans: { [TOMORROW]: [] },
+    });
     await openCalendar();
     await userEvent.click(await dayButton(1));
     const panel = await editor(1);
 
-    await userEvent.click(await within(panel).findByRole('button', { name: 'Reset to weekly plan' }));
+    await userEvent.click(
+      await within(panel).findByRole('button', { name: 'Reset to weekly plan' }),
+    );
     expect(api.deletes).toEqual([]);
     await userEvent.click(within(panel).getByRole('button', { name: 'Confirm reset' }));
 
@@ -107,7 +131,7 @@ describe('Calendar — plan dates from admin (Story 17-05)', () => {
     expect(await within(panel).findByText('Alpha Curl')).toBeInTheDocument();
   });
 
-  it("moves a one-time plan to another date and opens it there", async () => {
+  it('moves a one-time plan to another date and opens it there', async () => {
     const api = fakeApi({ exercises: [curl], datedPlans: { [TOMORROW]: [entry(curl)] } });
     await openCalendar();
     await userEvent.click(await dayButton(1));
@@ -118,7 +142,11 @@ describe('Calendar — plan dates from admin (Story 17-05)', () => {
     await userEvent.type(input, IN_TWO);
     await userEvent.click(within(panel).getByRole('button', { name: 'Move' }));
 
-    await waitFor(() => expect(api.posts).toEqual([{ path: `/api/planner/dates/${TOMORROW}/move`, body: { to: IN_TWO } }]));
+    await waitFor(() =>
+      expect(api.posts).toEqual([
+        { path: `/api/planner/dates/${TOMORROW}/move`, body: { to: IN_TWO } },
+      ]),
+    );
     expect(await within(await editor(2)).findByText('Alpha Curl')).toBeInTheDocument();
     expect(await dayButton(1)).toHaveAccessibleName(`${label(1)} — rest`);
   });

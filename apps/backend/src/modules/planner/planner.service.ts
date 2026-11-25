@@ -5,7 +5,7 @@ import { addDays, dateToString, dayOfWeekFor, parseDateString, todayDateString }
 import { DayOfWeek } from '../habits/schemas/habit.schema';
 import { DatedPlansRepository } from './dated-plans.repository';
 import { DatedPlanResponseDto } from './dto/dated-plan-response.dto';
-import { PlannerDayResponseDto, PlannerEntryResponseDto } from './dto/planner-day-response.dto';
+import { CloneDayResponseDto, PlannerDayResponseDto, PlannerEntryResponseDto } from './dto/planner-day-response.dto';
 import { DatedPlanExerciseDto, DatedPlanSummaryDto, MakeRecurringResponseDto, MAX_DATED_PLAN_RANGE_DAYS } from './dto/set-dated-plan.dto';
 import { PlannerEntryUpdate } from './dto/update-planner-exercise.dto';
 import { PlannerRepository } from './planner.repository';
@@ -240,24 +240,55 @@ export class PlannerService {
     const source = await this.datedPlansRepository.findByDate(date);
     if (!source) throw new NotFoundException(`${date} has no one-time plan to make recurring`);
 
-    const visible = await this.exercisesRepository.findByIds(source.entries.map((entry) => entry.exerciseId));
-    const visibleIds = new Set(visible.map((exercise) => exercise._id.toString()));
     const existing = mode === 'add' ? ((await this.repository.findByDay(day))?.entries ?? []) : [];
-    const existingIds = new Set(existing.map((entry) => entry.exerciseId.toString()));
-
-    const now = new Date();
-    const toCopy = source.entries.filter((entry) => visibleIds.has(entry.exerciseId.toString()) && !existingIds.has(entry.exerciseId.toString()));
-    const copies: PlannerEntry[] = toCopy.map((entry) => ({
-      _id: new Types.ObjectId(),
-      exerciseId: entry.exerciseId,
-      sets: entry.sets,
-      reps: entry.reps,
-      weight: entry.weight,
-      addedAt: now,
-    }));
+    const { copies } = await this.copiesToAppend(source.entries, existing);
 
     await this.repository.replaceEntries(day, [...existing, ...copies]);
     return MakeRecurringResponseDto.from(day, copies.length, source.entries.length - copies.length);
+  }
+
+  /**
+   * Story 14-01 — append copies of `sourceDay`'s entries (sets, reps, weight;
+   * new entry ids) to the end of `day`, skipping exercises already in `day`
+   * and hidden ones. Nothing in `day` is removed or changed. Today's workout
+   * reads the weekly plan live, so this shows up there at once — unless today
+   * has its own one-time plan (17-01), which this never touches.
+   */
+  async cloneFrom(day: DayOfWeek, sourceDay: DayOfWeek): Promise<CloneDayResponseDto> {
+    if (day === sourceDay) throw new BadRequestException('A day cannot be cloned into itself');
+    const source = (await this.repository.findByDay(sourceDay))?.entries ?? [];
+    const existing = (await this.repository.findByDay(day))?.entries ?? [];
+    const { copies, skippedDuplicates, skippedHidden } = await this.copiesToAppend(source, existing);
+
+    const entries = [...existing, ...copies];
+    if (copies.length > 0) await this.repository.replaceEntries(day, entries);
+    return CloneDayResponseDto.fromClone(day, await this.resolveEntries(entries), copies.length, skippedDuplicates, skippedHidden);
+  }
+
+  /** Fresh copies of `source`'s entries to append after `existing`: an
+   * exercise already in `existing` is a duplicate, a hidden one is skipped.
+   * Shared by 17-04's make-recurring and 14-01's clone. */
+  private async copiesToAppend(
+    source: PlannerEntry[],
+    existing: PlannerEntry[],
+  ): Promise<{ copies: PlannerEntry[]; skippedDuplicates: number; skippedHidden: number }> {
+    const existingIds = new Set(existing.map((entry) => entry.exerciseId.toString()));
+    const fresh = source.filter((entry) => !existingIds.has(entry.exerciseId.toString()));
+    const visible = await this.exercisesRepository.findByIds(fresh.map((entry) => entry.exerciseId));
+    const visibleIds = new Set(visible.map((exercise) => exercise._id.toString()));
+
+    const now = new Date();
+    const copies: PlannerEntry[] = fresh
+      .filter((entry) => visibleIds.has(entry.exerciseId.toString()))
+      .map((entry) => ({
+        _id: new Types.ObjectId(),
+        exerciseId: entry.exerciseId,
+        sets: entry.sets,
+        reps: entry.reps,
+        weight: entry.weight,
+        addedAt: now,
+      }));
+    return { copies, skippedDuplicates: source.length - fresh.length, skippedHidden: fresh.length - copies.length };
   }
 
   /** The stored entries that apply to `date` — one-time if any, else the
