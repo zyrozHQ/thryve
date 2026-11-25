@@ -18,6 +18,7 @@
     "serve:admin": "nx serve admin",
     "test:admin": "nx test admin",
     "seed:exercises": "TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/src/scripts/seed-exercises.ts",
+    "seed:foods": "TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/src/scripts/seed-foods.ts",
     "check:exercise-refs": "TS_NODE_PROJECT=apps/backend/tsconfig.app.json node -r ts-node/register -r tsconfig-paths/register apps/backend/src/scripts/check-exercise-refs.ts",
     "ios:generate": "bash apps/ios/scripts/sync-env.sh && cd apps/ios && xcodegen generate",
     "ios:run": "bash apps/ios/scripts/run-device.sh",

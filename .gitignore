@@ -97,3 +97,6 @@ backups/
 
 # generated Lyfta catalog — seeded from the local copy only, never committed (owner decision 2026-10-20)
 dataset/catalog.json
+# Indian Nutrient Databank download (Epic 18) — no stated licence, keep private
+dataset/Anuvaad_INDB_2024.11.xlsx
+dataset/diet/foods.json
