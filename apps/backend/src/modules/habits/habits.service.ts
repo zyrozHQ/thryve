@@ -1,10 +1,12 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { dayOfWeekFor, parseDateString, todayDateString } from './date.util';
+import { addDays, dateToString, dayOfWeekFor, parseDateString, startOfDay, todayDateString } from './date.util';
+import { HabitHistoryDay } from './dto/habit-history.dto';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitCompletionsRepository } from './habit-completions.repository';
 import { HabitStreakService } from './habit-streak.service';
 import { HabitsRepository } from './habits.repository';
+import { CompletionStatus } from './schemas/habit-completion.schema';
 import { Habit, HabitDocument, HabitGroup, HabitRepeat } from './schemas/habit.schema';
 
 @Injectable()
@@ -125,6 +127,37 @@ export class HabitsService {
         return dto;
       }),
     );
+  }
+
+  /**
+   * Story 19-02 — the last `days` days ending today, oldest first: `done`,
+   * `missed` (due, past, not done — whether or not the sweep wrote a row),
+   * `pending` (due today, not done yet) or `not_due` (not scheduled that
+   * day, or before the habit existed).
+   */
+  async history(id: string, days: number): Promise<HabitHistoryDay[]> {
+    const habit = await this.repository.findById(id);
+    if (!habit) throw new NotFoundException(`Habit ${id} not found`);
+    const entries = await this.completionsRepository.findAllForHabit(id);
+    const done = new Set(entries.filter((e) => e.status === CompletionStatus.Done).map((e) => e.date));
+    const today = startOfDay(new Date());
+    const created = startOfDay(habit.createdAt ?? today);
+    const out: HabitHistoryDay[] = [];
+    for (let offset = days - 1; offset >= 0; offset--) {
+      const day = addDays(today, -offset);
+      const date = dateToString(day);
+      if (done.has(date)) {
+        out.push({ date, status: 'done' });
+        continue;
+      }
+      const due =
+        day >= created &&
+        (habit.repeat === HabitRepeat.Daily ||
+          (habit.repeat === HabitRepeat.SpecificDays && (habit.selectedDays ?? []).includes(dayOfWeekFor(day))) ||
+          (habit.repeat === HabitRepeat.Once && habit.date === date));
+      out.push({ date, status: !due ? 'not_due' : offset === 0 ? 'pending' : 'missed' });
+    }
+    return out;
   }
 
   /** Story 17-03 — a one-time habit's date: required, a real calendar

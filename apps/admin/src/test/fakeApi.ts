@@ -79,7 +79,26 @@ export interface FakeDiet {
   unknownFoods?: { name: string; count: number; lastDate: string }[];
 }
 
+/** Story 19-02 — a habit as the API returns it. */
+export interface FakeHabit {
+  id: string;
+  name: string;
+  icon: string;
+  repeat: 'daily' | 'specificDays' | 'once';
+  selectedDays?: string[];
+  date?: string;
+  timeOfDay: string;
+  remindersEnabled: boolean;
+  remindBeforeMinutes: number;
+  note: string | null;
+  group: string;
+  streak: number;
+}
+
 interface FakeApiOptions {
+  /** Story 19-02 — habits and each habit's last-7-days statuses. */
+  habits?: FakeHabit[];
+  habitHistory?: Record<string, { date: string; status: string }[]>;
   /** Story 18-03 — diet plan, rules and food table. */
   diet?: FakeDiet;
   /** Story 13-07 — imported media suggestions. */
@@ -139,6 +158,36 @@ export function fakeApi(options: FakeApiOptions = {}) {
   const datedPlans: Record<string, FakePlannerEntry[]> = options.datedPlans ?? {};
   const suggestions: FakeSuggestion[] = options.suggestions ?? [];
   const puts: { path: string; body?: Record<string, unknown> }[] = [];
+  const habits: FakeHabit[] = options.habits ?? [];
+
+  /** Story 19-02 — the app's own habit endpoints (the admin key opens them). */
+  function habitRoute(url: URL, method: string, body?: Record<string, unknown>): Response | undefined {
+    const p = url.pathname;
+    if (p === '/api/habits' && method === 'GET') return json(200, { data: habits });
+    if (p === '/api/habits' && method === 'POST') {
+      posts.push({ path: p, body });
+      const created = { id: `h${habits.length + 1}`, streak: 0, note: null, group: 'daily', ...(body as object) } as FakeHabit;
+      habits.push(created);
+      return json(201, { data: created });
+    }
+    const history = p.match(/^\/api\/habits\/([^/]+)\/history$/);
+    if (history) return json(200, { data: options.habitHistory?.[history[1]] ?? [] });
+    const one = p.match(/^\/api\/habits\/([^/]+)$/);
+    if (one && method === 'PATCH') {
+      patches.push({ id: one[1], body: body ?? {} });
+      const habit = habits.find((h) => h.id === one[1]);
+      if (!habit) return json(404, { title: 'Not Found', status: 404, detail: 'Not found' });
+      Object.assign(habit, body);
+      return json(200, { data: habit });
+    }
+    if (one && method === 'DELETE') {
+      deletes.push(p);
+      const index = habits.findIndex((h) => h.id === one[1]);
+      if (index >= 0) habits.splice(index, 1);
+      return new Response(null, { status: 204 });
+    }
+    return undefined;
+  }
   const diet = {
     defaultPlan: options.diet?.defaultPlan ?? null,
     weekdays: options.diet?.weekdays ?? {},
@@ -268,6 +317,8 @@ export function fakeApi(options: FakeApiOptions = {}) {
     const dietBody = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
     const dietResponse = dietRoute(url, method, dietBody);
     if (dietResponse) return dietResponse;
+    const habitResponse = habitRoute(url, method, dietBody);
+    if (habitResponse) return habitResponse;
     if (url.pathname === '/api/admin/exercises/stats') return json(200, { data: stats });
     // Story 17-05 — `/planner/dates…`, mirroring the server's rules: the
     // effective plan is the date's one-time plan, else its weekday's; the

@@ -153,7 +153,7 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 
 ### Epic 19 — Plan from the Admin: Habits, Goal & Cardio *(added 2026-11-25)* · no Jira issue yet
 - [ ] [19-01 — Habit Notes & Groups](stories/story-19-01-habit-notes-groups.md) — **built 2026-11-25 ([log](../workflow/19-01-habit-notes-groups.md)); iOS device run and live check pending**
-- [ ] [19-02 — Habits in the Admin App](stories/story-19-02-habits-admin.md)
+- [ ] [19-02 — Habits in the Admin App](stories/story-19-02-habits-admin.md) — **built and tested 2026-11-25 ([log](../workflow/19-02-habits-admin.md)), live check pending**
 - [ ] [19-03 — Goal & Weekly Checkpoints](stories/story-19-03-goal-weekly-checkpoints.md) — first checkpoint Wed 2 Dec 2026
 - [ ] [19-04 — Cardio Entries in the Plan](stories/story-19-04-cardio-entries.md)
 - [ ] [19-05 — Coach Skill Writes Habits, Goal & Cardio](stories/story-19-05-coach-skill-habits-goal-cardio.md)

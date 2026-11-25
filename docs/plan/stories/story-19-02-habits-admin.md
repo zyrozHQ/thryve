@@ -36,9 +36,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** history read endpoint if needed.
-- [ ] **Web Task:** Habits page (grouped list, 7-day strip, create/edit form, delete with confirmation).
-- [ ] **Testing Task:** backend e2e for history; admin Vitest tests for the list and form.
+- [x] **Backend Task:** history read endpoint if needed.
+- [x] **Web Task:** Habits page (grouped list, 7-day strip, create/edit form, delete with confirmation).
+- [x] **Testing Task:** backend e2e for history; admin Vitest tests for the list and form.
 
 ---
 

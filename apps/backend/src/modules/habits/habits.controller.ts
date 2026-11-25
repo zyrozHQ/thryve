@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { CreateHabitDto, UpdateHabitDto } from './dto/create-habit.dto';
 import { GetDueHabitsQueryDto } from './dto/get-due-habits-query.dto';
+import { HabitHistoryDay, HabitHistoryQueryDto } from './dto/habit-history.dto';
 import { HabitResponseDto } from './dto/habit-response.dto';
 import { SweepResponseDto } from './dto/sweep-response.dto';
 import { HabitCompletionsService } from './habit-completions.service';
@@ -43,6 +44,12 @@ export class HabitsController {
   @Get('due')
   async findDue(@Query() query: GetDueHabitsQueryDto): Promise<HabitResponseDto[]> {
     return this.service.findDue(query.date);
+  }
+
+  /** Story 19-02 — the admin's last-N-days strip. */
+  @Get(':id/history')
+  async history(@Param('id') id: string, @Query() query: HabitHistoryQueryDto): Promise<HabitHistoryDay[]> {
+    return this.service.history(id, query.days);
   }
 
   @Get(':id')
