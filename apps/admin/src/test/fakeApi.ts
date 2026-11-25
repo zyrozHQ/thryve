@@ -28,6 +28,10 @@ export interface FakePlannerEntry {
   sets: number;
   reps: number;
   weight: number | null;
+  /** Story 19-04 — timed cardio entries. */
+  kind?: 'sets' | 'timed';
+  cardio?: Record<string, unknown> | null;
+  summary?: string;
 }
 
 export interface FakeSuggestion {

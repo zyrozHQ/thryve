@@ -1,6 +1,7 @@
 import { ExerciseDocument } from '../../exercises/schemas/exercise.schema';
 import { DayOfWeek } from '../../habits/schemas/habit.schema';
 import { PlannerEntry } from '../schemas/planner-day.schema';
+import { CardioDto, cardioSummary, cleanCardio } from './update-planner-exercise.dto';
 
 /**
  * `imageUrl` follows `ExerciseResponseDto`'s own convention — only assigned
@@ -19,6 +20,10 @@ export class PlannerEntryResponseDto {
   sets!: number;
   reps!: number;
   weight!: number | null;
+  /** Story 19-04 — `timed` entries carry `cardio` and a readable `summary`. */
+  kind!: 'sets' | 'timed';
+  cardio?: CardioDto;
+  summary?: string;
 
   static from(entry: PlannerEntry, exercise: ExerciseDocument): PlannerEntryResponseDto {
     const dto = new PlannerEntryResponseDto();
@@ -29,6 +34,12 @@ export class PlannerEntryResponseDto {
     dto.sets = entry.sets;
     dto.reps = entry.reps;
     dto.weight = entry.weight;
+    const cardio = cleanCardio(entry.cardio as CardioDto | null | undefined);
+    dto.kind = cardio ? 'timed' : 'sets';
+    if (cardio) {
+      dto.cardio = cardio;
+      dto.summary = cardioSummary(cardio);
+    }
     return dto;
   }
 }

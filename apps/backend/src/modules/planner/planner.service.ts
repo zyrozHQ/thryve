@@ -7,7 +7,7 @@ import { DatedPlansRepository } from './dated-plans.repository';
 import { DatedPlanResponseDto } from './dto/dated-plan-response.dto';
 import { CloneDayResponseDto, PlannerDayResponseDto, PlannerEntryResponseDto } from './dto/planner-day-response.dto';
 import { DatedPlanExerciseDto, DatedPlanSummaryDto, MakeRecurringResponseDto, MAX_DATED_PLAN_RANGE_DAYS } from './dto/set-dated-plan.dto';
-import { PlannerEntryUpdate } from './dto/update-planner-exercise.dto';
+import { cleanCardio, PlannerEntryUpdate } from './dto/update-planner-exercise.dto';
 import { PlannerRepository } from './planner.repository';
 import { PlannerEntry } from './schemas/planner-day.schema';
 
@@ -67,10 +67,12 @@ export class PlannerService {
     const entries: PlannerEntry[] = exercises.map((e) => ({
       _id: new Types.ObjectId(),
       exerciseId: new Types.ObjectId(e.exerciseId),
-      sets: e.sets,
-      reps: e.reps,
+      // Story 19-04 — a timed entry is 1 × minutes.
+      sets: e.cardio ? 1 : e.sets,
+      reps: e.cardio ? Math.round(e.cardio.minutes) : e.reps,
       weight: e.weight ?? null,
       addedAt: now,
+      cardio: cleanCardio(e.cardio),
     }));
     await this.datedPlansRepository.replace(date, entries);
     return this.findForDate(date);
@@ -173,7 +175,7 @@ export class PlannerService {
     this.findEntryOr404(entries, entryId, date);
 
     await this.ensureDatedPlan(date, entries);
-    const plan = await this.datedPlansRepository.updateEntry(date, entryId, updates);
+    const plan = await this.datedPlansRepository.updateEntry(date, entryId, normaliseUpdate(updates));
     const updated = plan?.entries.find((entry) => entry._id.toString() === entryId);
     if (!updated) throw new NotFoundException(`Planner entry ${entryId} not found for ${date}`);
     return this.resolveEntry(updated);
@@ -286,6 +288,7 @@ export class PlannerService {
         sets: entry.sets,
         reps: entry.reps,
         weight: entry.weight,
+        cardio: entry.cardio ?? null,
         addedAt: now,
       }));
     return { copies, skippedDuplicates: source.length - fresh.length, skippedHidden: fresh.length - copies.length };
@@ -313,6 +316,7 @@ export class PlannerService {
         sets: entry.sets,
         reps: entry.reps,
         weight: entry.weight,
+        cardio: entry.cardio ?? null,
         addedAt: entry.addedAt,
       })),
     );
@@ -399,7 +403,7 @@ export class PlannerService {
       throw new NotFoundException(`Planner entry ${entryId} not found`);
     }
 
-    const plannerDay = await this.repository.updateEntry(day, entryId, updates);
+    const plannerDay = await this.repository.updateEntry(day, entryId, normaliseUpdate(updates));
     const updatedEntry = plannerDay?.entries.find((entry) => entry._id.toString() === entryId);
     if (!updatedEntry) {
       throw new NotFoundException(`Planner entry ${entryId} not found for ${day}`);
@@ -425,4 +429,12 @@ export class PlannerService {
     const updated = await this.repository.removeEntry(day, entryId);
     if (!updated) throw new NotFoundException(`Planner entry ${entryId} not found for ${day}`);
   }
+}
+
+/** Story 19-04 — a timed entry is stored as 1 × minutes; `cardio: null` turns it back into sets. */
+function normaliseUpdate(updates: PlannerEntryUpdate): PlannerEntryUpdate {
+  if (updates.cardio === undefined) return updates;
+  const cardio = cleanCardio(updates.cardio);
+  if (!cardio) return { ...updates, cardio: null };
+  return { ...updates, cardio, sets: 1, reps: Math.round(cardio.minutes) };
 }

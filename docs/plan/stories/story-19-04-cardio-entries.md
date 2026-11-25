@@ -38,10 +38,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** entry kind and timed fields in weekly and dated plans; validation; copy paths (clone, make recurring, move).
-- [ ] **Web Task:** timed entry editor in the admin planner and date editor.
-- [ ] **iOS Task:** timed entry display in today's workout and day views.
-- [ ] **Testing Task:** backend e2e (create/edit timed, defaults for old entries, copies keep timed fields); admin Vitest; iOS view-model display tests.
+- [x] **Backend Task:** entry kind and timed fields in weekly and dated plans; validation; copy paths (clone, make recurring, move).
+- [x] **Web Task:** timed entry editor in the admin planner and date editor.
+- [x] **iOS Task:** timed entry display in today's workout and day views.
+- [x] **Testing Task:** backend e2e (create/edit timed, defaults for old entries, copies keep timed fields); admin Vitest; iOS view-model display tests.
 
 ---
 

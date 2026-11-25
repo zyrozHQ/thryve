@@ -39,10 +39,11 @@ export class PlannerRepository {
    * unlike `appendEntry`, there's nothing sensible to create here).
    */
   async updateEntry(day: DayOfWeek, entryId: string, updates: PlannerEntryUpdate): Promise<PlannerDayDocument | null> {
-    const setFields: Record<string, number> = {};
+    const setFields: Record<string, unknown> = {};
     if (updates.sets !== undefined) setFields['entries.$.sets'] = updates.sets;
     if (updates.reps !== undefined) setFields['entries.$.reps'] = updates.reps;
     if (updates.weight !== undefined) setFields['entries.$.weight'] = updates.weight;
+    if (updates.cardio !== undefined) setFields['entries.$.cardio'] = updates.cardio;
 
     // MongoDB rejects a literal empty `$set` — an all-omitted-fields PATCH
     // is a valid (if pointless) request, so just read back the entry as-is

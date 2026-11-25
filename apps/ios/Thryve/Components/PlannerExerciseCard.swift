@@ -119,12 +119,26 @@ struct PlannerExerciseCard: View {
                 editableStatGrid
                 doneButton
             } else {
+                // Story 19-04 — timed cardio is edited in the admin app or by
+                // the coach; the phone shows it.
+                if exercise.isTimed, let summary = exercise.summary {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("CARDIO")
+                            .font(.thryveLabelCaps)
+                            .foregroundStyle(Color.thryveOnSurfaceVariant)
+                        Text(summary)
+                            .font(.thryveBodyLarge)
+                            .foregroundStyle(Color.thryveOnSurface)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
                 Button {
                     beginEditing()
                 } label: {
                     statGrid
                 }
                 .buttonStyle(.plain)
+                }
 
                 if let onSwap {
                     HStack(spacing: Spacing.sm) {

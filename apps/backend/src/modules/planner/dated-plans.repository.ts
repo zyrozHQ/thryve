@@ -39,10 +39,11 @@ export class DatedPlansRepository {
   /** Story 17-02 — patches only the fields present; `null` if the date or
    * entry doesn't exist. */
   async updateEntry(date: string, entryId: string, updates: PlannerEntryUpdate): Promise<DatedPlanDocument | null> {
-    const setFields: Record<string, number> = {};
+    const setFields: Record<string, unknown> = {};
     if (updates.sets !== undefined) setFields['entries.$.sets'] = updates.sets;
     if (updates.reps !== undefined) setFields['entries.$.reps'] = updates.reps;
     if (updates.weight !== undefined) setFields['entries.$.weight'] = updates.weight;
+    if (updates.cardio !== undefined) setFields['entries.$.cardio'] = updates.cardio;
     if (Object.keys(setFields).length === 0) {
       return this.model.findOne({ date, 'entries._id': entryId }).exec();
     }

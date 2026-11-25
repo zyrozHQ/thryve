@@ -14,6 +14,46 @@ import { DayOfWeek } from '../../habits/schemas/habit.schema';
  * populates it automatically, the same convention `Habit.createdAt`/
  * `updatedAt` already uses for timestamp fields.
  */
+/** Story 19-04 — intervals within a timed entry ("6 × 1 min hard, 2 min easy"). */
+@Schema({ _id: false })
+export class CardioIntervals {
+  @Prop({ required: true })
+  rounds!: number;
+
+  @Prop({ required: true })
+  workMinutes!: number;
+
+  @Prop({ type: String })
+  workNote?: string;
+
+  @Prop({ required: true })
+  restMinutes!: number;
+
+  @Prop({ type: String })
+  restNote?: string;
+}
+const CardioIntervalsSchema = SchemaFactory.createForClass(CardioIntervals);
+
+/** Story 19-04 — a timed cardio entry. Optional fields are left absent, not null. */
+@Schema({ _id: false })
+export class Cardio {
+  @Prop({ required: true })
+  minutes!: number;
+
+  @Prop({ type: Number })
+  speedKmh?: number;
+
+  @Prop({ type: Number })
+  inclinePct?: number;
+
+  @Prop({ type: String })
+  zone?: string;
+
+  @Prop({ type: CardioIntervalsSchema })
+  intervals?: CardioIntervals;
+}
+export const CardioSchema = SchemaFactory.createForClass(Cardio);
+
 @Schema()
 export class PlannerEntry {
   _id!: Types.ObjectId;
@@ -35,6 +75,10 @@ export class PlannerEntry {
 
   @Prop({ required: true })
   addedAt!: Date;
+
+  /** Story 19-04 — set for a timed entry (`kind: 'timed'`); then sets/reps are 1 × minutes. */
+  @Prop({ type: CardioSchema, default: null })
+  cardio?: Cardio | null;
 }
 export const PlannerEntrySchema = SchemaFactory.createForClass(PlannerEntry);
 

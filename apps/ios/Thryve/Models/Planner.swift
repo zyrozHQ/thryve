@@ -16,6 +16,12 @@ struct PlannerExercise: Decodable, Identifiable, Hashable {
     let sets: Int
     let reps: Int
     let weight: Double?
+    /// Story 19-04 — "timed" for cardio; nil from an older backend (= sets).
+    var kind: String? = nil
+    /// Story 19-04 — "40 min · 5.5 km/h · 6% incline · Zone 2".
+    var summary: String? = nil
+
+    var isTimed: Bool { kind == "timed" }
 }
 
 /// Mirrors backend `PlannerDayResponseDto`.

@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { useRemovePlannerEntry, useUpdatePlannerEntry } from '../api';
-import type { PlanTarget, PlannerEntry, PlannerEntryUpdate } from '../types';
+import type { Cardio, PlanTarget, PlannerEntry, PlannerEntryUpdate } from '../types';
 
-export function formatTargets(entry: Pick<PlannerEntry, 'sets' | 'reps' | 'weight'>): string {
+export function formatTargets(entry: Pick<PlannerEntry, 'sets' | 'reps' | 'weight'> & { summary?: string }): string {
+  // Story 19-04 — a timed entry reads by its cardio summary.
+  if (entry.summary) return entry.summary;
   return `${entry.sets} × ${entry.reps}${entry.weight !== null ? ` · ${entry.weight} kg` : ''}`;
 }
 
@@ -21,6 +23,46 @@ function validate(sets: string, reps: string, weight: string): { changes?: Plann
   return { changes };
 }
 
+type CardioForm = Record<'minutes' | 'speedKmh' | 'inclinePct' | 'zone' | 'rounds' | 'workMinutes' | 'workNote' | 'restMinutes' | 'restNote', string>;
+
+function cardioForm(c?: Cardio): CardioForm {
+  const s = (v?: number | string) => (v === undefined ? '' : String(v));
+  return {
+    minutes: s(c?.minutes),
+    speedKmh: s(c?.speedKmh),
+    inclinePct: s(c?.inclinePct),
+    zone: c?.zone ?? '',
+    rounds: s(c?.intervals?.rounds),
+    workMinutes: s(c?.intervals?.workMinutes),
+    workNote: c?.intervals?.workNote ?? '',
+    restMinutes: s(c?.intervals?.restMinutes),
+    restNote: c?.intervals?.restNote ?? '',
+  };
+}
+
+/** Story 19-04 — the app's cardio rules; only filled fields are sent. */
+function validateCardio(f: CardioForm): { cardio?: Cardio; error?: string } {
+  const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
+  const minutes = num(f.minutes);
+  if (!minutes || minutes <= 0) return { error: 'Minutes must be above 0' };
+  const cardio: Cardio = { minutes };
+  const speed = num(f.speedKmh);
+  if (speed !== undefined) cardio.speedKmh = speed;
+  const incline = num(f.inclinePct);
+  if (incline !== undefined) cardio.inclinePct = incline;
+  if (f.zone.trim()) cardio.zone = f.zone.trim();
+  const rounds = num(f.rounds);
+  if (rounds !== undefined) {
+    const work = num(f.workMinutes);
+    const rest = num(f.restMinutes);
+    if (!work || rest === undefined) return { error: 'Intervals need work and rest minutes' };
+    cardio.intervals = { rounds, workMinutes: work, restMinutes: rest };
+    if (f.workNote.trim()) cardio.intervals.workNote = f.workNote.trim();
+    if (f.restNote.trim()) cardio.intervals.restNote = f.restNote.trim();
+  }
+  return { cardio };
+}
+
 /** `readOnly` (Story 17-05): a past date — no edit or remove. */
 export function PlannerEntryCard({ target, entry, readOnly = false }: { target: PlanTarget; entry: PlannerEntry; readOnly?: boolean }) {
   const update = useUpdatePlannerEntry(target);
@@ -30,10 +72,20 @@ export function PlannerEntryCard({ target, entry, readOnly = false }: { target: 
   const [reps, setReps] = useState(String(entry.reps));
   const [weight, setWeight] = useState(entry.weight === null ? '' : String(entry.weight));
   const [error, setError] = useState<string | null>(null);
+  const wasTimed = entry.kind === 'timed' || !!entry.cardio;
+  const [timed, setTimed] = useState(wasTimed);
+  const [cardio, setCardio] = useState<CardioForm>(cardioForm(entry.cardio));
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const result = validate(sets, reps, weight);
+    let result: { changes?: PlannerEntryUpdate; error?: string };
+    if (timed) {
+      const c = validateCardio(cardio);
+      result = c.cardio ? { changes: { cardio: c.cardio } } : { error: c.error };
+    } else {
+      result = validate(sets, reps, weight);
+      if (result.changes && wasTimed) result.changes = { cardio: null, ...result.changes };
+    }
     setError(result.error ?? null);
     if (!result.changes) return;
     try {
@@ -53,6 +105,13 @@ export function PlannerEntryCard({ target, entry, readOnly = false }: { target: 
         onChange={(e) => onChange(e.target.value)}
         className="w-16 rounded border border-zinc-300 px-1.5 py-1 text-sm"
       />
+    </label>
+  );
+
+  const textField = (label: string, value: string, onChange: (v: string) => void) => (
+    <label className="flex flex-col text-xs">
+      {label}
+      <input value={value} onChange={(e) => onChange(e.target.value)} className="w-28 rounded border border-zinc-300 px-1.5 py-1 text-sm" />
     </label>
   );
 
@@ -82,11 +141,29 @@ export function PlannerEntryCard({ target, entry, readOnly = false }: { target: 
       </div>
       {editing ? (
         <form onSubmit={save} className="space-y-1">
+          <label className="flex items-center gap-1 text-xs">
+            <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />
+            Timed (cardio)
+          </label>
+          {timed ? (
+            <div className="flex flex-wrap gap-1.5">
+              {field('Minutes', cardio.minutes, (v) => setCardio({ ...cardio, minutes: v }))}
+              {field('Speed (km/h)', cardio.speedKmh, (v) => setCardio({ ...cardio, speedKmh: v }))}
+              {field('Incline (%)', cardio.inclinePct, (v) => setCardio({ ...cardio, inclinePct: v }))}
+              {textField('Zone', cardio.zone, (v) => setCardio({ ...cardio, zone: v }))}
+              {field('Rounds', cardio.rounds, (v) => setCardio({ ...cardio, rounds: v }))}
+              {field('Work (min)', cardio.workMinutes, (v) => setCardio({ ...cardio, workMinutes: v }))}
+              {textField('Work note', cardio.workNote, (v) => setCardio({ ...cardio, workNote: v }))}
+              {field('Rest (min)', cardio.restMinutes, (v) => setCardio({ ...cardio, restMinutes: v }))}
+              {textField('Rest note', cardio.restNote, (v) => setCardio({ ...cardio, restNote: v }))}
+            </div>
+          ) : (
           <div className="flex gap-1.5">
             {field('Sets', sets, setSets)}
             {field('Reps', reps, setReps)}
             {field('Weight (kg)', weight, setWeight)}
           </div>
+          )}
           {error && <p className="text-xs text-red-600">{error}</p>}
           <div className="flex gap-2 text-xs">
             <button type="submit" disabled={update.isPending} className="rounded bg-zinc-900 px-2 py-1 text-white">

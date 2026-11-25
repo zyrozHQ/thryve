@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsEnum, IsIn, IsInt, IsMongoId, IsNumber, IsOptional, IsPositive, Matches, ValidateNested } from 'class-validator';
 import { DayOfWeek } from '../../habits/schemas/habit.schema';
+import { CardioDto } from './update-planner-exercise.dto';
 
 /** Story 17-01 — `:date` path param. The format check rejects anything that
  * isn't zero-padded `YYYY-MM-DD`; `parseDateString` then rejects impossible
@@ -28,6 +29,12 @@ export class DatedPlanExerciseDto {
   @IsNumber()
   @IsPositive()
   weight?: number;
+
+  /** Story 19-04 — a timed cardio entry. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CardioDto)
+  cardio?: CardioDto;
 }
 
 export const MAX_DATED_PLAN_EXERCISES = 30;

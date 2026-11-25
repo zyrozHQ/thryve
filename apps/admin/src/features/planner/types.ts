@@ -19,6 +19,19 @@ export interface PlannerEntry {
   sets: number;
   reps: number;
   weight: number | null;
+  /** Story 19-04 — timed cardio entries. */
+  kind?: 'sets' | 'timed';
+  cardio?: Cardio;
+  summary?: string;
+}
+
+/** Story 19-04 — a timed cardio entry. */
+export interface Cardio {
+  minutes: number;
+  speedKmh?: number;
+  inclinePct?: number;
+  zone?: string;
+  intervals?: { rounds: number; workMinutes: number; workNote?: string; restMinutes: number; restNote?: string };
 }
 
 export interface PlannerDay {
@@ -30,6 +43,8 @@ export interface PlannerEntryUpdate {
   sets?: number;
   reps?: number;
   weight?: number;
+  /** Story 19-04 — `null` turns a timed entry back into sets. */
+  cardio?: Cardio | null;
 }
 
 /** Story 17-05 — what a planner editor edits: a weekday's weekly plan, or

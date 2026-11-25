@@ -12,6 +12,11 @@ struct TodayWorkoutExercise: Decodable, Identifiable, Hashable {
     let reps: Int
     let weight: Double?
     let isDone: Bool
+    /// Story 19-04 — a timed cardio entry and its readable summary.
+    var kind: String? = nil
+    var summary: String? = nil
+
+    var isTimed: Bool { kind == "timed" }
 }
 
 /// Mirrors backend `TodayWorkoutSessionResponseDto`. No "workout name"/

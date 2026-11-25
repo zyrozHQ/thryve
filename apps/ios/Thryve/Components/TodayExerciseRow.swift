@@ -98,7 +98,26 @@ struct TodayExerciseRow: View {
 
     // MARK: - SETS / REPS / TARGET
 
+    @ViewBuilder
     private var statGrid: some View {
+        // Story 19-04 — a timed cardio entry shows how to do it instead of sets × reps.
+        if exercise.isTimed, let summary = exercise.summary {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("CARDIO")
+                    .font(.custom("JetBrainsMono-Bold", size: 10))
+                    .foregroundStyle(Color.thryveOnSurfaceVariant)
+                Text(summary)
+                    .font(.thryveBodyLarge)
+                    .foregroundStyle(Color.thryvePrimaryFixedDim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            setsGrid
+        }
+    }
+
+    private var setsGrid: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             stat(label: "SETS", value: Text("\(exercise.sets)"))
             stat(label: "REPS", value: Text("\(exercise.reps)"))
