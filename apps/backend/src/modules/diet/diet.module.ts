@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AdminFoodsController } from './admin-foods.controller';
+import { AdminFoodsService } from './admin-foods.service';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AdminDietPlansController, DietPlansController } from './diet-plans.controller';
 import { DietPlansRepository } from './diet-plans.repository';
@@ -21,8 +23,8 @@ import { MealLog, MealLogSchema } from './schemas/meal-log.schema';
       { name: MealLog.name, schema: MealLogSchema },
     ]),
   ],
-  controllers: [FoodsController, DietPlansController, AdminDietPlansController],
-  providers: [FoodsService, FoodsRepository, DietPlansService, DietPlansRepository, MealLogsRepository],
+  controllers: [FoodsController, DietPlansController, AdminDietPlansController, AdminFoodsController],
+  providers: [FoodsService, FoodsRepository, DietPlansService, DietPlansRepository, MealLogsRepository, AdminFoodsService],
   exports: [FoodsService, FoodsRepository, DietPlansService],
 })
 export class DietModule {}

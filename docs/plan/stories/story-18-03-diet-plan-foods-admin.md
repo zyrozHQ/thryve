@@ -38,9 +38,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** admin food create/edit (records `editedFields`), unknown-foods aggregation.
-- [ ] **Web Task:** Diet nav; Plan page (default, weekdays, calendar, meal editor); Foods page (list, search, filters, edit form, unknown list); Rules page.
-- [ ] **Testing Task:** backend e2e for food writes and unknown aggregation; admin Vitest tests for the meal editor, food edit and rules.
+- [x] **Backend Task:** admin food create/edit (records `editedFields`), unknown-foods aggregation.
+- [x] **Web Task:** Diet nav; Plan page (default, weekdays, calendar, meal editor); Foods page (list, search, filters, edit form, unknown list); Rules page.
+- [x] **Testing Task:** backend e2e for food writes and unknown aggregation; admin Vitest tests for the meal editor, food edit and rules.
 
 ---
 

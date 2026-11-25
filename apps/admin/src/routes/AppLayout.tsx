@@ -30,6 +30,9 @@ export function AppLayout() {
           <NavLink to="/media-suggestions" className={linkClass}>
             Media suggestions
           </NavLink>
+          <NavLink to="/diet" className={linkClass}>
+            Diet
+          </NavLink>
           <select
             aria-label="Instance"
             value={instance}

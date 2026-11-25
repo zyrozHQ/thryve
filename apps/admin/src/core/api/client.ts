@@ -47,7 +47,7 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
 /** The only place raw `fetch` lives. Returns the whole `{ data, meta }`
  * envelope. */
 async function apiRequest<T>(
-  method: 'GET' | 'PATCH' | 'POST' | 'DELETE',
+  method: 'GET' | 'PATCH' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   options: RequestOptions & { body?: unknown } = {},
 ): Promise<ApiSuccess<T>> {
@@ -77,6 +77,11 @@ export function apiGet<T>(path: string, options: RequestOptions = {}): Promise<A
 
 export function apiPatch<T>(path: string, body: unknown): Promise<ApiSuccess<T>> {
   return apiRequest<T>('PATCH', path, { body });
+}
+
+/** Story 18-03 — the diet plan and rules are replaced whole. */
+export function apiPut<T>(path: string, body: unknown): Promise<ApiSuccess<T>> {
+  return apiRequest<T>('PUT', path, { body });
 }
 
 export function apiPost<T>(path: string, body?: unknown): Promise<ApiSuccess<T>> {

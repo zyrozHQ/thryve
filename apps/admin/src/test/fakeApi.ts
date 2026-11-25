@@ -41,7 +41,47 @@ export interface FakeSuggestion {
   checkedAt: string;
 }
 
+/** Story 18-03 — the diet API's state in the fake. */
+export interface FakeDietOption {
+  label: string;
+  description: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+export interface FakeDietMeal {
+  id?: string;
+  time: string;
+  name: string;
+  options: FakeDietOption[];
+  prepNote?: string | null;
+}
+export interface FakeFood {
+  id: string;
+  name: string;
+  aliases: string[];
+  source: string;
+  sourceCode: string | null;
+  per100g: { kcal: number; protein: number; carbs: number; fat: number; fibre: number };
+  servings: { unit: string; grams: number }[];
+  defaultServing: string | null;
+  needsReview: boolean;
+  reviewReasons: string[];
+  editedFields: string[];
+}
+export interface FakeDiet {
+  defaultPlan?: FakeDietMeal[] | null;
+  weekdays?: Record<string, FakeDietMeal[]>;
+  dates?: Record<string, FakeDietMeal[]>;
+  rules?: string[];
+  foods?: FakeFood[];
+  unknownFoods?: { name: string; count: number; lastDate: string }[];
+}
+
 interface FakeApiOptions {
+  /** Story 18-03 — diet plan, rules and food table. */
+  diet?: FakeDiet;
   /** Story 13-07 — imported media suggestions. */
   suggestions?: FakeSuggestion[];
   /** Story 13-05 — the weekly plan, by day (`mon`…`sun`). */
@@ -98,6 +138,81 @@ export function fakeApi(options: FakeApiOptions = {}) {
   const planner: Record<string, FakePlannerEntry[]> = options.planner ?? {};
   const datedPlans: Record<string, FakePlannerEntry[]> = options.datedPlans ?? {};
   const suggestions: FakeSuggestion[] = options.suggestions ?? [];
+  const puts: { path: string; body?: Record<string, unknown> }[] = [];
+  const diet = {
+    defaultPlan: options.diet?.defaultPlan ?? null,
+    weekdays: options.diet?.weekdays ?? {},
+    dates: options.diet?.dates ?? {},
+    rules: options.diet?.rules ?? [],
+    foods: options.diet?.foods ?? [],
+    unknownFoods: options.diet?.unknownFoods ?? [],
+  };
+  let nextMealId = 1;
+  const withIds = (meals: FakeDietMeal[]) =>
+    meals
+      .map((m) => ({ ...m, id: m.id ?? `meal-${nextMealId++}`, prepNote: m.prepNote ?? null }))
+      .sort((a, b) => a.time.localeCompare(b.time));
+
+  /** Story 18-03 — the diet routes, mirroring the server's rules. */
+  function dietRoute(url: URL, method: string, body?: Record<string, unknown>): Response | undefined {
+    const p = url.pathname;
+    if (p === '/api/admin/diet/plans' && method === 'GET') {
+      return json(200, {
+        data: {
+          default: diet.defaultPlan ? { kind: 'default', key: 'default', meals: withIds(diet.defaultPlan) } : null,
+          weekdays: Object.entries(diet.weekdays).map(([day, meals]) => ({ kind: 'weekday', key: day, day, meals: withIds(meals) })),
+          dates: Object.entries(diet.dates).map(([date, meals]) => ({ kind: 'date', key: date, date, meals: withIds(meals) })),
+        },
+      });
+    }
+    const plan = p.match(/^\/api\/admin\/diet\/(default|weekdays\/(\w+)|dates\/([\d-]+))$/);
+    if (plan && method === 'PUT') {
+      puts.push({ path: p, body });
+      const meals = withIds((body?.meals as FakeDietMeal[]) ?? []);
+      if (plan[1] === 'default') diet.defaultPlan = meals;
+      else if (plan[2]) diet.weekdays[plan[2]] = meals;
+      else if (plan[3]) diet.dates[plan[3]] = meals;
+      return json(200, { data: { kind: plan[2] ? 'weekday' : plan[3] ? 'date' : 'default', key: plan[2] ?? plan[3] ?? 'default', meals } });
+    }
+    if (plan && method === 'DELETE') {
+      deletes.push(p);
+      if (plan[2]) delete diet.weekdays[plan[2]];
+      if (plan[3]) delete diet.dates[plan[3]];
+      return new Response(null, { status: 204 });
+    }
+    if (p === '/api/diet/rules') return json(200, { data: { rules: diet.rules } });
+    if (p === '/api/admin/diet/rules' && method === 'PUT') {
+      puts.push({ path: p, body });
+      diet.rules = (body?.rules as string[]) ?? [];
+      return json(200, { data: { rules: diet.rules } });
+    }
+    if (p === '/api/admin/diet/unknown-foods') return json(200, { data: diet.unknownFoods });
+    if (p === '/api/admin/diet/foods' && method === 'GET') {
+      const search = (url.searchParams.get('search') ?? '').toLowerCase();
+      const review = url.searchParams.get('needsReview') === 'true';
+      const found = diet.foods
+        .filter((f) => !review || f.needsReview)
+        .filter((f) => !search || f.name.toLowerCase().includes(search) || f.aliases.some((a) => a.toLowerCase().includes(search)))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      return json(200, { data: found });
+    }
+    if (p === '/api/admin/diet/foods' && method === 'POST') {
+      posts.push({ path: p, body });
+      const food = { id: `food-${diet.foods.length + 1}`, source: 'custom', sourceCode: null, needsReview: false, reviewReasons: [], editedFields: [], defaultServing: null, ...(body as object) } as unknown as FakeFood;
+      diet.foods.push(food);
+      return json(201, { data: food });
+    }
+    const foodId = p.match(/^\/api\/admin\/diet\/foods\/([^/]+)$/);
+    if (foodId && method === 'PATCH') {
+      patches.push({ id: foodId[1], body: body ?? {} });
+      const food = diet.foods.find((f) => f.id === foodId[1]);
+      if (!food) return json(404, { title: 'Not Found', status: 404, detail: 'Not found' });
+      Object.assign(food, body);
+      if (body?.needsReview === false) food.reviewReasons = [];
+      return json(200, { data: food });
+    }
+    return undefined;
+  }
 
   /** Mirrors the server: a URL with "bad" fails the re-check; a filled field
    * needs `replace`. */
@@ -149,6 +264,10 @@ export function fakeApi(options: FakeApiOptions = {}) {
     }
     if (url.pathname === '/api/admin/ping') return json(200, { data: { status: 'ok' } });
     if (options.revoked) return unauthorized;
+    const method = (init?.method ?? 'GET').toUpperCase();
+    const dietBody = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : undefined;
+    const dietResponse = dietRoute(url, method, dietBody);
+    if (dietResponse) return dietResponse;
     if (url.pathname === '/api/admin/exercises/stats') return json(200, { data: stats });
     // Story 17-05 — `/planner/dates…`, mirroring the server's rules: the
     // effective plan is the date's one-time plan, else its weekday's; the
@@ -447,6 +566,8 @@ export function fakeApi(options: FakeApiOptions = {}) {
     patches,
     posts,
     deletes,
+    puts,
+    diet,
     planner,
     datedPlans,
     /** Query params of the most recent call to `path`. */

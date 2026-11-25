@@ -4,6 +4,9 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { ExerciseEditPage } from '@/features/exercises/ExerciseEditPage';
 import { ExercisesPage } from '@/features/exercises/ExercisesPage';
 import { NewExercisePage } from '@/features/exercises/NewExercisePage';
+import { DietPlanPage } from '@/features/diet/DietPlanPage';
+import { FoodsPage } from '@/features/diet/FoodsPage';
+import { RulesPage } from '@/features/diet/RulesPage';
 import { MediaSuggestionsPage } from '@/features/media/MediaSuggestionsPage';
 import { CalendarPage } from '@/features/planner/CalendarPage';
 import { PlannerPage } from '@/features/planner/PlannerPage';
@@ -31,6 +34,9 @@ export function AppRoutes() {
         <Route path="/planner" element={<PlannerPage />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/media-suggestions" element={<MediaSuggestionsPage />} />
+        <Route path="/diet" element={<DietPlanPage />} />
+        <Route path="/diet/foods" element={<FoodsPage />} />
+        <Route path="/diet/rules" element={<RulesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
