@@ -22,6 +22,10 @@ final class AppEnvironment {
     let weightLogRepository: WeightLogRepository
     let habitSweepRepository: HabitSweepRepository
     let datedPlanRepository: DatedPlanRepository
+    /// Story 18-04 — the Diet tab.
+    let dietRepository: DietRepository
+    let mealReminderScheduler: MealReminderScheduler
+    let mealReminderSettingsStore: MealReminderSettingsStore
     private let foregroundNotificationPresenter = ForegroundNotificationPresenter()
 
     init() {
@@ -43,6 +47,9 @@ final class AppEnvironment {
         weightLogRepository = APIWeightLogRepository(apiClient: client)
         habitSweepRepository = APIHabitSweepRepository(apiClient: client)
         datedPlanRepository = APIDatedPlanRepository(apiClient: client)
+        dietRepository = APIDietRepository(apiClient: client)
+        mealReminderScheduler = LocalMealReminderScheduler(notificationPermissionRepository: notificationPermissionRepository)
+        mealReminderSettingsStore = UserDefaultsMealReminderSettingsStore()
         // `delegate` is weak — this environment lives for the whole app, so
         // it keeps the presenter alive.
         UNUserNotificationCenter.current().delegate = foregroundNotificationPresenter

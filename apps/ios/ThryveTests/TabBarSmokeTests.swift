@@ -6,8 +6,14 @@ import XCTest
 /// plain data (see its own doc comment) so the tab bar's order/icons/titles
 /// are testable without a UI-testing framework.
 final class TabBarSmokeTests: XCTestCase {
-    func testFourTabsInCorrectOrder() {
-        XCTAssertEqual(AppTab.allCases, [.workout, .habits, .library, .progress])
+    // Story 18-04 — Diet sits between Habits and Library.
+    func testFiveTabsInCorrectOrder() {
+        XCTAssertEqual(AppTab.allCases, [.workout, .habits, .diet, .library, .progress])
+    }
+
+    func testDietTabTitleAndIcon() {
+        XCTAssertEqual(AppTab.diet.title, "Diet")
+        XCTAssertEqual(AppTab.diet.systemImage, "fork.knife")
     }
 
     func testWorkoutIsFirstAndDefault() {

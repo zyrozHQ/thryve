@@ -42,9 +42,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **iOS Task:** fifth tab; Diet view with date control, meal list, totals header, Get ready card, Food rules card, states.
-- [ ] **iOS Task:** meal reminders (schedule, toggle, clean-up).
-- [ ] **Testing Task:** view-model tests (today default, date navigation, read-only off today, prep card source, empty/error states) and reminder scheduling tests.
+- [x] **iOS Task:** fifth tab; Diet view with date control, meal list, totals header, Get ready card, Food rules card, states.
+- [x] **iOS Task:** meal reminders (schedule, toggle, clean-up).
+- [x] **Testing Task:** view-model tests (today default, date navigation, read-only off today, prep card source, empty/error states) and reminder scheduling tests.
 
 ---
 

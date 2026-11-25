@@ -185,6 +185,13 @@ struct Endpoint {
 
     static let todayWorkoutSession = Endpoint(path: "workout-sessions/today", method: .get)
 
+    /// Story 18-04 — one date's effective diet plan ("YYYY-MM-DD").
+    static func dietDay(date: String) -> Endpoint {
+        Endpoint(path: "diet/days/\(date)", method: .get)
+    }
+
+    static let dietRules = Endpoint(path: "diet/rules", method: .get)
+
     static func setWorkoutExerciseDone(exerciseId: String, isDone: Bool) throws -> Endpoint {
         let body = try JSONEncoder().encode(SetWorkoutExerciseDoneRequest(isDone: isDone))
         return Endpoint(path: "workout-sessions/today/exercises/\(exerciseId)", method: .patch, body: body)

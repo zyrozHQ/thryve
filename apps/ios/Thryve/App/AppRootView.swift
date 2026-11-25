@@ -41,7 +41,10 @@ struct AppRootView: View {
                     habitReminderScheduler: appEnvironment.habitReminderScheduler,
                     weightLogRepository: appEnvironment.weightLogRepository,
                     cameraPermissionRepository: appEnvironment.cameraPermissionRepository,
-                    datedPlanRepository: appEnvironment.datedPlanRepository
+                    datedPlanRepository: appEnvironment.datedPlanRepository,
+                    dietRepository: appEnvironment.dietRepository,
+                    mealReminderScheduler: appEnvironment.mealReminderScheduler,
+                    mealReminderSettingsStore: appEnvironment.mealReminderSettingsStore
                 )
             }
         }

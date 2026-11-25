@@ -9,6 +9,7 @@ import Foundation
 enum AppTab: CaseIterable, Hashable {
     case workout
     case habits
+    case diet
     case library
     case progress
 
@@ -16,6 +17,7 @@ enum AppTab: CaseIterable, Hashable {
         switch self {
         case .workout: "Workout"
         case .habits: "Habits"
+        case .diet: "Diet"
         case .library: "Library"
         case .progress: "Progress"
         }
@@ -26,6 +28,7 @@ enum AppTab: CaseIterable, Hashable {
         switch self {
         case .workout: "dumbbell.fill" // fitness_center
         case .habits: "checkmark.circle.fill" // check_circle
+        case .diet: "fork.knife" // Story 18-04
         case .library: "books.vertical.fill" // menu_book
         case .progress: "chart.line.uptrend.xyaxis" // insights
         }

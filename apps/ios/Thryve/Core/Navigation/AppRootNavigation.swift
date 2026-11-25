@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Top-level navigation: the 4-tab bottom bar. Workout is first, so it's the
+/// Top-level navigation: the 5-tab bottom bar (Diet added in Story 18-04). Workout is first, so it's the
 /// active/default tab on launch (Criterion 2).
 struct AppRootNavigation: View {
     /// Threaded down to the Progress tab's "Clear Cache" utility — see
@@ -34,6 +34,10 @@ struct AppRootNavigation: View {
     let cameraPermissionRepository: CameraPermissionRepository
     /// Threaded down to the Dashboard and Today's list (Story 17-02).
     let datedPlanRepository: DatedPlanRepository
+    /// Story 18-04 — the Diet tab.
+    let dietRepository: DietRepository
+    let mealReminderScheduler: MealReminderScheduler
+    let mealReminderSettingsStore: MealReminderSettingsStore
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -71,6 +75,12 @@ struct AppRootNavigation: View {
                 habitRepository: habitRepository,
                 reminderScheduler: habitReminderScheduler,
                 notificationPermissionRepository: notificationPermissionRepository
+            )
+        case .diet:
+            DietView(
+                dietRepository: dietRepository,
+                reminderScheduler: mealReminderScheduler,
+                reminderSettings: mealReminderSettingsStore
             )
         // `LibraryView` no longer owns its own `NavigationStack` (Story
         // 05-02) — it's provided here so the tab root still gets one, while
