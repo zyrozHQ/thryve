@@ -14,11 +14,12 @@ The brand personality (per the "Thryve Habbit" design system) is **tactical, pre
 
 - **First launch only:** Splash → Onboarding (Physical Baseline & Weight Goals → Health Sync) → Dashboard.
 - **Every subsequent launch:** Splash → straight to Dashboard. Onboarding is a one-time setup, not shown again.
-- **Primary navigation:** a 4-tab bottom bar (iOS tab-view style), confirmed from the Dashboard screen source:
+- **Primary navigation:** a 5-tab bottom bar (iOS tab-view style) — four confirmed from the Dashboard screen source, plus **Diet** (added 2026-11-25, Epic 18):
   1. **Workout** (`fitness_center`) — the Dashboard/gym home; active by default.
   2. **Habits** (`check_circle`) — daily habit tracking.
-  3. **Library** (`menu_book`) — the exercise library.
-  4. **Progress** (`insights`) — performance & settings.
+  3. **Diet** (fork-and-knife) — the day's diet plan and today's food log *(added 2026-11-25, Epic 18; see pillar 7 below)*.
+  4. **Library** (`menu_book`) — the exercise library.
+  5. **Progress** (`insights`) — performance & settings.
 
 ### Sitemap
 
@@ -30,13 +31,14 @@ flowchart TD
 
     App --> Splash["Splash Screen"]
     App --> Onboarding["Onboarding<br>first launch only"]
-    App --> Main["Main App<br>4-tab bottom navigation"]
+    App --> Main["Main App<br>5-tab bottom navigation"]
 
     Onboarding --> OB1["1. Physical Baseline<br>and Weight Goals"]
     OB1 --> OB2["2. Health Sync"]
 
     Main --> Workout["Workout tab"]
     Main --> Habits["Habits tab"]
+    Main --> Diet["Diet tab"]
     Main --> Library["Library tab"]
     Main --> Progress["Progress tab"]
 
@@ -47,6 +49,9 @@ flowchart TD
 
     Habits --> HabitsList["Icon-Anchored List<br>manage habits"]
     HabitsList --> EditHabit["Edit / Create Habit"]
+
+    Diet --> DietDay["Diet day view<br>any date, today loggable"]
+    DietDay --> LogFood["Log what I ate<br>review and save"]
 
     Library --> LibraryList["Exercise Library<br>browse and search"]
     LibraryList --> ExDetail
@@ -74,10 +79,11 @@ flowchart TD
     end
     OB2 --> Dash
 
-    subgraph TABS["4-Tab Bottom Navigation"]
+    subgraph TABS["5-Tab Bottom Navigation"]
         direction LR
         Dash[["Workout tab<br>(Dashboard)"]]
         HabitsHome[["Habits tab<br>(Icon-Anchored List)"]]
+        DietHome[["Diet tab<br>(day view, date control)"]]
         LibraryHome[["Library tab<br>(Exercise Library)"]]
         ProgressHome[["Progress tab<br>(Settings)"]]
     end
@@ -90,6 +96,8 @@ flowchart TD
     HabitsHome -->|"tap a habit, or tap +"| EditHabit["Edit / Create Habit"]
 
     LibraryHome -->|"tap an exercise"| ExDetail
+
+    DietHome -->|"today: Log what I ate"| LogFood["Review items<br>(on-device parsing,<br>backend macros)"]
 
     ProgressHome --> Planner["Exercise Planner<br>(pick a weekday,<br>build its exercise list)"]
     ProgressHome --> Diary["Workout Ledger<br>/ History"]
@@ -158,6 +166,7 @@ Four things this map can't show inline, worth calling out:
   - **Add-exercise flow** *(designed in this pass — was previously an unconfirmed "presumably pulls from the Library"; full behavior, edge cases, and acceptance criteria in [`docs/spec/spec.md`](spec.md#04--exercise-planner-add-exercise-flow))*: the floating **+** button (bottom-right) pushes the **Exercise Library** on top of the Planner as a stacked screen, not a tab switch. Selecting an exercise there and confirming its context-sensitive add CTA (see below) inserts it at the **end** of the selected day's list with placeholder values (**3 sets / 10 reps / — weight**, edited afterward via the inline edit above) and returns to the **Library list** so the user can keep adding more in the same visit; a back button returns to the Planner when done. **Duplicates are blocked** at the CTA before the tap, not after.
   - **Clone from another day** *(added 2026-10-08, release v1.1 — full spec in [`docs/spec/spec.md`](spec.md#14-01--clone-a-days-plan))*: a "Clone from…" action on the selected day copies another day's exercises (with sets/reps/weight) to the end of it, skipping exercises it already has; the admin's weekly planner offers the same.
   - **One-time plans** *(added 2026-11-18, Epic 17 — full specs in [`docs/spec/spec.md`](spec.md#17-01--one-time-workout-for-a-date) §17-01–17-05)*: on top of the weekly plan, any **date** can have its own exercise list that **replaces** that weekday's plan for that date only (an empty one is a rest day). Planned from the Dashboard week strip ("Plan this day"), the admin app's Calendar, or `/recommend-exercise`; shown with a "One-time plan" label; Reset to weekly plan, Move to…, and Make it recurring (copy into a weekday). Epic 15's today-only changes edit today's one-time plan.
+  - **Cardio entries** *(added 2026-11-25, Epic 19 — [`docs/spec/spec.md`](spec.md#19-04--cardio-entries-in-the-plan))*: a plan entry can be **timed** (minutes, speed, incline, zone note, intervals) instead of sets × reps × weight; written from the admin app or by Claude, shown and marked done on the iPhone.
   - This screen keeps the **Progress** tab highlighted in the bottom nav even though its content is workout-related — consistent with being a nested settings/tools screen, not a tab root of its own.
 
 ### 2. Habit Tracking
@@ -176,6 +185,7 @@ Four things this map can't show inline, worth calling out:
   - Footer actions: solid cyan **SAVE CHANGES**, and an outlined red **DELETE HABIT** *(confirmed this pass; full spec in [`docs/spec/spec.md`](spec.md#08--habits-tab-gap-closing))* — hidden entirely in create mode, shown only when editing an existing habit; tapping it prompts for confirmation before actually deleting (irreversible — the habit's full history/streak goes with it), same controlled-CTA pattern as the Exercise Detail screen's "Add to Current Workout."
 
 - **One-time habits** *(added 2026-11-18, Epic 17 — full spec in [`docs/spec/spec.md`](spec.md#17-03--one-time-habits))*: a third schedule, **One time** + a date. Due only that date, alongside the recurring habits; no streak; its own "One time" group in the Habits list; can be made recurring (17-04).
+- **Notes and groups** *(added 2026-11-25, Epic 19 — [`docs/spec/spec.md`](spec.md#19-01--habit-notes--groups))*: each habit can carry a short note ("3.5 L", "with lunch") and a group (Daily, Supplements, Health, Other); due list and Habits list are grouped. Habits are also managed from the admin app and by Claude (19-02, 19-05); a steps habit can tick itself from Apple Health (19-06, optional). Habits stay done / not done.
 
 ### 3. Onboarding
 *(Confirmed order per source: Physical Baseline is **Step 01/02**, so it comes first — reversed from the original guess in this doc.)*
@@ -198,6 +208,7 @@ Four things this map can't show inline, worth calling out:
   - **Profile card** — avatar photo, user's name (e.g. "Alex Thorne") with an inline edit affordance.
   - An unlabeled tools group: **Exercise Planner** (→ the Refined Monolith Planner above) and **Workout Diary** (→ presumably the Workout Ledger / History pillar item), both simple chevron nav rows.
     - **Weight Log** *(added 2026-09-29, full spec in [`docs/spec/spec.md`](spec.md#11-01--log-todays-weight))*: a third tools-group row opening a Weight Log screen — log today's weight in kg (one entry per day, editable only today, synced to the profile's current weight), with past entries listed read-only below. A Dashboard trend comes later.
+    - **Goal & weekly checkpoints** *(added 2026-11-25, Epic 19 — [`docs/spec/spec.md`](spec.md#19-03--goal--weekly-checkpoints))*: a dated weight goal with weekly target weights, set from the admin app or by Claude; the Dashboard weight card shows the target line and "On track" / "N kg behind"; a weigh-in-day reminder; waist (cm) logged on the Weight Log screen.
   - **Data & Sync** section — an Apple Health Sync toggle (on), mirroring the sync set up during onboarding.
   - **Account** section — a Notifications nav row.
   - Several list slots are present as empty/commented-out placeholders (extra Tools item, extra Data & Sync item, extra Account items — one comment explicitly says "Log Out") — reserved spots for settings not designed yet.
@@ -216,7 +227,14 @@ Four things this map can't show inline, worth calling out:
 - **Exercise browser:** the whole 5,125-exercise catalog with search, body-part filter, and **Missing image / Missing video / Missing both** filters with counts (320 / 2,131 / 271 at the time of writing).
 - **Edit** any field with image/video preview; media must be a direct https image or MP4 URL (what the iOS player can show). **Add** custom exercises; **hide/unhide** exercises (soft delete — existing plans keep rendering them).
 - **Plan the week** from the laptop, on the same Planner data as the app.
+- **Diet, habits, goal and cardio** *(added 2026-11-25, Epics 18–19)*: the admin app (and Claude, through the coach skill) is where the diet plan, food table, food rules, habits, the weight goal and cardio sessions are set up; the iPhone tracks them.
 - **Filling missing media without web search:** a `media-report` script exports what's missing to CSV, the owner fills in URLs, `media-import` validates them into a **suggestions queue**, and the owner approves or rejects each in the admin. Hand edits and approvals survive a dataset re-seed.
+
+### 7. Diet *(added 2026-11-25, Epic 18 — full specs in [`docs/spec/spec.md`](spec.md#18-01--food-table--meal-macros) §18-01–18-06)*
+- **Diet tab** (fifth tab, between Habits and Library): the diet plan for any date, today by default. A date control (previous / next, **Today**) moves between dates; **only today can be logged**, every other date is read-only (past: what was logged; future: the plan, for errands).
+- **A day** shows its meals in time order, each with one or more options (e.g. vegetarian / non-vegetarian: what to eat, planned kcal and protein), the day's planned totals, a **Get ready** card with the next day's prep notes ("Soak black chana tonight"), and the **Food rules**. Meal reminders 10 minutes before each meal.
+- **The plan** has three layers like workouts: a default day, weekday plans, date plans (date > weekday > default, each replacing the whole day). It is written by the admin app and Claude, not on the phone.
+- **Logging today:** **Ate as planned** (pick the option) or **Log what I ate** — type or dictate "2 egg whites, 2 whole eggs, 2 dosa and sambar"; Apple's **on-device model** turns it into a list of foods (no paid AI service, no numbers from the model); the **backend food table** (seeded from the Indian Nutrient Databank and USDA FoodData Central) turns it into kcal, protein, carbs and fat; review, then save. Unknown foods are saved without numbers and fixed later in the admin. Extras for food outside the plan. The header shows planned vs actual.
 
 ## Core user loops
 

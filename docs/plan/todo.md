@@ -9,11 +9,12 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 - **Epic 16 (2026-10-20):** 16-01..16-05 live-verified locally (admin and iPhone; iOS 242/242 on device). **Current: 16-06 production switch-over** — production `exercises` backed up (`backups/exercises-2026-10-20`, 5,125 docs), `check:exercise-refs -- --catalog` `ok: true`; deploying `main`, then seeding production from this Mac (`dataset/` stays uncommitted by owner decision). See `docs/workflow/16-01`..`16-06`.
 - **Epic 17 — One-time Plans (2026-11-18): complete** — 17-01..17-05 built test-first and live-verified by the owner on the iPhone and the admin against the **local** backend (dev database, dev tunnel); logs `docs/workflow/17-01`..`17-05`. Committed in `6bbe5e7` and released as **1.2.0** (tag `v1.2.0`); whether it is deployed to production isn't recorded here. Production needs the backend and a new iOS build **together** (the 1.1.0 app can't read one-time habits). Epic 15 is delivered through 17-02 (today's edits happen in the date editor). Open: intermittent backend e2e timeouts seen today (see 17-05's log). **Current after that: 16-06 production switch-over**, paused — production already shows Lyfta names/images, so verify its state first.
 - **Epic 14 — Planner Enhancements (2026-11-25): complete** — 14-01 Clone a Day's Plan (`POST /planner/:day/clone-from/:sourceDay`, iPhone CLONE FROM…, admin Clone from…) built test-first and live-verified by the owner on the iPhone and the admin against the local backend; log `docs/workflow/14-01-clone-day-plan.md`. **Not committed or deployed yet**; the iPhone action needs a new iOS build. Epic 15 closed 2026-11-18 (owner's call, delivered through 17-02). 13-08 and 13-09 were committed in `c62927c` but have no workflow log and are still unchecked.
+- **Epics 18–19 planned (2026-11-25)** from the owner's 11-week fat-loss plan (25 Nov 2026 – 12 Feb 2027): **Epic 18 — Diet Plan & Food Logging** (new Diet tab; plan written by the admin app and Claude; today-only logging, free text read by Apple's on-device model, macros from a backend food table seeded from INDB + USDA; no paid AI) and **Epic 19 — Plan from the Admin** (habit notes/groups, admin habits, goal with weekly checkpoints, cardio entries, coach skill). Principle: Claude and the admin plan, the iPhone tracks. **Next: 18-01**, then 18-02 → 18-04 → 18-05 → 18-03 → 18-06; pull **19-03** ahead if the 2 Dec checkpoint should show. `dataset/Anuvaad_INDB_2024.11.xlsx` is git-ignored (no stated licence); `USDA_KEY` is in `apps/backend/.env`.
 - **Next:** **Epic 13 — Exercise Admin** (v1.1, Jira THRYV-171): 13-01..13-05 done (set `ADMIN_API_KEY` in Render before deploying them); 13-06 (media scripts) and 13-07 (review media suggestions) are built and tested in `3b4a72b`, awaiting their live check — then Epic 13 closes. Live-check 07-01 and 07-02 once a workout completed on an earlier day appears in the Workout Diary (today's 2026-09-29 session will, from tomorrow — which also confirms 06-05's Done decision). That closes Epic 07. Then **Epic 12 — Workout Sharing** (planned 2026-09-30): 12-01 Mandatory Workout Selfie is ready to build; 12-02 Share Workout Card waits on the user's card design. **Epic 13 — Exercise Admin** (planned 2026-10-08, release v1.1, Jira THRYV-171): a local React admin web app to browse/edit/add/hide exercises, fill missing image/video URLs via a CSV report → validated suggestions → approval, and plan the week from a laptop; start with 13-01. **Epic 14 — Planner Enhancements** (planned 2026-10-08, release v1.1, Jira THRYV-205): 14-01 Clone a Day's Plan ("Clone from…" appends another day's exercises, skipping duplicates) — iPhone/backend part is independent of Epic 13. **Epic 15 — Flexible Today's Workout** (planned 2026-10-08, release v1.1, Jira THRYV-211): today-only add/delete (15-01, introduces today's own list), edit sets/reps/weight (15-02), swap (15-03). **Epic 16 — Lyfta Catalog Rebuild** (planned 2026-10-18): rebuild the catalog on Lyfta's library while keeping every existing exercise id and the current media as legacy URLs; start with 16-01 once 13-09 is done. Post-MVP: the Dashboard progress-area redesign (see Deferred).
 
 ## Progress
 
-**Epics: 14 / 18 complete** · **Stories: 54 / 63 complete**
+**Epics: 14 / 20 complete** · **Stories: 54 / 75 complete**
 
 | Epic | Stories complete |
 |---|---|
@@ -35,6 +36,8 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 | [15 — Flexible Today's Workout](epics/epic-15-flexible-todays-workout.md) | 3 / 3 ✅ |
 | [16 — Lyfta Catalog Rebuild](epics/epic-16-lyfta-catalog-rebuild.md) | 5 / 6 |
 | [17 — One-time Plans](epics/epic-17-one-time-plans.md) | 5 / 5 ✅ |
+| [18 — Diet Plan & Food Logging](epics/epic-18-diet-plan-food-logging.md) | 0 / 6 |
+| [19 — Plan from the Admin: Habits, Goal & Cardio](epics/epic-19-plan-from-admin.md) | 0 / 6 |
 
 ## Execution Order
 
@@ -139,6 +142,22 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 - [x] [17-03 — One-time Habits](stories/story-17-03-one-time-habits.md) · [THRYV-235](https://zyrozhq.atlassian.net/browse/THRYV-235)
 - [x] [17-04 — Make It Recurring](stories/story-17-04-make-it-recurring.md) · [THRYV-236](https://zyrozhq.atlassian.net/browse/THRYV-236)
 - [x] [17-05 — Plan Dates from the Admin App and the Coach Skill](stories/story-17-05-plan-dates-admin-skill.md) · [THRYV-237](https://zyrozhq.atlassian.net/browse/THRYV-237)
+
+### Epic 18 — Diet Plan & Food Logging *(added 2026-11-25)* · no Jira issue yet
+- [ ] [18-01 — Food Table & Meal Macros](stories/story-18-01-food-table-meal-macros.md) — seeded from INDB + USDA; `POST /diet/calculate`
+- [ ] [18-02 — Diet Plan](stories/story-18-02-diet-plan.md) — default / weekday / date layers, food rules
+- [ ] [18-03 — Diet Plan & Foods in the Admin App](stories/story-18-03-diet-plan-foods-admin.md)
+- [ ] [18-04 — Diet Tab on the iPhone](stories/story-18-04-diet-tab-ios.md) — fifth tab, any date, read-only off today
+- [ ] [18-05 — Log Today's Food](stories/story-18-05-log-todays-food.md) — as planned, or free text via the on-device model
+- [ ] [18-06 — Coach Skill Writes the Diet Plan and Foods](stories/story-18-06-coach-skill-diet.md)
+
+### Epic 19 — Plan from the Admin: Habits, Goal & Cardio *(added 2026-11-25)* · no Jira issue yet
+- [ ] [19-01 — Habit Notes & Groups](stories/story-19-01-habit-notes-groups.md)
+- [ ] [19-02 — Habits in the Admin App](stories/story-19-02-habits-admin.md)
+- [ ] [19-03 — Goal & Weekly Checkpoints](stories/story-19-03-goal-weekly-checkpoints.md) — first checkpoint Wed 2 Dec 2026
+- [ ] [19-04 — Cardio Entries in the Plan](stories/story-19-04-cardio-entries.md)
+- [ ] [19-05 — Coach Skill Writes Habits, Goal & Cardio](stories/story-19-05-coach-skill-habits-goal-cardio.md)
+- [ ] [19-06 — Steps Tick from Apple Health](stories/story-19-06-steps-from-apple-health.md) — optional
 
 ## Deferred / Lower Priority (not in the epic sequence above)
 

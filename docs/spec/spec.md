@@ -52,6 +52,18 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [17-03](#17-03--one-time-habits) | One-time Habits | Habit schedule **One time** + date: due only that date, added to the recurring ones, no streak, missed only for its date, own list group, one-shot reminder. |
 | [17-04](#17-04--make-it-recurring) | Make It Recurring | One-time workout → a weekday's plan (Replace or Add, duplicates skipped); one-time habit → Daily/Specific Days. |
 | [17-05](#17-05--plan-dates-from-the-admin-app-and-the-coach-skill) | Plan Dates from the Admin App and the Coach Skill | Range listing endpoint; admin Calendar view with date editor; `/recommend-exercise` writes dated plans instead of the weekly planner. |
+| [18-01](#18-01--food-table--meal-macros) | Food Table & Meal Macros | `foods` (per-100 g nutrients, named servings in grams, aliases, source) seeded from INDB + USDA with outlier flags; `POST /diet/calculate` totals `{food, amount, unit}` lists, unknowns returned without numbers. |
+| [18-02](#18-02--diet-plan) | Diet Plan | Default day, weekday and date plans (date > weekday > default, replace not merge); meals with options and prep notes; food rules; `GET /diet/days/:date` for any date. |
+| [18-03](#18-03--diet-plan--foods-in-the-admin-app) | Diet Plan & Foods in the Admin App | Admin Diet section: Plan (default, weekdays, calendar, meal editor), Foods (search, Needs review, Unknown in logs, edit), Rules. |
+| [18-04](#18-04--diet-tab-on-the-iphone) | Diet Tab on the iPhone | Fifth tab between Habits and Library; date control (prev/next/Today); meals with options; planned totals; Get ready (prep) card; Food rules; read-only off today; meal reminders. |
+| [18-05](#18-05--log-todays-food) | Log Today's Food | Today only: Ate as planned (pick option) or Log what I ate (free text → on-device model → items → backend totals → review → save); unknown foods; extras; planned vs actual; manual search fallback. |
+| [18-06](#18-06--coach-skill-writes-the-diet-plan-and-foods) | Coach Skill Writes the Diet Plan and Foods | Sync-script diet commands: show, apply (default/weekdays/dates/rules, dry run), add foods with stated sources; confirm + instance rules. |
+| [19-01](#19-01--habit-notes--groups) | Habit Notes & Groups | Optional note ("3.5 L", "with lunch") and group (Daily, Supplements, Health, Other) on habits; grouped due list and Habits list. |
+| [19-02](#19-02--habits-in-the-admin-app) | Habits in the Admin App | Admin Habits page on the existing habit endpoints: grouped list, 7-day history, create/edit/delete. |
+| [19-03](#19-03--goal--weekly-checkpoints) | Goal & Weekly Checkpoints | Dated goal with weekly checkpoints (straight line, editable); admin Goal page; target line + On track / N kg behind on the iPhone weight card; weigh-in reminder; waist log. |
+| [19-04](#19-04--cardio-entries-in-the-plan) | Cardio Entries in the Plan | Timed plan entries (minutes, speed, incline, zone, intervals) in weekly and dated plans; written from the admin, shown and marked done on the iPhone. |
+| [19-05](#19-05--coach-skill-writes-habits-goal--cardio) | Coach Skill Writes Habits, Goal & Cardio | Sync-script commands for habits, goal and timed entries; one confirmed update per phase change. |
+| [19-06](#19-06--steps-tick-from-apple-health) | Steps Tick from Apple Health | *(optional)* A habit linked to Apple Health steps with a target ticks itself on the phone once reached. |
 
 ---
 
@@ -1430,3 +1442,394 @@ See [Story 17-05](../plan/stories/story-17-05-plan-dates-admin-skill.md).
 ### Out of scope / open questions
 Planning more than ~3 months at once.
 
+---
+
+## 18-01 — Food Table & Meal Macros
+
+> Added 2026-11-25 (Epic 18).
+
+### Overview
+A `foods` collection with nutrients per 100 g and named servings, seeded from free sources, plus an endpoint that totals a list of foods. The backend does all nutrition maths; the iPhone's on-device model (18-05) only turns a sentence into a list.
+
+### Entry points
+`POST /api/diet/calculate` (iPhone review screen, 18-05); `GET /api/diet/foods?search=` (admin Foods page, iPhone manual picker); `pnpm run seed:foods`.
+
+### Preconditions
+`dataset/Anuvaad_INDB_2024.11.xlsx` present locally (git-ignored); `USDA_KEY` in `apps/backend/.env` for the seed only.
+
+### Flow
+1. The seed reads a curated list (`dataset/diet/foods.yaml`): each entry names an INDB food code or a USDA FDC id, plus aliases and optional serving overrides.
+2. INDB rows give per-100 g values and one serving unit with per-serving values; serving grams = serving kcal ÷ kcal per 100 g × 100. USDA rows give per-100 g values and USDA portion weights.
+3. Rows failing the checks (serving > 1,000 kcal, derived grams outside 10–1,000 g, no serving unit) are imported with `needsReview: true` and listed in the seed output.
+4. `calculate` matches each item by name, alias, then a normalised form; resolves the unit to grams (named serving, default serving when absent, or `g`); returns per-item nutrients and totals; unmatched items come back `unknown`.
+
+### UI states
+None (backend).
+
+### Edge cases
+- Unit not defined for that food ("1 cup idli") → item `unknown` with reason `unit`, others still total.
+- Amount 0 or negative → 400.
+- Re-seed: hand-edited and `custom` foods are left untouched (13-01's rule).
+- INDB per-serving outliers seen in the file (e.g. a "vegetarian egg kofta curry" bowl at 4,649 kcal) are why serving grams are derived and checked rather than trusted.
+
+### Acceptance criteria
+See [Story 18-01](../plan/stories/story-18-01-food-table-meal-macros.md).
+
+### Out of scope / open questions
+Fuzzy matching; packaged foods. **Open:** default serving sizes for the owner's home portions (INDB's idli is ~25 g; home idlis are often 40–50 g) — set in the admin (18-03) after the first week of logging.
+
+---
+
+## 18-02 — Diet Plan
+
+> Added 2026-11-25 (Epic 18).
+
+### Overview
+The diet plan in three layers, like workouts: a default day, weekday plans, date plans. The effective plan for a date is date > weekday > default; a higher layer replaces the whole day.
+
+### Entry points
+`GET /api/diet/days/:date`, `GET /api/diet/days?from=&to=`, `GET /api/diet/rules`; admin writes under `/api/admin/diet/…`.
+
+### Preconditions
+None. With no default plan, every day is empty.
+
+### Flow
+1. A meal = time, name, options (label, description, planned kcal/protein/carbs/fat), optional prep note.
+2. `GET /diet/days/:date` resolves the layer, returns meals sorted by time, the source, planned totals, and the next day's prep notes (for the Get ready card).
+3. Admin writes replace a whole layer; `DELETE` a weekday or date plan falls back to the layer below.
+
+### UI states
+None (backend).
+
+### Edge cases
+- Two meals at the same time in one plan → 400.
+- A meal with no options → 400.
+- A date plan with zero meals is allowed (a fasting or eating-out day); the day shows "No meals planned".
+- Changing a plan never changes existing logs: a log keeps its meal name and option numbers (18-05).
+
+### Acceptance criteria
+See [Story 18-02](../plan/stories/story-18-02-diet-plan.md).
+
+### Out of scope / open questions
+**Open:** allow admin writes to past dates (to correct history)? Proposed: yes for the admin, since logs keep their own copies.
+
+---
+
+## 18-03 — Diet Plan & Foods in the Admin App
+
+> Added 2026-11-25 (Epic 18).
+
+### Overview
+Admin pages to edit the diet plan, food table and food rules.
+
+### Entry points
+Admin nav → **Diet** → Plan / Foods / Rules.
+
+### Preconditions
+Admin signed in to the chosen instance.
+
+### Flow
+1. **Plan:** pick Default, a weekday, or a date on the calendar; the meal editor lists meals by time with their options and prep note; Copy from default starts a weekday or date plan; Remove falls back.
+2. **Foods:** search; filters **Needs review** and **Unknown in logs**; edit name, aliases, per-100 g nutrients, servings, default serving; add a custom food. Adding an alias equal to an unknown name resolves it in every log.
+3. **Rules:** reorder, add, edit, delete rules.
+
+### UI states
+Loading, error, empty (no default plan yet: "Create the default day").
+
+### Edge cases
+Same validation as 18-01/18-02; a food used by logs can be edited but not deleted (hide instead) — logs keep pointing at it.
+
+### Acceptance criteria
+See [Story 18-03](../plan/stories/story-18-03-diet-plan-foods-admin.md).
+
+### Out of scope / open questions
+Bulk food import in the browser.
+
+---
+
+## 18-04 — Diet Tab on the iPhone
+
+> Added 2026-11-25 (Epic 18).
+
+### Overview
+A fifth tab, **Diet**, between Habits and Library: the diet plan for any date, today by default. Read-only here; logging is 18-05.
+
+### Entry points
+Tab bar → Diet. A meal reminder notification opens the Diet tab on today.
+
+### Preconditions
+A default plan exists (otherwise the empty state).
+
+### Flow
+1. Opens on today. The date control shows the date ("Today, Wed 25 Nov") with previous / next arrows; a **Today** button returns from another date.
+2. Header: planned totals for the day (kcal, protein, carbs, fat) and the plan source when not the default.
+3. **Get ready** card: on today, tomorrow's prep notes; on a future date, that date's prep notes.
+4. Meals in time order, each with its options (description, kcal, protein).
+5. **Food rules** card, collapsible.
+6. Meal reminders for the next 7 days are rescheduled on each load (toggle in the tab's menu, default on).
+
+### UI states
+Loading; error with Retry; empty plan ("No diet plan yet — set one up in the admin app"); a date with zero meals ("No meals planned").
+
+### Edge cases
+- Midnight while the tab is open: the next refresh moves "today" forward.
+- Notification permission denied: the toggle explains and links to Settings, like habit reminders.
+
+### Acceptance criteria
+See [Story 18-04](../plan/stories/story-18-04-diet-tab-ios.md).
+
+### Out of scope / open questions
+Editing the plan on the phone. **Open:** how far forward and back the arrows go — proposed: no limit.
+
+---
+
+## 18-05 — Log Today's Food
+
+> Added 2026-11-25 (Epic 18).
+
+### Overview
+Log today's meals: **Ate as planned** (pick the option) or **Log what I ate** (a sentence read by Apple's on-device model into items, totalled by the backend, reviewed, saved). Extras outside the plan. Today only.
+
+### Entry points
+Diet tab on today → a meal's **Ate as planned** / **Log what I ate**; **Add extra** below the meals.
+
+### Preconditions
+18-01 food table seeded. For free text: iOS 26+, Apple Intelligence on (the owner's iPhone 15 Pro Max qualifies); otherwise the manual search fallback.
+
+### Flow
+1. **Ate as planned:** choose the option → saved; the meal shows done with that option's numbers.
+2. **Log what I ate:** type or dictate → the on-device model returns `[{food, amount, unit}]` (guided generation into a fixed structure) → `POST /diet/calculate` → review screen: each item with grams, kcal, protein; change amount/unit, remove, or pick a food from search for a wrong or unknown match → **Save**.
+3. **Add extra:** same as step 2, saved as an extra entry for today.
+4. Header shows planned vs actual and "N of M meals logged".
+5. Change or clear a logged meal today; other dates read-only.
+
+### UI states
+Parsing (spinner on the text field); review; unknown item row ("Not in food table"); saving; error with Retry; fallback (no model): review opens empty with food search.
+
+### Edge cases
+- The model returns nothing usable → review opens empty with search, the typed text kept above it.
+- All items unknown → the meal saves with zero actual numbers and the names go to the admin's Unknown list.
+- Logging a non-today date via the API → 409.
+- A plan edited after logging: the log keeps its own meal name and option numbers.
+- Late meals after midnight belong to the new day.
+
+### Acceptance criteria
+See [Story 18-05](../plan/stories/story-18-05-log-todays-food.md).
+
+### Out of scope / open questions
+Photo and barcode logging. **Open 1:** nutrients computed on read from the food table (so fixing a food fixes past logs) vs frozen at save time — proposed: on read, since the owner wants unknowns to resolve later. **Open 2:** a short grace window to log yesterday's dinner after midnight — not included; the owner chose "today only".
+
+---
+
+## 18-06 — Coach Skill Writes the Diet Plan and Foods
+
+> Added 2026-11-25 (Epic 18).
+
+### Overview
+The coach skill's sync script gains diet commands so a plan worked out with Claude lands in Thryve after confirmation.
+
+### Entry points
+Asking Claude (Claude Code) to set up or change the diet; the skill's `show-diet`, `apply-diet`, `add-foods`.
+
+### Preconditions
+Admin key for the chosen instance, as for the existing planner commands.
+
+### Flow
+1. Claude reads the current setup (`show-diet`).
+2. Drafts the change, shows a dry-run diff, asks **Production / Local / Not now**.
+3. Writes default / weekday / date plans and rules; adds foods or aliases with their source stated.
+
+### UI states
+None (chat).
+
+### Edge cases
+A food value Claude can't source from INDB or USDA is added as `needsReview` with "estimated — check".
+
+### Acceptance criteria
+See [Story 18-06](../plan/stories/story-18-06-coach-skill-diet.md).
+
+### Out of scope / open questions
+Claude logging meals for the owner.
+
+---
+
+## 19-01 — Habit Notes & Groups
+
+> Added 2026-11-25 (Epic 19).
+
+### Overview
+Optional note (≤ 60 characters) and a group (Daily, Supplements, Health, Other) on every habit. Habits stay done / not done.
+
+### Entry points
+Dashboard due list, Habits list, habit form; admin (19-02); coach skill (19-05).
+
+### Preconditions
+None; existing habits default to Daily, no note.
+
+### Flow
+Due list and Habits list group habits (empty groups hidden) and show "Name — note".
+
+### UI states
+Unchanged, plus group headers.
+
+### Edge cases
+One-time habits keep the "One time" group in the Habits list; on the Dashboard they sit in their own group.
+
+### Acceptance criteria
+See [Story 19-01](../plan/stories/story-19-01-habit-notes-groups.md).
+
+### Out of scope / open questions
+Amount logging.
+
+---
+
+## 19-02 — Habits in the Admin App
+
+> Added 2026-11-25 (Epic 19).
+
+### Overview
+Admin Habits page on the existing habit endpoints.
+
+### Entry points
+Admin nav → **Habits**.
+
+### Preconditions
+Admin signed in.
+
+### Flow
+Grouped list with schedule, time, reminder and a 7-day done / missed / not-due strip; create, edit, delete (with confirmation).
+
+### UI states
+Loading, error, empty ("No habits yet").
+
+### Edge cases
+Reminder changes take effect on the iPhone's next open (reminders are scheduled on the phone).
+
+### Acceptance criteria
+See [Story 19-02](../plan/stories/story-19-02-habits-admin.md).
+
+### Out of scope / open questions
+Ticking habits from the admin.
+
+---
+
+## 19-03 — Goal & Weekly Checkpoints
+
+> Added 2026-11-25 (Epic 19).
+
+### Overview
+A dated weight goal with weekly checkpoints, set from the admin or by Claude, shown on the iPhone weight card with an on-track status; a weigh-in reminder; waist logging.
+
+### Entry points
+Admin → **Goal**; Dashboard weight card; Settings → Weight Log.
+
+### Preconditions
+Weight log (Epic 11).
+
+### Flow
+1. Create a goal: start date/weight, target date/weight, weigh-in weekday → checkpoints filled in a straight line; edit any.
+2. iPhone weight card: checkpoint line + logged weights; status On track / N kg behind; days left.
+3. Reminder on the weigh-in day at 6:30 am.
+4. Waist (cm) logged today on the Weight Log screen.
+
+### UI states
+No goal (card unchanged); goal with no weigh-ins yet ("First weigh-in Wed 2 Dec").
+
+### Edge cases
+Missed weigh-in: status uses the latest weigh-in against its own week's checkpoint. Target date passed: status shows the final result.
+
+### Acceptance criteria
+See [Story 19-03](../plan/stories/story-19-03-goal-weekly-checkpoints.md).
+
+### Out of scope / open questions
+Automatic calorie adjustments.
+
+---
+
+## 19-04 — Cardio Entries in the Plan
+
+> Added 2026-11-25 (Epic 19).
+
+### Overview
+Plan entries can be **timed** (minutes, speed, incline, zone note, intervals) instead of sets × reps × weight.
+
+### Entry points
+Admin planner and date editor; coach skill; shown in today's workout and day views.
+
+### Preconditions
+Epics 05, 17; admin planner (13-05, 17-05).
+
+### Flow
+Admin adds a timed entry → today's workout shows "40 min · 5.5 km/h · 6% · Zone 2" or "6 × (1 min @ 10–12% / 2 min easy)" → marked done like any exercise.
+
+### UI states
+Unchanged, plus the timed display.
+
+### Edge cases
+Old entries read as `sets`; clone, make recurring and move copy timed fields.
+
+### Acceptance criteria
+See [Story 19-04](../plan/stories/story-19-04-cardio-entries.md).
+
+### Out of scope / open questions
+In-workout timers. **Open:** how a 1.2.0 app build shows a timed entry — check while building.
+
+---
+
+## 19-05 — Coach Skill Writes Habits, Goal & Cardio
+
+> Added 2026-11-25 (Epic 19).
+
+### Overview
+Sync-script commands for habits, the goal and timed entries, with the usual dry run, confirmation and instance question.
+
+### Entry points
+Asking Claude; `show-habits`, `apply-habits`, `show-goal`, `apply-goal`, timed entries in `apply` / `apply-dates`.
+
+### Preconditions
+19-01, 19-03, 19-04.
+
+### Flow
+Read → draft → dry-run diff → Production / Local / Not now → write. Phase changes (16 Dec, 13 Jan, 3 Feb) as one update.
+
+### UI states
+None (chat).
+
+### Edge cases
+Deleting a habit removes its history — the skill asks separately before any delete.
+
+### Acceptance criteria
+See [Story 19-05](../plan/stories/story-19-05-coach-skill-habits-goal-cardio.md).
+
+### Out of scope / open questions
+Scheduled automatic phase changes.
+
+---
+
+## 19-06 — Steps Tick from Apple Health
+
+> Added 2026-11-25 (Epic 19, optional).
+
+### Overview
+A habit linked to Apple Health steps with a target ticks itself on the phone once today's steps reach it.
+
+### Entry points
+Admin habit form / coach skill (link and target); Dashboard due list (progress text).
+
+### Preconditions
+Apple Health sync on (09-02).
+
+### Flow
+On load/refresh the app reads today's steps; at or above target and not yet ticked → tick it.
+
+### UI states
+"7,420 / 10,000" next to the habit; normal habit when sync is off.
+
+### Edge cases
+Never unticks automatically; no background tick while the app is closed.
+
+### Acceptance criteria
+See [Story 19-06](../plan/stories/story-19-06-steps-from-apple-health.md).
+
+### Out of scope / open questions
+Other Health metrics.
