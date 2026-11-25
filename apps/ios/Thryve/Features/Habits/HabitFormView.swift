@@ -17,6 +17,7 @@ struct HabitFormView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 nameField
+                noteAndGroup
                 iconPicker
                 repeatSection
                 timeOfDaySection
@@ -71,6 +72,27 @@ struct HabitFormView: View {
                 .padding(Spacing.md)
                 .background(Color.thryveSurfaceContainer)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    // MARK: - Story 19-01: note and group
+
+    private var noteAndGroup: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            sectionLabel("NOTE")
+            TextField("", text: $viewModel.note, prompt: Text("e.g. 3.5 L, with lunch").foregroundStyle(Color.thryveOutline))
+                .font(.thryveBodyLarge)
+                .foregroundStyle(Color.thryveOnSurface)
+                .padding(Spacing.md)
+                .background(Color.thryveSurfaceContainer)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            sectionLabel("GROUP")
+            Picker("Group", selection: $viewModel.group) {
+                ForEach(HabitGroup.allCases) { group in
+                    Text(group.title).tag(group)
+                }
+            }
+            .pickerStyle(.segmented)
         }
     }
 

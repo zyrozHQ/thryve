@@ -1,4 +1,4 @@
-import { DayOfWeek, HabitDocument, HabitIcon, HabitRepeat } from '../schemas/habit.schema';
+import { DayOfWeek, HabitDocument, HabitGroup, HabitIcon, HabitRepeat } from '../schemas/habit.schema';
 
 /**
  * `selectedDays` is only assigned when present on the document — an
@@ -17,6 +17,9 @@ export class HabitResponseDto {
   timeOfDay!: string;
   remindersEnabled!: boolean;
   remindBeforeMinutes!: number;
+  /** Story 19-01. */
+  note!: string | null;
+  group!: HabitGroup;
   // Real per-day streak, computed by `HabitStreakService` (Story 04-03) —
   // `from()` requires the caller to supply it explicitly rather than
   // silently defaulting, so every call site has to think about where its
@@ -36,6 +39,8 @@ export class HabitResponseDto {
     dto.timeOfDay = doc.timeOfDay;
     dto.remindersEnabled = doc.remindersEnabled;
     dto.remindBeforeMinutes = doc.remindBeforeMinutes;
+    dto.note = doc.note ?? null;
+    dto.group = doc.group ?? HabitGroup.Daily;
     dto.streak = streak;
     if (doc.selectedDays?.length) dto.selectedDays = doc.selectedDays;
     if (doc.repeat === HabitRepeat.Once && doc.date) dto.date = doc.date;

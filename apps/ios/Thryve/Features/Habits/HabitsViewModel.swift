@@ -35,6 +35,12 @@ final class HabitsViewModel {
         habits.filter { $0.repeat == .once }.sorted { ($0.date ?? "") < ($1.date ?? "") }
     }
 
+    /// Story 19-01 — the list's groups: Daily, Supplements, Health, Other,
+    /// then One time (soonest first).
+    var groups: [HabitGrouping.Group] {
+        HabitGrouping.groups(recurringHabits + oneTimeHabits)
+    }
+
     func startCreatingHabit() {
         isShowingCreateForm = true
     }

@@ -37,19 +37,11 @@ struct HabitsView: View {
                     } else {
                         ScrollView {
                             LazyVStack(spacing: 0) {
-                                ForEach(Array(viewModel.recurringHabits.enumerated()), id: \.element.id) { index, habit in
-                                    // Criterion 1: tapping a row opens Edit
-                                    // Existing pre-filled.
-                                    NavigationLink(value: habit) {
-                                        HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-
-                                // Story 17-03 — upcoming one-time habits in
-                                // their own group (done or past ones aren't sent).
-                                if !viewModel.oneTimeHabits.isEmpty {
-                                    Text("ONE TIME")
+                                // Story 19-01 — grouped (Daily, Supplements,
+                                // Health, Other), then upcoming one-time habits
+                                // (Story 17-03; done or past ones aren't sent).
+                                ForEach(viewModel.groups, id: \.title) { group in
+                                    Text(group.title)
                                         .font(.thryveLabelCaps)
                                         .tracking(2)
                                         .foregroundStyle(Color.thryveOnSurfaceVariant)
@@ -57,7 +49,9 @@ struct HabitsView: View {
                                         .padding(.horizontal, Spacing.containerMargin)
                                         .padding(.top, Spacing.lg)
                                         .padding(.bottom, Spacing.sm)
-                                    ForEach(Array(viewModel.oneTimeHabits.enumerated()), id: \.element.id) { index, habit in
+                                    ForEach(Array(group.habits.enumerated()), id: \.element.id) { index, habit in
+                                        // Criterion 1: tapping a row opens Edit
+                                        // Existing pre-filled.
                                         NavigationLink(value: habit) {
                                             HabitRowCard(habit: habit, alternate: index.isMultiple(of: 2))
                                         }

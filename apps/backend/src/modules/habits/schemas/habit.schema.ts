@@ -11,6 +11,15 @@ export enum HabitIcon {
   Pill = 'pill',
 }
 
+/** Story 19-01 — how habits are grouped on the iPhone (meals are not
+ * habits: they live in the Diet tab, Epic 18). */
+export enum HabitGroup {
+  Daily = 'daily',
+  Supplements = 'supplements',
+  Health = 'health',
+  Other = 'other',
+}
+
 /** Monthly was dropped from scope — `docs/spec/spec.md#07`. */
 export enum HabitRepeat {
   Daily = 'daily',
@@ -77,6 +86,13 @@ export class Habit {
 
   @Prop({ default: 10 })
   remindBeforeMinutes!: number;
+
+  /** Story 19-01 — a short target or note ("3.5 L", "with lunch"). */
+  @Prop({ type: String, default: null })
+  note!: string | null;
+
+  @Prop({ type: String, enum: HabitGroup, default: HabitGroup.Daily })
+  group!: HabitGroup;
 
   // Not `@Prop()`-decorated — `timestamps: true` above already makes
   // Mongoose populate these at runtime; declaring them as plain class

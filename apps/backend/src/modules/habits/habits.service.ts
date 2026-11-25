@@ -5,7 +5,7 @@ import { HabitResponseDto } from './dto/habit-response.dto';
 import { HabitCompletionsRepository } from './habit-completions.repository';
 import { HabitStreakService } from './habit-streak.service';
 import { HabitsRepository } from './habits.repository';
-import { Habit, HabitDocument, HabitRepeat } from './schemas/habit.schema';
+import { Habit, HabitDocument, HabitGroup, HabitRepeat } from './schemas/habit.schema';
 
 @Injectable()
 export class HabitsService {
@@ -28,6 +28,8 @@ export class HabitsService {
       timeOfDay: dto.timeOfDay,
       remindersEnabled: dto.remindersEnabled ?? false,
       remindBeforeMinutes: dto.remindBeforeMinutes ?? 10,
+      note: cleanNote(dto.note),
+      group: dto.group ?? HabitGroup.Daily,
     };
     const habit = await this.repository.create(data);
     return this.toResponseDto(habit);
@@ -68,6 +70,8 @@ export class HabitsService {
       ...(dto.timeOfDay !== undefined && { timeOfDay: dto.timeOfDay }),
       ...(dto.remindersEnabled !== undefined && { remindersEnabled: dto.remindersEnabled }),
       ...(dto.remindBeforeMinutes !== undefined && { remindBeforeMinutes: dto.remindBeforeMinutes }),
+      ...(dto.note !== undefined && { note: cleanNote(dto.note) }),
+      ...(dto.group !== undefined && { group: dto.group }),
     };
     // `selectedDays` is the one field always explicitly assigned (even to
     // `undefined`) — resolved against whichever `repeat` this update ends
@@ -140,4 +144,10 @@ export class HabitsService {
     const streak = await this.streakService.computeStreakFor(habit, asOf);
     return HabitResponseDto.from(habit, streak);
   }
+}
+
+/** Story 19-01 — trimmed; empty means no note. */
+function cleanNote(note: string | null | undefined): string | null {
+  const trimmed = note?.trim();
+  return trimmed ? trimmed : null;
 }

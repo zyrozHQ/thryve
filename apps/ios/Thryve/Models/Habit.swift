@@ -44,6 +44,26 @@ enum HabitRepeat: String, Codable, CaseIterable {
     case once
 }
 
+/// Story 19-01 — mirrors backend `HabitGroup`. Meals are not habits (they
+/// live in the Diet tab, Epic 18).
+enum HabitGroup: String, Codable, CaseIterable, Identifiable {
+    case daily
+    case supplements
+    case health
+    case other
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .daily: "Daily"
+        case .supplements: "Supplements"
+        case .health: "Health"
+        case .other: "Other"
+        }
+    }
+}
+
 /// Mirrors backend `REMIND_BEFORE_MINUTES_OPTIONS` — the "Remind Me Before"
 /// dropdown's fixed option set (`docs/spec/idea.md`).
 let REMIND_BEFORE_MINUTES_OPTIONS = [5, 10, 15, 30, 60]
@@ -132,6 +152,9 @@ struct CreateHabitRequest: Encodable {
     let remindBeforeMinutes: Int
     /// Story 17-03 — "YYYY-MM-DD", only for One time; omitted from the JSON when nil.
     var date: String? = nil
+    /// Story 19-01 — "" clears it.
+    var note: String? = nil
+    var group: HabitGroup? = nil
 }
 
 /// Mirrors backend `HabitResponseDto`. `streak` is the real per-day-aware
@@ -151,6 +174,18 @@ struct Habit: Decodable, Identifiable, Hashable {
     let isDone: Bool?
     /// Story 17-03 — "YYYY-MM-DD" for a One time habit, nil otherwise.
     var date: String? = nil
+    /// Story 19-01 — a short target or note ("3.5 L", "with lunch").
+    var note: String? = nil
+    /// Story 19-01 — nil from a backend before 19-01 (reads as Daily).
+    var group: HabitGroup? = nil
+
+    var displayGroup: HabitGroup { group ?? .daily }
+
+    /// "Water — 3.5 L".
+    var titleWithNote: String {
+        guard let note, !note.isEmpty else { return name }
+        return "\(name) — \(note)"
+    }
 
     /// Story 04-02/04-03: `WorkoutViewModel.toggleHabit`'s optimistic-update
     /// helpers — `Habit`'s fields are all `let`, so flipping `isDone` or
@@ -167,7 +202,9 @@ struct Habit: Decodable, Identifiable, Hashable {
             remindBeforeMinutes: remindBeforeMinutes,
             streak: streak,
             isDone: isDone,
-            date: date
+            date: date,
+            note: note,
+            group: group
         )
     }
 
@@ -184,7 +221,28 @@ struct Habit: Decodable, Identifiable, Hashable {
             // Story 17-03 — a one-time habit has no streak.
             streak: `repeat` == .once ? 0 : max(0, streak),
             isDone: isDone,
-            date: date
+            date: date,
+            note: note,
+            group: group
         )
+    }
+}
+
+/// Story 19-01 — habits grouped for the Habits list and the Dashboard:
+/// Daily, Supplements, Health, Other (empty ones hidden), then One time.
+enum HabitGrouping {
+    struct Group: Equatable {
+        let title: String
+        let habits: [Habit]
+    }
+
+    static func groups(_ habits: [Habit]) -> [Group] {
+        var result: [Group] = HabitGroup.allCases.compactMap { group in
+            let members = habits.filter { $0.repeat != .once && $0.displayGroup == group }
+            return members.isEmpty ? nil : Group(title: group.title.uppercased(), habits: members)
+        }
+        let oneTime = habits.filter { $0.repeat == .once }
+        if !oneTime.isEmpty { result.append(Group(title: "ONE TIME", habits: oneTime)) }
+        return result
     }
 }

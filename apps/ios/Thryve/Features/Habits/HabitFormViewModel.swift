@@ -24,6 +24,9 @@ final class HabitFormViewModel {
     var timeOfDay: Date
     var remindersEnabled: Bool
     var remindBeforeMinutes: Int
+    /// Story 19-01.
+    var note: String
+    var group: HabitGroup
 
     private(set) var isSaving = false
     private(set) var saveErrorMessage: String?
@@ -56,6 +59,8 @@ final class HabitFormViewModel {
             timeOfDay = Self.timeOfDayFormatter.date(from: habit.timeOfDay) ?? Self.defaultTimeOfDay
             remindersEnabled = habit.remindersEnabled
             remindBeforeMinutes = habit.remindBeforeMinutes
+            note = habit.note ?? ""
+            group = habit.displayGroup
         } else {
             name = ""
             icon = .waterDrop
@@ -65,6 +70,8 @@ final class HabitFormViewModel {
             timeOfDay = HabitFormViewModel.defaultTimeOfDay
             remindersEnabled = false
             remindBeforeMinutes = 10
+            note = ""
+            group = .daily
         }
     }
 
@@ -173,7 +180,9 @@ final class HabitFormViewModel {
             timeOfDay: Self.timeOfDayFormatter.string(from: timeOfDay),
             remindersEnabled: remindersEnabled,
             remindBeforeMinutes: remindBeforeMinutes,
-            date: repeatOption == .once ? Self.dateFormatter.string(from: oneTimeDate) : nil
+            date: repeatOption == .once ? Self.dateFormatter.string(from: oneTimeDate) : nil,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            group: group
         )
 
         do {

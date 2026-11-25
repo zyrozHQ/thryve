@@ -37,9 +37,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** schema fields, DTO validation, responses.
-- [ ] **iOS Task:** grouped Dashboard due list and Habits list; note shown; form fields.
-- [ ] **Testing Task:** backend e2e (defaults, validation, round-trip); iOS view-model tests for grouping.
+- [x] **Backend Task:** schema fields, DTO validation, responses.
+- [x] **iOS Task:** grouped Dashboard due list and Habits list; note shown; form fields.
+- [x] **Testing Task:** backend e2e (defaults, validation, round-trip); iOS view-model tests for grouping.
 
 ---
 

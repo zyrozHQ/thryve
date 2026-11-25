@@ -508,9 +508,17 @@ struct WorkoutView: View {
             if viewModel.dueHabits.isEmpty {
                 dailyHabitsEmptyState
             } else {
-                VStack(spacing: Spacing.sm) {
-                    ForEach(viewModel.dueHabits) { habit in
-                        dailyHabitRow(habit)
+                // Story 19-01 — grouped, with one-time habits on their own.
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    ForEach(HabitGrouping.groups(viewModel.dueHabits), id: \.title) { group in
+                        Text(group.title)
+                            .font(.thryveLabelCaps)
+                            .tracking(1)
+                            .foregroundStyle(Color.thryveOutline)
+                            .padding(.top, Spacing.xs)
+                        ForEach(group.habits) { habit in
+                            dailyHabitRow(habit)
+                        }
                     }
                 }
             }
@@ -553,7 +561,7 @@ struct WorkoutView: View {
             .frame(width: 48)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(habit.name)
+                Text(habit.titleWithNote)
                     .font(.thryveBodyLarge)
                     .foregroundStyle(Color.thryveOnSurface)
                 // Subtitle: the mockup shows a habit description we have

@@ -46,6 +46,12 @@ struct HabitRowCard: View {
                     .font(.thryveLabelCaps)
                     .foregroundStyle(Color.thryveOnSurfaceVariant)
                     .padding(.top, Spacing.xs)
+                // Story 19-01 — the habit's target or note ("3.5 L").
+                if let note = habit.note, !note.isEmpty {
+                    Text(note)
+                        .font(.thryveBodyMedium)
+                        .foregroundStyle(Color.thryveAccent)
+                }
             }
             .padding(.horizontal, Spacing.containerMargin)
         }

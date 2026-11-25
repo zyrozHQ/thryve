@@ -12,7 +12,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
-import { DayOfWeek, HabitIcon, HabitRepeat, REMIND_BEFORE_MINUTES_OPTIONS } from '../schemas/habit.schema';
+import { DayOfWeek, HabitGroup, HabitIcon, HabitRepeat, REMIND_BEFORE_MINUTES_OPTIONS } from '../schemas/habit.schema';
 
 export class CreateHabitDto {
   @IsString()
@@ -52,6 +52,16 @@ export class CreateHabitDto {
   @IsOptional()
   @IsIn(REMIND_BEFORE_MINUTES_OPTIONS)
   remindBeforeMinutes? = 10;
+
+  /** Story 19-01 — "" or null clears it. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  note?: string | null;
+
+  @IsOptional()
+  @IsEnum(HabitGroup)
+  group?: HabitGroup;
 }
 
 /**
