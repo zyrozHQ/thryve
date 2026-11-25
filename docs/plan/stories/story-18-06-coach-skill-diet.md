@@ -37,8 +37,8 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Skill Task:** diet commands in the sync script; SKILL.md instructions (when to use, confirm and instance rules, how to state food sources).
-- [ ] **Testing Task:** script tests against a local backend (dry-run output, writes, food add); one end-to-end load of the 11-week plan on Local.
+- [x] **Skill Task:** diet commands in the sync script; SKILL.md instructions (when to use, confirm and instance rules, how to state food sources).
+- [x] **Testing Task:** script tests against a local backend (dry-run output, writes, food add); one end-to-end load of the 11-week plan on Local.
 
 ---
 
