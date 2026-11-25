@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-17-01
 **Epic:** [EPIC-17 — One-time Plans](../epics/epic-17-one-time-plans.md)
-**Added:** 2026-11-18
+**Added:** 2026-11-18  
+**Jira:** [THRYV-233](https://zyrozhq.atlassian.net/browse/THRYV-233)
 
 **As the** owner of Thryve, **I want** to save a workout for a specific date that replaces that weekday's plan for that date only, **so that** I can plan real weeks (office days, trips, a training rotation) ahead without changing my weekly plan.
 
@@ -45,10 +46,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [x] **Backend Task:** `DatedPlan` schema + `DatedPlansRepository` (find by date, find many by dates, replace, delete).
-- [x] **Backend Task:** `PlannerService.findForDate(date)` — the effective plan (one-time first, else weekday) — and the `planner/dates/:date` controller with `SetDatedPlanDto` validation.
-- [x] **Backend Task:** `WorkoutSessionsService` — `getDay`, `setExerciseDone`, `completeToday`, `getWeekSummary` use the effective plan; `isOneTime` in the response.
-- [x] **Testing Task:** `apps/backend/test/planner-dates.e2e-spec.ts` — all of Criteria 1–8, including the workout-session cases (kept in one spec so the story's tests live together).
+- [x] **Backend Task:** `DatedPlan` schema + `DatedPlansRepository` (find by date, find many by dates, replace, delete). — [THRYV-240](https://zyrozhq.atlassian.net/browse/THRYV-240)
+- [x] **Backend Task:** `PlannerService.findForDate(date)` — the effective plan (one-time first, else weekday) — and the `planner/dates/:date` controller with `SetDatedPlanDto` validation. — [THRYV-241](https://zyrozhq.atlassian.net/browse/THRYV-241)
+- [x] **Backend Task:** `WorkoutSessionsService` — `getDay`, `setExerciseDone`, `completeToday`, `getWeekSummary` use the effective plan; `isOneTime` in the response. — [THRYV-242](https://zyrozhq.atlassian.net/browse/THRYV-242)
+- [x] **Testing Task:** `apps/backend/test/planner-dates.e2e-spec.ts` — all of Criteria 1–8, including the workout-session cases (kept in one spec so the story's tests live together). — [THRYV-243](https://zyrozhq.atlassian.net/browse/THRYV-243)
 - [x] **Migration/Seed Task:** none — the collection is new and empty; existing data is untouched.
 
 ---

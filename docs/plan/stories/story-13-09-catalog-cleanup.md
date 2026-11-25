@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-13-09
 **Epic:** [EPIC-13 — Exercise Admin](../epics/epic-13-exercise-admin.md)
-**Added:** 2026-10-18 (after comparing the catalog with `dataset/exercises-dataset`)
+**Added:** 2026-10-18 (after comparing the catalog with `dataset/exercises-dataset`)  
+**Jira:** [THRYV-239](https://zyrozhq.atlassian.net/browse/THRYV-239)
 
 ---
 
@@ -47,10 +48,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Data Task:** `clean_catalog.py` + unit tests (`dataset/scripts/test_clean_catalog.py`); run it and commit the cleaned JSON.
-- [ ] **Backend Task:** seed hides from the source and never unhides; admin hide/unhide records `hidden` in `editedFields`.
-- [ ] **Testing Task:** seed e2e for hide/never-unhide/respect-admin; admin e2e for `editedFields`.
-- [ ] **Migration/Seed Task:** re-seed local (`pnpm run seed:exercises`), then production after deploy.
+- [ ] **Data Task:** `clean_catalog.py` + unit tests (`dataset/scripts/test_clean_catalog.py`); run it and commit the cleaned JSON. — [THRYV-261](https://zyrozhq.atlassian.net/browse/THRYV-261)
+- [ ] **Backend Task:** seed hides from the source and never unhides; admin hide/unhide records `hidden` in `editedFields`. — [THRYV-262](https://zyrozhq.atlassian.net/browse/THRYV-262)
+- [ ] **Testing Task:** seed e2e for hide/never-unhide/respect-admin; admin e2e for `editedFields`. — [THRYV-263](https://zyrozhq.atlassian.net/browse/THRYV-263)
+- [ ] **Migration/Seed Task:** re-seed local (`pnpm run seed:exercises`), then production after deploy. — [THRYV-264](https://zyrozhq.atlassian.net/browse/THRYV-264)
 
 ---
 

@@ -36,9 +36,9 @@ Spec: [`docs/spec/spec.md#15-01`](../../spec/spec.md#15-01--add--delete-exercise
 
 ### Stories in this Epic
 
-- [ ] [STORY-15-01 — Add & Delete Exercises in Today's Workout](../stories/story-15-01-add-delete-todays-exercises.md)
-- [ ] [STORY-15-02 — Edit Today's Sets/Reps/Weight](../stories/story-15-02-edit-todays-sets-reps-weight.md)
-- [ ] [STORY-15-03 — Swap an Exercise in Today's Workout](../stories/story-15-03-swap-todays-exercise.md)
+- [x] [STORY-15-01 — Add & Delete Exercises in Today's Workout](../stories/story-15-01-add-delete-todays-exercises.md)
+- [x] [STORY-15-02 — Edit Today's Sets/Reps/Weight](../stories/story-15-02-edit-todays-sets-reps-weight.md)
+- [x] [STORY-15-03 — Swap an Exercise in Today's Workout](../stories/story-15-03-swap-todays-exercise.md)
 
 15-01 comes first: it introduces today's own list, which 15-02 and 15-03 build on.
 
@@ -46,8 +46,8 @@ Spec: [`docs/spec/spec.md#15-01`](../../spec/spec.md#15-01--add--delete-exercise
 
 ### Definition of Done
 
-- [ ] Every story above is complete and its functionality is working on the live app (per each story's own Acceptance Criteria).
-- [ ] Changing today's workout never changes the weekly plan, and the Workout Diary shows what was actually done that day.
+- [x] Every story above is complete and its functionality is working on the live app (per each story's own Acceptance Criteria).
+- [x] Changing today's workout never changes the weekly plan, and the Workout Diary shows what was actually done that day.
 
 ---
 

@@ -40,8 +40,8 @@ Decisions (user, 2026-10-08):
 - [x] [STORY-13-05 — Plan the Week from Admin](../stories/story-13-05-plan-week-from-admin.md)
 - [ ] [STORY-13-06 — Missing-Media Report & URL Import Scripts](../stories/story-13-06-missing-media-report-url-import.md)
 - [ ] [STORY-13-07 — Review Media Suggestions](../stories/story-13-07-review-media-suggestions.md)
-- [ ] [STORY-13-08 — Bulk Hide/Unhide & Equipment Filter](../stories/story-13-08-bulk-hide-equipment-filter.md)
-- [ ] [STORY-13-09 — Exercise Catalog Cleanup](../stories/story-13-09-catalog-cleanup.md)
+- [ ] [STORY-13-08 — Bulk Hide/Unhide & Equipment Filter](../stories/story-13-08-bulk-hide-equipment-filter.md) · [THRYV-238](https://zyrozhq.atlassian.net/browse/THRYV-238)
+- [ ] [STORY-13-09 — Exercise Catalog Cleanup](../stories/story-13-09-catalog-cleanup.md) · [THRYV-239](https://zyrozhq.atlassian.net/browse/THRYV-239)
 
 Order: 13-01 → 13-02 → 13-03 / 13-04 → 13-05 → 13-06 → 13-07 (13-06 needs only 13-01 and 13-03's URL validator).
 

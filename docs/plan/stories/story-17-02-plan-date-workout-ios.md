@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-17-02
 **Epic:** [EPIC-17 — One-time Plans](../epics/epic-17-one-time-plans.md)
-**Added:** 2026-11-18
+**Added:** 2026-11-18  
+**Jira:** [THRYV-234](https://zyrozhq.atlassian.net/browse/THRYV-234)
 
 **As the** owner of Thryve, **I want** to see, create and change the workout for a specific date on my iPhone, including just for today, **so that** my phone always shows what I'm actually doing that day.
 
@@ -40,10 +41,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [x] **Backend Task:** entry-level endpoints with copy-on-first-write; move; swap.
-- [x] **iOS Task:** date editor (Planner date mode), week-strip "Plan this day", One-time label, Reset, Move to…
-- [x] **iOS Task:** Today's list add / delete / edit / swap on today's one-time plan.
-- [x] **Testing Task:** backend e2e for the new endpoints; iOS view-model tests.
+- [x] **Backend Task:** entry-level endpoints with copy-on-first-write; move; swap. — [THRYV-244](https://zyrozhq.atlassian.net/browse/THRYV-244)
+- [x] **iOS Task:** date editor (Planner date mode), week-strip "Plan this day", One-time label, Reset, Move to… — [THRYV-245](https://zyrozhq.atlassian.net/browse/THRYV-245)
+- [x] **iOS Task:** Today's list add / delete / edit / swap on today's one-time plan. — [THRYV-246](https://zyrozhq.atlassian.net/browse/THRYV-246)
+- [x] **Testing Task:** backend e2e for the new endpoints; iOS view-model tests. — [THRYV-247](https://zyrozhq.atlassian.net/browse/THRYV-247)
 
 ---
 

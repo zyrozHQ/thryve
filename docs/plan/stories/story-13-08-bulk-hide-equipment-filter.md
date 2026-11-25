@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-13-08
 **Epic:** [EPIC-13 — Exercise Admin](../epics/epic-13-exercise-admin.md)
-**Added:** 2026-10-18 (user request after live-checking 13-02..13-05)
+**Added:** 2026-10-18 (user request after live-checking 13-02..13-05)  
+**Jira:** [THRYV-238](https://zyrozhq.atlassian.net/browse/THRYV-238)
 
 ---
 
@@ -37,9 +38,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `equipment` filter on the admin list and stats; `hide-batch` / `unhide-batch` and `hide-matching` / `unhide-matching` endpoints.
-- [ ] **Web Task:** Equipment dropdown; row/page checkboxes, selection bar with Hide (confirm) / Unhide / Clear and "Select all N matching".
-- [ ] **Testing Task:** Backend e2e for the equipment filter and batch hide/unhide; web tests for the filter, selection and bulk actions.
+- [ ] **Backend Task:** `equipment` filter on the admin list and stats; `hide-batch` / `unhide-batch` and `hide-matching` / `unhide-matching` endpoints. — [THRYV-258](https://zyrozhq.atlassian.net/browse/THRYV-258)
+- [ ] **Web Task:** Equipment dropdown; row/page checkboxes, selection bar with Hide (confirm) / Unhide / Clear and "Select all N matching". — [THRYV-259](https://zyrozhq.atlassian.net/browse/THRYV-259)
+- [ ] **Testing Task:** Backend e2e for the equipment filter and batch hide/unhide; web tests for the filter, selection and bulk actions. — [THRYV-260](https://zyrozhq.atlassian.net/browse/THRYV-260)
 - [ ] **Migration/Seed Task:** N/A.
 
 ---

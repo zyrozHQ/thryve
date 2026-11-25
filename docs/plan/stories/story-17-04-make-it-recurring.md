@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-17-04
 **Epic:** [EPIC-17 — One-time Plans](../epics/epic-17-one-time-plans.md)
-**Added:** 2026-11-18
+**Added:** 2026-11-18  
+**Jira:** [THRYV-236](https://zyrozhq.atlassian.net/browse/THRYV-236)
 
 **As the** owner of Thryve, **I want** to turn a one-time workout or habit into a recurring one, **so that** something that has become a routine moves into my weekly plan without re-entering it.
 
@@ -34,9 +35,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [x] **Backend Task:** make-recurring endpoint (skip-duplicates and hidden-exercise logic, reusable by 14-01); habit `once` → recurring transition clears `date`.
-- [x] **iOS Task:** actions and sheets on the date editor and Edit Habit.
-- [x] **Testing Task:** backend e2e for replace/add/skips and the habit transition.
+- [x] **Backend Task:** make-recurring endpoint (skip-duplicates and hidden-exercise logic, reusable by 14-01); habit `once` → recurring transition clears `date`. — [THRYV-251](https://zyrozhq.atlassian.net/browse/THRYV-251)
+- [x] **iOS Task:** actions and sheets on the date editor and Edit Habit. — [THRYV-252](https://zyrozhq.atlassian.net/browse/THRYV-252)
+- [x] **Testing Task:** backend e2e for replace/add/skips and the habit transition. — [THRYV-253](https://zyrozhq.atlassian.net/browse/THRYV-253)
 
 ---
 

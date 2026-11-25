@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-17-05
 **Epic:** [EPIC-17 — One-time Plans](../epics/epic-17-one-time-plans.md)
-**Added:** 2026-11-18
+**Added:** 2026-11-18  
+**Jira:** [THRYV-237](https://zyrozhq.atlassian.net/browse/THRYV-237)
 
 **As the** owner of Thryve, **I want** to plan the coming weeks date by date from my laptop — by hand in the admin app or through `/recommend-exercise` — **so that** a whole week (or more) lands in the app in one go.
 
@@ -29,10 +30,10 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [x] **Backend Task:** range listing endpoint.
-- [x] **Admin Task:** Calendar view and date editor (React + Vite, `apps/admin`).
-- [x] **Skill Task:** `planner_sync.py` gains `show-dates START END`, `apply-dates --plan {date: [...]}` (one `PUT` per date, `--dry-run`) and `reset-dates`; SKILL.md's sync section writes dated one-time plans (never the weekly plan), and `week` asks for office/trip days and plans all 7 dates.
-- [x] **Testing Task:** backend e2e for the listing; admin Vitest tests for the calendar and editor.
+- [x] **Backend Task:** range listing endpoint. — [THRYV-254](https://zyrozhq.atlassian.net/browse/THRYV-254)
+- [x] **Admin Task:** Calendar view and date editor (React + Vite, `apps/admin`). — [THRYV-255](https://zyrozhq.atlassian.net/browse/THRYV-255)
+- [x] **Skill Task:** `planner_sync.py` gains `show-dates START END`, `apply-dates --plan {date: [...]}` (one `PUT` per date, `--dry-run`) and `reset-dates`; SKILL.md's sync section writes dated one-time plans (never the weekly plan), and `week` asks for office/trip days and plans all 7 dates. — [THRYV-256](https://zyrozhq.atlassian.net/browse/THRYV-256)
+- [x] **Testing Task:** backend e2e for the listing; admin Vitest tests for the calendar and editor. — [THRYV-257](https://zyrozhq.atlassian.net/browse/THRYV-257)
 
 ---
 

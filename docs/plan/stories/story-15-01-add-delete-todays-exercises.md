@@ -4,6 +4,8 @@
 **I want to** add exercises to today's workout and delete ones I won't do, for today only
 **So that** my workout list matches what I'm actually doing today without changing my weekly plan
 
+> **Closed 2026-11-18:** delivered by [17-02](story-17-02-plan-date-workout-ios.md) on top of 17-01's dated plans: EDIT TODAY'S PLAN edits today's one-time plan (add / delete / inline edit / swap). The task lines below describe the original `customExercises` design, which was not built; the behaviour is covered by 17-01/17-02's tests and was live-verified on 2026-11-18.
+
 ---
 
 ### **Overview & Context**
@@ -17,13 +19,13 @@ Per [`docs/spec/spec.md#15-01`](../../spec/spec.md#15-01--add--delete-exercises-
 
 ### **Acceptance Criteria**
 
-- [ ] **Criterion 1:** Today's Exercise List has a "+ Add exercise" button that opens the Library picker (search and body-part filter); the chosen exercise is added to the end of today's list with 3 sets / 10 reps / no weight, not done.
-- [ ] **Criterion 2:** An exercise already in today's list shows "Already in today's workout" in the picker and can't be added again.
-- [ ] **Criterion 3:** Each exercise card has a delete button; after a confirmation the exercise is removed from today's list (and its DONE mark with it).
-- [ ] **Criterion 4:** These changes affect today only: the weekday's plan in the Planner is unchanged, and next week's same weekday follows the plan.
-- [ ] **Criterion 5:** After the first change, today shows a "Customized for today" label, and later Planner edits (including Clone from) no longer change today's list.
-- [ ] **Criterion 6:** COMPLETE WORKOUT, the Dashboard card's exercise count, and the Workout Diary / Session Detail all use today's customized list.
-- [ ] **Criterion 7:** On a rest day, "+ Add exercise" is available and turns today into a workout day.
+- [x] **Criterion 1:** Today's Exercise List has a "+ Add exercise" button that opens the Library picker (search and body-part filter); the chosen exercise is added to the end of today's list with 3 sets / 10 reps / no weight, not done.
+- [x] **Criterion 2:** An exercise already in today's list shows "Already in today's workout" in the picker and can't be added again.
+- [x] **Criterion 3:** Each exercise card has a delete button; after a confirmation the exercise is removed from today's list (and its DONE mark with it).
+- [x] **Criterion 4:** These changes affect today only: the weekday's plan in the Planner is unchanged, and next week's same weekday follows the plan.
+- [x] **Criterion 5:** After the first change, today shows a "Customized for today" label, and later Planner edits (including Clone from) no longer change today's list.
+- [x] **Criterion 6:** COMPLETE WORKOUT, the Dashboard card's exercise count, and the Workout Diary / Session Detail all use today's customized list.
+- [x] **Criterion 7:** On a rest day, "+ Add exercise" is available and turns today into a workout day.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -40,11 +42,11 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** Today's own exercise list on `WorkoutSession`; every read path resolves the day's list through it. — [THRYV-215](https://zyrozhq.atlassian.net/browse/THRYV-215)
-- [ ] **Backend Task:** `POST` and `DELETE /workout-sessions/today/exercises`. — [THRYV-216](https://zyrozhq.atlassian.net/browse/THRYV-216)
-- [ ] **iOS Task:** "+ Add exercise" picker, delete button with confirmation, "Customized for today" label, rest-day add. — [THRYV-217](https://zyrozhq.atlassian.net/browse/THRYV-217)
-- [ ] **Testing Task:** Add/delete e2e, including Planner isolation, completion and history; iOS view-model tests. — [THRYV-218](https://zyrozhq.atlassian.net/browse/THRYV-218)
-- [ ] **Migration/Seed Task:** N/A — `customExercises` defaults to `null`.
+- [x] **Backend Task:** Today's own exercise list on `WorkoutSession`; every read path resolves the day's list through it. — [THRYV-215](https://zyrozhq.atlassian.net/browse/THRYV-215)
+- [x] **Backend Task:** `POST` and `DELETE /workout-sessions/today/exercises`. — [THRYV-216](https://zyrozhq.atlassian.net/browse/THRYV-216)
+- [x] **iOS Task:** "+ Add exercise" picker, delete button with confirmation, "Customized for today" label, rest-day add. — [THRYV-217](https://zyrozhq.atlassian.net/browse/THRYV-217)
+- [x] **Testing Task:** Add/delete e2e, including Planner isolation, completion and history; iOS view-model tests. — [THRYV-218](https://zyrozhq.atlassian.net/browse/THRYV-218)
+- [x] **Migration/Seed Task:** N/A — `customExercises` defaults to `null`.
 
 ---
 

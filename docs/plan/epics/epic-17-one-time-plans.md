@@ -21,7 +21,7 @@ The user's decisions (2026-11-18):
 Spec: [`docs/spec/spec.md#17-01`](../../spec/spec.md#17-01--one-time-workout-for-a-date) through [`#17-05`](../../spec/spec.md#17-05--plan-dates-from-the-admin-app-and-the-coach-skill).
 
 * **Execution Order:** Epic 17 — see `docs/plan/todo.md`
-* **Jira:** none yet
+* **Jira:** [THRYV-232](https://zyrozhq.atlassian.net/browse/THRYV-232)
 * **Depends On:** Epic 05 (Planner), Epic 06 (Today's workout / workout sessions), Epic 03–04 (habits), Epic 13-05 (admin planner)
 
 ---

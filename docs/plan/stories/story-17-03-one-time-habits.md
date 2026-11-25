@@ -2,7 +2,8 @@
 
 **Story ID:** STORY-17-03
 **Epic:** [EPIC-17 — One-time Plans](../epics/epic-17-one-time-plans.md)
-**Added:** 2026-11-18
+**Added:** 2026-11-18  
+**Jira:** [THRYV-235](https://zyrozhq.atlassian.net/browse/THRYV-235)
 
 **As the** owner of Thryve, **I want** to add a habit for one specific date (e.g. "InBody scan", "Waist check"), **so that** one-off tasks show up on the right day next to my daily habits without becoming a routine.
 
@@ -38,9 +39,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [x] **Backend Task:** schema, DTO validation, due/sweep/streak handling.
-- [x] **iOS Task:** schedule picker "One time" + date, list grouping, one-shot reminder.
-- [x] **Testing Task:** backend e2e (create, due on date only, sweep, no streak); iOS view-model tests.
+- [x] **Backend Task:** schema, DTO validation, due/sweep/streak handling. — [THRYV-248](https://zyrozhq.atlassian.net/browse/THRYV-248)
+- [x] **iOS Task:** schedule picker "One time" + date, list grouping, one-shot reminder. — [THRYV-249](https://zyrozhq.atlassian.net/browse/THRYV-249)
+- [x] **Testing Task:** backend e2e (create, due on date only, sweep, no streak); iOS view-model tests. — [THRYV-250](https://zyrozhq.atlassian.net/browse/THRYV-250)
 
 ---
 
