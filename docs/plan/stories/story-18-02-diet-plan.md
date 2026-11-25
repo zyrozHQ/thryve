@@ -34,14 +34,14 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 * **Schema:** `diet_plans` with `kind: 'default' | 'weekday' | 'date'`, `day?`, `date?` (unique per kind/key), `meals[]` (`_id`, `time`, `name`, `options[]`, `prepNote`); `diet_rules` single document.
 * **Meal ids** are stable within a plan so logs (18-05) can point at them; a log keeps a copy of the meal's name and chosen option so later plan edits don't rewrite history.
-* **Dates** use the backend's `APP_TIMEZONE` for "today", as habits and workouts already do. Past dates can be read; writing a date plan for a past date is allowed for the admin (correcting history), unlike workout dated plans — **open question**, see the spec.
+* **Dates** use the backend's `APP_TIMEZONE` for "today", as habits and workouts already do. Past dates can be read; writing a date plan for a past date is allowed for the admin (correcting history), unlike workout dated plans (decided while building: allowed, since logs keep their own copies).
 
 ---
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `diet_plans` / `diet_rules` schemas and repositories; effective-plan resolution; day, range, rules and admin write endpoints; DTO validation.
-- [ ] **Testing Task:** e2e for resolution order (date > weekday > default), replace-not-merge, next-day prep notes, range listing, validation errors, admin-key protection.
+- [x] **Backend Task:** `diet_plans` / `diet_rules` schemas and repositories; effective-plan resolution; day, range, rules and admin write endpoints; DTO validation.
+- [x] **Testing Task:** e2e for resolution order (date > weekday > default), replace-not-merge, next-day prep notes, range listing, validation errors, admin-key protection.
 
 ---
 
