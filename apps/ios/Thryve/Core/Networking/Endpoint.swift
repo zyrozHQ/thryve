@@ -192,6 +192,31 @@ struct Endpoint {
 
     static let dietRules = Endpoint(path: "diet/rules", method: .get)
 
+    // Story 18-05 — logging today's food; every write returns the whole day.
+    static func calculateFood(_ request: FoodItemsRequest) throws -> Endpoint {
+        Endpoint(path: "diet/calculate", method: .post, body: try JSONEncoder().encode(request))
+    }
+
+    static func logDietMeal(date: String, mealId: String, _ request: LogMealRequest) throws -> Endpoint {
+        Endpoint(path: "diet/days/\(date)/meals/\(mealId)/log", method: .put, body: try JSONEncoder().encode(request))
+    }
+
+    static func clearDietMealLog(date: String, mealId: String) -> Endpoint {
+        Endpoint(path: "diet/days/\(date)/meals/\(mealId)/log", method: .delete)
+    }
+
+    static func addDietExtra(date: String, _ request: FoodItemsRequest) throws -> Endpoint {
+        Endpoint(path: "diet/days/\(date)/extras", method: .post, body: try JSONEncoder().encode(request))
+    }
+
+    static func deleteDietExtra(date: String, id: String) -> Endpoint {
+        Endpoint(path: "diet/days/\(date)/extras/\(id)", method: .delete)
+    }
+
+    static func searchFoods(_ query: String) -> Endpoint {
+        Endpoint(path: "diet/foods", method: .get, queryItems: [URLQueryItem(name: "search", value: query), URLQueryItem(name: "limit", value: "30")])
+    }
+
     static func setWorkoutExerciseDone(exerciseId: String, isDone: Bool) throws -> Endpoint {
         let body = try JSONEncoder().encode(SetWorkoutExerciseDoneRequest(isDone: isDone))
         return Endpoint(path: "workout-sessions/today/exercises/\(exerciseId)", method: .patch, body: body)

@@ -44,7 +44,8 @@ struct AppRootView: View {
                     datedPlanRepository: appEnvironment.datedPlanRepository,
                     dietRepository: appEnvironment.dietRepository,
                     mealReminderScheduler: appEnvironment.mealReminderScheduler,
-                    mealReminderSettingsStore: appEnvironment.mealReminderSettingsStore
+                    mealReminderSettingsStore: appEnvironment.mealReminderSettingsStore,
+                    foodParser: appEnvironment.foodParser
                 )
             }
         }

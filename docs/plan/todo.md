@@ -148,7 +148,7 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 - [ ] [18-02 — Diet Plan](stories/story-18-02-diet-plan.md) — default / weekday / date layers, food rules — **built and tested 2026-11-25 ([log](../workflow/18-02-diet-plan.md)), live check pending**
 - [ ] [18-03 — Diet Plan & Foods in the Admin App](stories/story-18-03-diet-plan-foods-admin.md)
 - [ ] [18-04 — Diet Tab on the iPhone](stories/story-18-04-diet-tab-ios.md) — fifth tab, any date, read-only off today — **built and tested 2026-11-25 ([log](../workflow/18-04-diet-tab-ios.md)), live check pending**
-- [ ] [18-05 — Log Today's Food](stories/story-18-05-log-todays-food.md) — as planned, or free text via the on-device model
+- [ ] [18-05 — Log Today's Food](stories/story-18-05-log-todays-food.md) — as planned, or free text via the on-device model — **built 2026-11-25 ([log](../workflow/18-05-log-todays-food.md)); iOS device test run and live check pending**
 - [ ] [18-06 — Coach Skill Writes the Diet Plan and Foods](stories/story-18-06-coach-skill-diet.md)
 
 ### Epic 19 — Plan from the Admin: Habits, Goal & Cardio *(added 2026-11-25)* · no Jira issue yet

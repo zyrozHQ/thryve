@@ -8,6 +8,8 @@ import { FoodsRepository } from './foods.repository';
 import { FoodsService } from './foods.service';
 import { DietPlan, DietPlanSchema, DietRules, DietRulesSchema } from './schemas/diet-plan.schema';
 import { Food, FoodSchema } from './schemas/food.schema';
+import { MealLogsRepository } from './meal-logs.repository';
+import { MealLog, MealLogSchema } from './schemas/meal-log.schema';
 
 /** Epic 18 — diet plan and food logging. */
 @Module({
@@ -16,10 +18,11 @@ import { Food, FoodSchema } from './schemas/food.schema';
       { name: Food.name, schema: FoodSchema },
       { name: DietPlan.name, schema: DietPlanSchema },
       { name: DietRules.name, schema: DietRulesSchema },
+      { name: MealLog.name, schema: MealLogSchema },
     ]),
   ],
   controllers: [FoodsController, DietPlansController, AdminDietPlansController],
-  providers: [FoodsService, FoodsRepository, DietPlansService, DietPlansRepository],
+  providers: [FoodsService, FoodsRepository, DietPlansService, DietPlansRepository, MealLogsRepository],
   exports: [FoodsService, FoodsRepository, DietPlansService],
 })
 export class DietModule {}

@@ -38,6 +38,8 @@ struct AppRootNavigation: View {
     let dietRepository: DietRepository
     let mealReminderScheduler: MealReminderScheduler
     let mealReminderSettingsStore: MealReminderSettingsStore
+    /// Story 18-05 — the on-device model that reads "what did you eat".
+    let foodParser: FoodParser
 
     /// Story 04-01, Criterion 4: the Dashboard's zero-due-habits empty
     /// state is a tappable link to the Habits tab — this is what makes
@@ -80,7 +82,8 @@ struct AppRootNavigation: View {
             DietView(
                 dietRepository: dietRepository,
                 reminderScheduler: mealReminderScheduler,
-                reminderSettings: mealReminderSettingsStore
+                reminderSettings: mealReminderSettingsStore,
+                foodParser: foodParser
             )
         // `LibraryView` no longer owns its own `NavigationStack` (Story
         // 05-02) — it's provided here so the tab root still gets one, while

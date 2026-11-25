@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { AdminKeyGuard } from '../../core/auth/admin-key.guard';
 import { DayOfWeek } from '../habits/schemas/habit.schema';
 import { DietPlansService } from './diet-plans.service';
 import { DietRangeQueryDto, SetDietPlanDto, SetDietRulesDto } from './dto/diet-plan.dto';
 import { DietDaySummaryView, DietDayView, DietPlanView } from './dto/diet-day-response.dto';
+import { AddExtraDto, LogMealDto } from './dto/meal-log.dto';
 
 /** Story 18-02 — the diet plan as the iPhone reads it. */
 @Controller('diet')
@@ -23,6 +24,27 @@ export class DietPlansController {
   @Get('rules')
   async rules(): Promise<{ rules: string[] }> {
     return this.service.getRules();
+  }
+
+  // Story 18-05 — logging, today only (409 otherwise). Each returns the whole day.
+  @Put('days/:date/meals/:mealId/log')
+  async logMeal(@Param('date') date: string, @Param('mealId') mealId: string, @Body() dto: LogMealDto): Promise<DietDayView> {
+    return this.service.logMeal(date, mealId, dto);
+  }
+
+  @Delete('days/:date/meals/:mealId/log')
+  async clearMealLog(@Param('date') date: string, @Param('mealId') mealId: string): Promise<DietDayView> {
+    return this.service.clearMealLog(date, mealId);
+  }
+
+  @Post('days/:date/extras')
+  async addExtra(@Param('date') date: string, @Body() dto: AddExtraDto): Promise<DietDayView> {
+    return this.service.addExtra(date, dto);
+  }
+
+  @Delete('days/:date/extras/:id')
+  async deleteExtra(@Param('date') date: string, @Param('id') id: string): Promise<DietDayView> {
+    return this.service.deleteExtra(date, id);
   }
 }
 

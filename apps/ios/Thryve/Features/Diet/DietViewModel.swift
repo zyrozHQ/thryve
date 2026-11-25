@@ -29,6 +29,9 @@ final class DietViewModel {
     private(set) var rules: [String] = []
     private(set) var state: State = .loading
     private(set) var mealRemindersEnabled: Bool
+    /// Story 18-05 — a failed log / clear / delete.
+    private(set) var actionError: String?
+    private(set) var isWriting = false
 
     init(
         dietRepository: DietRepository,
@@ -125,6 +128,58 @@ final class DietViewModel {
             await rescheduleReminders()
         } else {
             await reminderScheduler.removeAll()
+        }
+    }
+
+    // MARK: - Story 18-05 — logging (today only)
+
+    func log(for meal: PlanMeal) -> MealLog? {
+        day?.logs.first { $0.mealId == meal.id }
+    }
+
+    /// "3 of 6 meals logged".
+    var loggedSummary: String? {
+        guard let day, !day.meals.isEmpty, !isFuture else { return nil }
+        return "\(day.loggedMealCount) of \(day.meals.count) meals logged"
+    }
+
+    /// Logs whose meal is no longer in this date's plan (the plan changed after logging).
+    var orphanLogs: [MealLog] {
+        guard let day else { return [] }
+        let ids = Set(day.meals.map(\.id))
+        return day.logs.filter { !ids.contains($0.mealId) }
+    }
+
+    func logAsPlanned(_ meal: PlanMeal, option: MealOption) async {
+        await write { try await $0.logMealAsPlanned(date: $1, mealId: meal.id, optionLabel: option.label) }
+    }
+
+    func clearLog(_ meal: PlanMeal) async {
+        await write { try await $0.clearMealLog(date: $1, mealId: meal.id) }
+    }
+
+    func deleteExtra(_ extra: ExtraLog) async {
+        await write { try await $0.deleteExtra(date: $1, id: extra.id) }
+    }
+
+    /// The day returned by the "Log what I ate" / "Add extra" sheet.
+    func apply(_ loggedDay: DietDay) {
+        guard loggedDay.date == selectedDateString else { return }
+        day = loggedDay
+        state = loggedDay.meals.isEmpty ? .noMeals : .loaded
+    }
+
+    func dismissActionError() { actionError = nil }
+
+    private func write(_ operation: (DietRepository, String) async throws -> DietDay) async {
+        guard isToday, !isWriting else { return }
+        isWriting = true
+        defer { isWriting = false }
+        do {
+            apply(try await operation(dietRepository, selectedDateString))
+            actionError = nil
+        } catch {
+            actionError = "Couldn't save that. Try again."
         }
     }
 

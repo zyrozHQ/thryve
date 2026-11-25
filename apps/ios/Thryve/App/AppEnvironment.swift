@@ -26,6 +26,7 @@ final class AppEnvironment {
     let dietRepository: DietRepository
     let mealReminderScheduler: MealReminderScheduler
     let mealReminderSettingsStore: MealReminderSettingsStore
+    let foodParser: FoodParser
     private let foregroundNotificationPresenter = ForegroundNotificationPresenter()
 
     init() {
@@ -50,6 +51,7 @@ final class AppEnvironment {
         dietRepository = APIDietRepository(apiClient: client)
         mealReminderScheduler = LocalMealReminderScheduler(notificationPermissionRepository: notificationPermissionRepository)
         mealReminderSettingsStore = UserDefaultsMealReminderSettingsStore()
+        foodParser = OnDeviceFoodParser()
         // `delegate` is weak — this environment lives for the whole app, so
         // it keeps the presenter alive.
         UNUserNotificationCenter.current().delegate = foregroundNotificationPresenter

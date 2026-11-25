@@ -41,9 +41,9 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 ### **Tasks**
 
-- [ ] **Backend Task:** `meal_logs` schema; log, clear, extras endpoints with the today-only rule; day endpoint returns logs and actual totals computed from the food table; unknown names feed 18-03.
-- [ ] **iOS Task:** Ate as planned; Log what I ate (text field, on-device parsing, calculate, review screen with edit/remove/pick food, save); Add extra; planned vs actual header; clear/change today; fallback food search.
-- [ ] **Testing Task:** backend e2e (today-only 409, as planned, items with unknowns, actual totals, later food addition resolves an unknown, extras); iOS view-model tests with a fake parser (parsed items → review → save, unknown item, fallback without the model).
+- [x] **Backend Task:** `meal_logs` schema; log, clear, extras endpoints with the today-only rule; day endpoint returns logs and actual totals computed from the food table; unknown names feed 18-03.
+- [x] **iOS Task:** Ate as planned; Log what I ate (text field, on-device parsing, calculate, review screen with edit/remove/pick food, save); Add extra; planned vs actual header; clear/change today; fallback food search.
+- [x] **Testing Task:** backend e2e (today-only 409, as planned, items with unknowns, actual totals, later food addition resolves an unknown, extras); iOS view-model tests with a fake parser (parsed items → review → save, unknown item, fallback without the model).
 
 ---
 

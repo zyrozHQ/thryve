@@ -26,7 +26,37 @@ export interface MacroTotals {
 
 export type DietDaySource = 'default' | 'weekday' | 'date' | 'none';
 
-/** Story 18-02 — one date's effective diet plan. */
+/** Story 18-05 — a typed item with its numbers worked out on read. */
+export interface LoggedItemView {
+  food: string;
+  amount: number;
+  unit?: string;
+  status: 'matched' | 'unknown';
+  reason?: 'food' | 'unit';
+  foodName?: string;
+  grams?: number;
+  nutrients?: MacroTotals & { fibre: number };
+}
+
+export interface MealLogView {
+  mealId: string;
+  mealName: string;
+  mealTime: string;
+  kind: 'as_planned' | 'items';
+  optionLabel: string | null;
+  items: LoggedItemView[];
+  rawText: string | null;
+  totals: MacroTotals;
+}
+
+export interface ExtraLogView {
+  id: string;
+  items: LoggedItemView[];
+  rawText: string | null;
+  totals: MacroTotals;
+}
+
+/** Story 18-02 — one date's effective diet plan; 18-05 adds what was eaten. */
 export interface DietDayView {
   date: string;
   day: string;
@@ -34,6 +64,10 @@ export interface DietDayView {
   meals: PlanMealView[];
   plannedTotals: MacroTotals;
   nextDayPrep: { time: string; mealName: string; prepNote: string }[];
+  logs: MealLogView[];
+  extras: ExtraLogView[];
+  actualTotals: MacroTotals;
+  loggedMealCount: number;
 }
 
 export interface DietDaySummaryView {
