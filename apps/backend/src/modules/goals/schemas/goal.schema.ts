@@ -33,7 +33,10 @@ export class Goal {
   @Prop({ required: true })
   targetWeightKg!: number;
 
-  @Prop({ required: true, enum: DayOfWeek, default: DayOfWeek.Wed })
+  // Explicit `type: String`: the webpack build can't infer the enum's type from
+  // its metadata ("Cannot determine a type for Goal.weighInDay") and the server
+  // won't start, though ts-jest (the e2e suite) can.
+  @Prop({ type: String, required: true, enum: DayOfWeek, default: DayOfWeek.Wed })
   weighInDay!: DayOfWeek;
 
   @Prop({ type: [CheckpointSchema], default: [] })
