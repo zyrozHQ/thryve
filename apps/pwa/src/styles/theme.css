@@ -101,9 +101,9 @@ input, select, textarea { font: inherit; color: inherit; }
  * page's height (no position: fixed, which an installed iPhone web app can float). */
 .app {
   position: fixed;
-  inset: 0;
+  top: 0; left: 0; right: 0;
   height: 100%;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   display: flex;
   flex-direction: column;
   overflow: hidden;

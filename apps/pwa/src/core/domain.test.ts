@@ -124,3 +124,12 @@ describe('weight', () => {
     expect(deltaText(78.5, 74, true)).toBe('-4.5 KG (CUT PROTOCOL)');
   });
 });
+
+describe('appHeight', () => {
+  it('uses the screen height for the installed app and leaves a browser tab alone', async () => {
+    const { appHeight } = await import('@/core/viewport');
+    expect(appHeight({ standalone: true, screenHeight: 852, innerHeight: 798 })).toBe(852);
+    expect(appHeight({ standalone: true, screenHeight: 852, innerHeight: 852 })).toBe(852);
+    expect(appHeight({ standalone: false, screenHeight: 852, innerHeight: 740 })).toBeNull();
+  });
+});
