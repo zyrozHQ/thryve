@@ -61,11 +61,13 @@ export function Sheet({ title, onClose, left, right, children }: { title: string
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // Lock whatever scrolls behind the sheet: the tabbed app's content, or the page.
+    const scroller = document.querySelector<HTMLElement>('.app-scroll') ?? document.body;
+    const previous = scroller.style.overflow;
+    scroller.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previous;
+      scroller.style.overflow = previous;
     };
   }, [onClose]);
   return (

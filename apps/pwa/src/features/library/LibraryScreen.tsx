@@ -42,7 +42,7 @@ export function LibraryScreen() {
     if (!node || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && list.hasNextPage && !list.isFetchingNextPage) void list.fetchNextPage();
-    }, { rootMargin: '600px' });
+    }, { root: node.closest('.app-scroll'), rootMargin: '600px' });
     observer.observe(node);
     return () => observer.disconnect();
   }, [list]);

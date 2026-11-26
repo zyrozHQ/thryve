@@ -96,14 +96,38 @@ input, select, textarea { font: inherit; color: inherit; }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---------- app frame ---------- */
-.app { min-height: 100%; display: flex; flex-direction: column; }
+/* The tabbed app is pinned to the screen: content scrolls in .app-scroll and the
+ * tab bar is the last row of the column, so it sits at the bottom whatever the
+ * page's height (no position: fixed, which an installed iPhone web app can float). */
+.app {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+.app-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
 .screen {
-  flex: 1;
+  flex: 1 0 auto;
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + var(--lg));
+  padding-bottom: var(--lg);
 }
+/* Room for the last item to scroll clear of the floating + button. */
+.screen:has(.fab) { padding-bottom: calc(64px + 2 * var(--lg)); }
 .screen.no-tabbar { padding-bottom: calc(var(--safe-bottom) + var(--lg)); }
 .pad { padding-left: max(var(--margin), var(--safe-left)); padding-right: max(var(--margin), var(--safe-right)); }
 .stack { display: flex; flex-direction: column; }
@@ -137,8 +161,8 @@ input, select, textarea { font: inherit; color: inherit; }
 
 /* Bottom tab bar */
 .tabbar {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
+  flex: none;
+  position: relative;
   z-index: 30;
   padding-bottom: var(--safe-bottom);
   padding-left: var(--safe-left);

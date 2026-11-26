@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { TabBar } from '@/components/TabBar';
 import { setUnauthorizedHandler } from '@/core/api/client';
 import { habitsApi } from '@/core/api/endpoints';
@@ -88,10 +88,19 @@ export function App() {
   );
 }
 
+/** Tabbed screens: the content scrolls between the top and the tab bar, which
+ * always stays at the bottom. Each new page starts at the top. */
 function TabLayout() {
+  const scroller = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    scroller.current?.scrollTo?.({ top: 0 });
+  }, [pathname]);
   return (
     <div className="app">
-      <Outlet />
+      <div className="app-scroll" ref={scroller}>
+        <Outlet />
+      </div>
       <TabBar />
     </div>
   );
