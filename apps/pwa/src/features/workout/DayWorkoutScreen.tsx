@@ -93,7 +93,7 @@ export function DayWorkoutScreen() {
   };
 
   return (
-    <main className="screen" style={{ paddingBottom: canComplete || (!readOnly && count > 0) ? 'calc(var(--tabbar-height) + var(--safe-bottom) + 120px)' : undefined }}>
+    <main className="screen" style={{ paddingBottom: canComplete || (!readOnly && count > 0) ? '140px' : undefined }}>
       <AppHeader
         back
         title={readOnly ? 'WORKOUT' : "TODAY'S WORKOUTS"}
