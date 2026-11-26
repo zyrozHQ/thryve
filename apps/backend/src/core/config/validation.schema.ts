@@ -26,4 +26,8 @@ export const validationSchema = Joi.object({
   APP_TIMEZONE: Joi.string()
     .custom((value: string, helpers) => (isValidTimeZone(value) ? value : helpers.error('any.invalid')))
     .when(isProduction, { is: 'production', then: Joi.required(), otherwise: Joi.optional() }),
+  // PWA — Web Push. Optional everywhere: without them reminders are simply off.
+  VAPID_PUBLIC_KEY: Joi.string().optional().allow(''),
+  VAPID_PRIVATE_KEY: Joi.string().optional().allow(''),
+  VAPID_SUBJECT: Joi.string().optional().allow(''),
 });

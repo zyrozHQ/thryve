@@ -1,0 +1,22 @@
+.splash {
+  position: fixed; inset: 0; z-index: 100;
+  background: radial-gradient(ellipse at 50% 45%, #0f2a30 0%, var(--surface) 60%);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: calc(var(--safe-top) + 48px) max(24px, var(--safe-left)) calc(var(--safe-bottom) + 32px);
+  overflow: hidden;
+  font-family: 'Share Tech Mono', var(--font-mono);
+}
+.splash-scan { position: absolute; left: 0; right: 0; height: 2px; top: 0; background: linear-gradient(90deg, transparent, var(--primary), transparent); opacity: 0.6; animation: splash-scan 2.6s linear infinite; }
+.splash-top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.splash-title { font: 400 38px/40px var(--font-display); letter-spacing: 0.12em; color: var(--on-surface); }
+.splash-sub { font-size: 11px; letter-spacing: 0.18em; color: var(--on-surface-variant); }
+.splash-sub b { color: var(--crimson); }
+.splash-logo { width: min(55vw, 220px); animation: splash-breathe 1.9s ease-in-out infinite alternate; filter: drop-shadow(0 0 24px rgba(0, 240, 255, 0.25)); }
+.splash-bottom { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+.splash-status { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--primary); letter-spacing: 0.06em; }
+.splash-track { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.splash-fill { height: 100%; background: linear-gradient(90deg, var(--crimson), var(--primary), var(--primary)); transition: width 0.3s ease-out; }
+.splash-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; color: var(--outline); letter-spacing: 0.06em; flex-wrap: wrap; }
+.splash-meta .cyan { color: rgba(0, 240, 255, 0.8); }
+@keyframes splash-scan { from { top: 0; } to { top: 100%; } }
+@keyframes splash-breathe { from { transform: scale(0.97); opacity: 0.85; } to { transform: scale(1.02); opacity: 1; } }

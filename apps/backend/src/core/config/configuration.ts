@@ -18,7 +18,14 @@ export interface R2Config {
   bucketName: string;
 }
 
-export default (): { app: AppConfig; r2: R2Config } => ({
+/** PWA — Web Push (VAPID). Reminders are off until all three are set. */
+export interface PushConfig {
+  vapidPublicKey: string;
+  vapidPrivateKey: string;
+  vapidSubject: string;
+}
+
+export default (): { app: AppConfig; r2: R2Config; push: PushConfig } => ({
   app: {
     nodeEnv: process.env.NODE_ENV ?? 'development',
     port: parseInt(process.env.PORT ?? '3000', 10),
@@ -32,5 +39,10 @@ export default (): { app: AppConfig; r2: R2Config } => ({
     accessKeyId: process.env.R2_ACCESS_KEY_ID ?? '',
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? '',
     bucketName: process.env.R2_BUCKET_NAME ?? '',
+  },
+  push: {
+    vapidPublicKey: process.env.VAPID_PUBLIC_KEY ?? '',
+    vapidPrivateKey: process.env.VAPID_PRIVATE_KEY ?? '',
+    vapidSubject: process.env.VAPID_SUBJECT ?? '',
   },
 });

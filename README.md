@@ -18,6 +18,7 @@ Decided by discussion, one area at a time — see [`docs/spec/idea.md`](docs/spe
 |---|---|
 | iOS | Swift, SwiftUI — **current build focus** |
 | Android | Kotlin, Jetpack Compose — planned, but deferred; not active scope right now |
+| Web app (PWA) | React + Vite (`apps/pwa`) — the iPhone app's screens for any phone browser, installable to the Home Screen; everything except Apple Health and free-text food logging. Reminders via Web Push. Local first (`nx serve pwa`), then Vercel |
 | Admin web app | React + Vite (`apps/admin`) — run locally only (`nx serve admin`), switchable between the local backend and production; planned in Epic 13 (release v1.1) |
 | Backend | Node.js, NestJS, TypeScript, Mongoose, MongoDB (Atlas) |
 | Backend hosting | Render web service `thryve-backend` (Thryve workspace, Singapore) at **https://thryve.zyrozhq.com** — HTTPS only, every endpoint except `GET /api/health` needs the `X-API-Key` header |
@@ -38,6 +39,7 @@ Repo layout follows [`docs/standards/monorepo.md`](docs/standards/monorepo.md)'s
 
 - `apps/ios/`, `apps/android/` — native clients (not in the Nx graph)
 - `apps/backend/` — the NestJS API (Nx-managed)
+- `apps/pwa/` — the installable web app (React + Vite, Nx-managed) mirroring the iPhone app
 - `apps/admin/` — the local-only exercise admin web app (React + Vite, Nx-managed; Epic 13)
 - `packages/` — shared code (e.g. `packages/shared-types`, `@shared-types` alias)
 - `dataset/` — the exercise catalog seeded into MongoDB: `catalog.json` (5,735 exercises, 4,618 visible — Lyfta's library merged onto the original 5,125 with every id kept, Epic 16) built by `dataset/scripts/build_lyfta_catalog.py` from `lyfta/exercises.json` (download, git-ignored) and `massaged_excersise.json` (the original catalog), plus lookup tables for body parts/equipment/muscles; see [step 09](docs/workflow/09-library-tab-data-reconciliation.md) and [16-01](docs/workflow/16-01-lyfta-catalog-converter.md). Lyfta's terms allow personal use only and the media is © Gym visual — keep it out of anything public
@@ -62,6 +64,26 @@ nx run-many -t test -p backend     # full backend test suite
 ```
 
 Copy `apps/backend/.env.example` → `apps/backend/.env` and point `MONGODB_URI` at a local Mongo instance or MongoDB Atlas. `API_KEY`, `ADMIN_API_KEY` and `APP_TIMEZONE` are optional locally and required in production. To re-seed the exercise catalog: `pnpm run seed:exercises` (reads `dataset/catalog.json`; hand-edited fields and custom exercises are kept, and it only unhides an exercise it hid itself, never one hidden in the admin). Rebuild `catalog.json` with `python3 dataset/scripts/build_lyfta_catalog.py` (Story 16-01; `--dry-run` to preview, `--no-check` to skip the media-URL check). `pnpm run check:exercise-refs` (add `-- --catalog` before a re-seed) reports any planner entry, workout session, media suggestion or skill-pinned id that wouldn't resolve (Story 16-06, read-only). The e2e suite runs on an in-memory MongoDB and needs no database.
+
+### Web app — PWA (`apps/pwa`)
+
+The iPhone app's five tabs as a mobile-first web app, same design system and the same backend. Left out: Apple Health (stat cards, steps auto-tick) and free-text food logging (it needs Apple's on-device model) — food is logged by picking from the food table instead.
+
+```bash
+nx serve pwa                                   # http://localhost:4400, proxies /api → http://localhost:3000
+THRYVE_API=https://thryve.zyrozhq.com nx serve pwa   # against production instead
+nx test pwa                                    # Vitest + React Testing Library
+nx run pwa:build                               # → dist/pwa
+```
+
+- **API key:** typed in once on each device (Connect screen) and kept in that browser — it is never in the bundle.
+- **On a phone:** service workers and push need HTTPS, so forward port **4400** through your dev tunnel and open that URL; on iPhone tap Share → **Add to Home Screen** and open Thryve from there (iOS only allows web push for installed apps, iOS 16.4+). Then Settings › Notifications › **Allow notifications**.
+- **Reminders (Web Push):** the backend sends habit reminders (each habit's own Reminders setting), the weigh-in reminder (06:30 on the goal's weigh-in day) and, if turned on per device, meal reminders (10 min before each meal). Needs `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` in the backend `.env` (see `.env.example`). `POST /api/push/dispatch` sends whatever is due (each reminder once); the backend calls it every minute while awake.
+- **Production checklist (before Vercel):**
+  1. Set the three `VAPID_*` variables on Render (a new key pair, not the local one).
+  2. Render's free plan sleeps, so add an external cron (e.g. cron-job.org) calling `POST https://thryve.zyrozhq.com/api/push/dispatch` every minute with the `X-API-Key` header.
+  3. Selfie and profile-photo uploads PUT straight to R2: add the PWA's origin (`http://localhost:4400`, the tunnel URL, the Vercel domain) to the R2 bucket's CORS rules (`PUT`, header `Content-Type`).
+  4. Vercel (set up when we deploy): `apps/pwa` has no `package.json` of its own (it uses the workspace root's), so the Vercel project builds from the repo root with `pnpm nx run pwa:build` → `dist/pwa`. The rewrites to copy into that project's `vercel.json` are in `apps/pwa/vercel.json`: `/api/*` → `https://thryve.zyrozhq.com/api/*` (same origin, so no CORS) and everything else → `index.html`.
 
 ### Admin web app (local only)
 
