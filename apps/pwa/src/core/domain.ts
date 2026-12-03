@@ -1,4 +1,4 @@
-import type { CloneDayResult, DayOfWeek, Habit, HabitGroup, HabitIcon, WeightGoal } from '@/core/api/types';
+import type { CloneDayResult, DayOfWeek, Habit, HabitGroup, HabitIcon, TodayWorkoutExercise, WeightGoal, WorkoutExerciseStatus } from '@/core/api/types';
 import { addDays, capitalized, DAY_INFO, parseYmd, shortLabel, ymd } from '@/core/dates';
 import { plural } from '@/core/format';
 
@@ -155,4 +155,9 @@ export function deltaText(currentKg: number, targetKg: number, metric: boolean):
   const shown = metric ? deltaKg : deltaKg / KG_PER_LB;
   const sign = shown > 0 ? '+' : '';
   return `${sign}${shown.toFixed(1)} ${metric ? 'KG' : 'LBS'} (${weightGoalProtocol(currentKg, targetKg)})`;
+}
+
+/** Story 20-01 — an exercise's state, also for backends that predate `status`. */
+export function exerciseStatus(exercise: TodayWorkoutExercise): WorkoutExerciseStatus {
+  return exercise.status ?? (exercise.isDone ? 'done' : 'open');
 }

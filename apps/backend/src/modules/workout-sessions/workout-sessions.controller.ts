@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { PaginatedResponse } from '../../core/interceptors/paginated-response';
 import { CompletionSummaryResponseDto } from './dto/completion-summary-response.dto';
 import { ConfirmSelfieUploadDto } from './dto/confirm-selfie-upload.dto';
@@ -8,6 +8,7 @@ import { SelfieResponseDto } from './dto/selfie-response.dto';
 import { SelfieUploadUrlResponseDto } from './dto/selfie-upload-url-response.dto';
 import { TodayWorkoutExerciseResponseDto, TodayWorkoutSessionResponseDto } from './dto/today-workout-session-response.dto';
 import { WorkoutDayParamDto } from './dto/workout-day-param.dto';
+import { SkipWorkoutSessionExerciseDto } from './dto/skip-workout-session-exercise.dto';
 import { UpdateWorkoutSessionExerciseDto } from './dto/update-workout-session-exercise.dto';
 import { WeekSummaryQueryDto } from './dto/week-summary-query.dto';
 import { WorkoutDaySummaryResponseDto } from './dto/workout-day-summary-response.dto';
@@ -46,6 +47,20 @@ export class WorkoutSessionsController {
     @Body() dto: UpdateWorkoutSessionExerciseDto,
   ): Promise<TodayWorkoutExerciseResponseDto> {
     return this.service.setExerciseDone(exerciseId, dto.isDone);
+  }
+
+  // Story 20-01 — skip with a required reason (PUT again to edit it).
+  @Put('today/exercises/:exerciseId/skip')
+  async skipExercise(
+    @Param('exerciseId') exerciseId: string,
+    @Body() dto: SkipWorkoutSessionExerciseDto,
+  ): Promise<TodayWorkoutExerciseResponseDto> {
+    return this.service.skipExercise(exerciseId, dto.reason);
+  }
+
+  @Delete('today/exercises/:exerciseId/skip')
+  async unskipExercise(@Param('exerciseId') exerciseId: string): Promise<TodayWorkoutExerciseResponseDto> {
+    return this.service.unskipExercise(exerciseId);
   }
 
   @Post('today/complete')

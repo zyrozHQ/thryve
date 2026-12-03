@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Exercise, Habit, PlannerExercise, TodayWorkoutExercise } from '@/core/api/types';
-import { scheduleLineCaps } from '@/core/domain';
+import { exerciseStatus, scheduleLineCaps } from '@/core/domain';
 import { trimNumber } from '@/core/format';
 import { HABIT_ICON_NAME, Icon } from './Icon';
 import { RemoteImage, Spinner } from './ui';
@@ -158,6 +158,8 @@ export function TodayExerciseRow({
   readOnly,
   showsDoneStatus,
   onToggle,
+  onSkip,
+  onSkippedMenu,
   onSelect,
 }: {
   exercise: TodayWorkoutExercise;
@@ -166,9 +168,14 @@ export function TodayExerciseRow({
   readOnly: boolean;
   showsDoneStatus: boolean;
   onToggle: () => void;
+  /** Story 20-01 — opens the reason sheet. */
+  onSkip?: () => void;
+  /** Story 20-01 — Undo skip / Edit reason for a skipped exercise. */
+  onSkippedMenu?: () => void;
   onSelect: () => void;
 }) {
   const timed = exercise.kind === 'timed' && exercise.summary;
+  const status = exerciseStatus(exercise);
   return (
     <article className="stack gap-md" style={{ padding: 'var(--md)', background: 'var(--surface-low)', borderRadius: 'var(--radius-card)', boxShadow: 'inset 0 0 0 1px var(--outline-variant)' }}>
       <button onClick={onSelect} disabled={loadingDetail} aria-label={`${exercise.name} details`} style={{ position: 'relative', aspectRatio: '1', width: '100%', background: 'var(--surface-container)', borderRadius: 'var(--radius)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--outline)' }}>
@@ -183,23 +190,47 @@ export function TodayExerciseRow({
         <button className="headline-md grow balance" style={{ textAlign: 'left' }} onClick={onSelect} disabled={loadingDetail}>
           {exercise.name.toUpperCase()}
         </button>
-        {!readOnly ? (
-          <button
-            className={`pill ${exercise.isDone ? 'pill-outline' : 'pill-primary'}`}
-            style={{ padding: '6px var(--md)', color: exercise.isDone ? 'var(--primary-dim)' : 'var(--on-primary-container)' }}
-            onClick={onToggle}
-            disabled={toggling}
-          >
-            {toggling ? <Spinner small dark={!exercise.isDone} /> : exercise.isDone ? <Icon name="checkCircle" size={14} /> : null}
-            {exercise.isDone ? 'DONE' : 'MARK AS DONE'}
-          </button>
-        ) : showsDoneStatus ? (
-          <span className="pill pill-muted" style={{ padding: '6px var(--md)', color: exercise.isDone ? 'var(--primary-dim)' : 'var(--outline)' }}>
-            <Icon name={exercise.isDone ? 'checkCircle' : 'xCircle'} size={14} />
-            {exercise.isDone ? 'DONE' : 'NOT DONE'}
+        {readOnly && showsDoneStatus ? (
+          <span className="pill pill-muted" style={{ padding: '6px var(--md)', color: status === 'done' ? 'var(--primary-dim)' : status === 'skipped' ? 'var(--pink)' : 'var(--outline)' }}>
+            <Icon name={status === 'done' ? 'checkCircle' : status === 'skipped' ? 'skip' : 'xCircle'} size={14} />
+            {status === 'done' ? 'DONE' : status === 'skipped' ? 'SKIPPED' : 'NOT DONE'}
           </span>
         ) : null}
       </div>
+      {!readOnly ? (
+        <div className="row gap-sm">
+          {status === 'skipped' ? (
+            <button className="pill pill-muted" style={{ padding: '6px var(--md)', color: 'var(--pink)' }} onClick={onSkippedMenu} disabled={toggling} aria-label={`${exercise.name} skipped — change`}>
+              {toggling ? <Spinner small /> : <Icon name="skip" size={14} />}
+              SKIPPED
+            </button>
+          ) : (
+            <>
+              <button
+                className={`pill ${status === 'done' ? 'pill-outline' : 'pill-primary'}`}
+                style={{ padding: '6px var(--md)', color: status === 'done' ? 'var(--primary-dim)' : 'var(--on-primary-container)' }}
+                onClick={onToggle}
+                disabled={toggling}
+                aria-label={status === 'done' ? `Mark ${exercise.name} not done` : `Mark ${exercise.name} done`}
+              >
+                {toggling ? <Spinner small dark={status !== 'done'} /> : status === 'done' ? <Icon name="checkCircle" size={14} /> : null}
+                {status === 'done' ? 'DONE' : 'MARK AS DONE'}
+              </button>
+              {status === 'open' && onSkip ? (
+                <button className="pill pill-muted" style={{ padding: '6px var(--md)' }} onClick={onSkip} disabled={toggling} aria-label={`Skip ${exercise.name}`}>
+                  <Icon name="skip" size={14} />
+                  SKIP
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : null}
+      {status === 'skipped' && exercise.skipReason ? (
+        <p className="body-md muted" style={{ margin: 0, fontStyle: 'italic' }}>
+          {exercise.skipReason}
+        </p>
+      ) : null}
       <button onClick={onSelect} disabled={loadingDetail} style={{ textAlign: 'left' }}>
         {timed ? (
           <div className="stack">

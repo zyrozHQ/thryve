@@ -12,13 +12,22 @@ import { PlannerEntryResponseDto } from '../../planner/dto/planner-day-response.
  * step-03 scope decision) — see Story 06-01's workflow log for the full
  * reasoning and the flag for product to weigh in on.
  */
+export type WorkoutExerciseStatus = 'open' | 'done' | 'skipped';
+
 export class TodayWorkoutExerciseResponseDto extends PlannerEntryResponseDto {
   isDone!: boolean;
+  /** Story 20-01 — `isDone` stays for the iPhone app; `status` adds skipped. */
+  status!: WorkoutExerciseStatus;
+  /** Story 20-01 — the reason when `status` is `skipped`, otherwise `null`. */
+  skipReason!: string | null;
 
-  static fromEntry(entry: PlannerEntryResponseDto, isDone: boolean): TodayWorkoutExerciseResponseDto {
+  static fromEntry(entry: PlannerEntryResponseDto, isDone: boolean, skipReason: string | null = null): TodayWorkoutExerciseResponseDto {
     const dto = new TodayWorkoutExerciseResponseDto();
     Object.assign(dto, entry);
+    const skipped = !isDone && skipReason !== null;
     dto.isDone = isDone;
+    dto.status = isDone ? 'done' : skipped ? 'skipped' : 'open';
+    dto.skipReason = skipped ? skipReason : null;
     return dto;
   }
 }

@@ -9,11 +9,14 @@
  */
 export class CompletionSummaryResponseDto {
   exerciseCount!: number;
+  /** Story 20-01 — how many of `exerciseCount` were skipped rather than done. */
+  skippedCount!: number;
   selfieUrl!: string | null;
 
-  static from(exerciseCount: number, selfieUrl: string | null): CompletionSummaryResponseDto {
+  static from(exerciseCount: number, selfieUrl: string | null, skippedCount = 0): CompletionSummaryResponseDto {
     const dto = new CompletionSummaryResponseDto();
     dto.exerciseCount = exerciseCount;
+    dto.skippedCount = skippedCount;
     dto.selfieUrl = selfieUrl;
     return dto;
   }

@@ -2,6 +2,26 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
 /**
+ * Story 20-01 — one skipped exercise on a date, with the required reason.
+ * `name` is kept so the Workout Diary still reads after the plan changes.
+ */
+@Schema({ _id: false })
+export class SkippedExercise {
+  @Prop({ required: true })
+  exerciseId!: string;
+
+  @Prop({ required: true })
+  name!: string;
+
+  @Prop({ required: true })
+  reason!: string;
+
+  @Prop({ type: Date, required: true })
+  skippedAt!: Date;
+}
+export const SkippedExerciseSchema = SchemaFactory.createForClass(SkippedExercise);
+
+/**
  * One document per **calendar date** (not weekday — that's the Planner's
  * job) — Story 06-02's per-exercise DONE state for "today." `exerciseId`
  * strings, not `PlannerEntry` ids: addressed by exercise (the endpoint's
@@ -22,6 +42,11 @@ export class WorkoutSession {
 
   @Prop({ type: [String], default: [] })
   doneExerciseIds!: string[];
+
+  /** Story 20-01 — exclusive with `doneExerciseIds`: an exercise is done,
+   * skipped, or neither. Documents from before 20-01 have no field. */
+  @Prop({ type: [SkippedExerciseSchema], default: [] })
+  skipped!: SkippedExercise[];
 
   /**
    * Story 06-05 — set (or re-set, on a later re-completion) once every

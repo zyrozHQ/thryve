@@ -18,6 +18,9 @@ export class WorkoutSessionDetailResponseDto {
   date!: string;
   time!: string;
   exerciseCount!: number;
+  /** Story 20-01 — the day's skipped exercises with their reasons. */
+  skippedCount!: number;
+  skipped!: { exerciseId: string; name: string; reason: string }[];
   selfieUrl!: string | null;
 
   /** `selfieUrl` is a short-lived signed URL minted by the service on each
@@ -30,6 +33,8 @@ export class WorkoutSessionDetailResponseDto {
     dto.date = doc.date;
     dto.time = formatTime(doc.completedAt!);
     dto.exerciseCount = doc.doneExerciseIds.length;
+    dto.skipped = (doc.skipped ?? []).map(({ exerciseId, name, reason }) => ({ exerciseId, name, reason }));
+    dto.skippedCount = dto.skipped.length;
     dto.selfieUrl = selfieUrl;
     return dto;
   }

@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { ApiPaginationMeta } from '@shared-types';
 import { ObjectStorageService } from '../../core/storage/object-storage.service';
 import { addDays, dateToString, dayOfWeekFor, parseDateString, todayDateString } from '../habits/date.util';
+import { PlannerEntryResponseDto } from '../planner/dto/planner-day-response.dto';
 import { PlannerService } from '../planner/planner.service';
 import { CompletionSummaryResponseDto } from './dto/completion-summary-response.dto';
 import { ListWorkoutSessionsQueryDto } from './dto/list-workout-sessions-query.dto';
@@ -49,9 +50,10 @@ export class WorkoutSessionsService {
   async getDay(date: string): Promise<TodayWorkoutSessionResponseDto> {
     const [plan, session] = await Promise.all([this.plannerService.findForDate(date), this.repository.findByDate(date)]);
     const doneIds = new Set(session?.doneExerciseIds ?? []);
+    const skipReasons = new Map((session?.skipped ?? []).map((skip) => [skip.exerciseId, skip.reason]));
 
     const exercises = plan.exercises.map((entry) =>
-      TodayWorkoutExerciseResponseDto.fromEntry(entry, doneIds.has(entry.exerciseId)),
+      TodayWorkoutExerciseResponseDto.fromEntry(entry, doneIds.has(entry.exerciseId), skipReasons.get(entry.exerciseId) ?? null),
     );
 
     return TodayWorkoutSessionResponseDto.from(plan.day, exercises, await this.signedSelfieUrl(session?.selfieKey ?? null), plan.isOneTime);
@@ -66,12 +68,40 @@ export class WorkoutSessionsService {
    * from an explicit boundary check.
    */
   async setExerciseDone(exerciseId: string, isDone: boolean): Promise<TodayWorkoutExerciseResponseDto> {
+    const entry = await this.todaysEntry(exerciseId);
+    await this.repository.setExerciseDone(todayDateString(), exerciseId, isDone);
+    if (isDone) return TodayWorkoutExerciseResponseDto.fromEntry(entry, true);
+    // Un-marking leaves an exercise's skip as it is (marking done cleared it).
+    return this.currentState(entry);
+  }
+
+  /** Story 20-01 — skip one of today's exercises with a reason (or replace
+   * the reason of an existing skip); un-marks it done. Today only, like 06-02. */
+  async skipExercise(exerciseId: string, reason: string): Promise<TodayWorkoutExerciseResponseDto> {
+    const entry = await this.todaysEntry(exerciseId);
+    await this.repository.skipExercise(todayDateString(), exerciseId, entry.name, reason);
+    return TodayWorkoutExerciseResponseDto.fromEntry(entry, false, reason);
+  }
+
+  /** Story 20-01 — undo a skip; the exercise goes back to open. */
+  async unskipExercise(exerciseId: string): Promise<TodayWorkoutExerciseResponseDto> {
+    const entry = await this.todaysEntry(exerciseId);
+    await this.repository.unskipExercise(todayDateString(), exerciseId);
+    return this.currentState(entry);
+  }
+
+  private async todaysEntry(exerciseId: string): Promise<PlannerEntryResponseDto> {
     const plannerDay = await this.plannerService.findForDate(todayDateString());
     const entry = plannerDay.exercises.find((e) => e.exerciseId === exerciseId);
     if (!entry) throw new NotFoundException(`Exercise ${exerciseId} is not in today's plan`);
+    return entry;
+  }
 
-    await this.repository.setExerciseDone(todayDateString(), exerciseId, isDone);
-    return TodayWorkoutExerciseResponseDto.fromEntry(entry, isDone);
+  private async currentState(entry: PlannerEntryResponseDto): Promise<TodayWorkoutExerciseResponseDto> {
+    const session = await this.repository.findByDate(todayDateString());
+    const isDone = session?.doneExerciseIds.includes(entry.exerciseId) ?? false;
+    const skip = session?.skipped?.find((s) => s.exerciseId === entry.exerciseId);
+    return TodayWorkoutExerciseResponseDto.fromEntry(entry, isDone, skip?.reason ?? null);
   }
 
   /**
@@ -90,13 +120,16 @@ export class WorkoutSessionsService {
 
     const session = await this.repository.findByDate(todayDateString());
     const doneIds = new Set(session?.doneExerciseIds ?? []);
-    const allDone = plannerDay.exercises.every((entry) => doneIds.has(entry.exerciseId));
-    if (!allDone) {
-      throw new ConflictException('Not every exercise is marked done yet');
+    const skippedIds = new Set((session?.skipped ?? []).map((skip) => skip.exerciseId));
+    // Story 20-01 — every exercise must be done or skipped.
+    const allSettled = plannerDay.exercises.every((entry) => doneIds.has(entry.exerciseId) || skippedIds.has(entry.exerciseId));
+    if (!allSettled) {
+      throw new ConflictException('Not every exercise is marked done or skipped yet');
     }
+    const skippedCount = plannerDay.exercises.filter((entry) => !doneIds.has(entry.exerciseId) && skippedIds.has(entry.exerciseId)).length;
 
     const updated = await this.repository.markCompleted(todayDateString());
-    return CompletionSummaryResponseDto.from(plannerDay.exercises.length, await this.signedSelfieUrl(updated.selfieKey));
+    return CompletionSummaryResponseDto.from(plannerDay.exercises.length, await this.signedSelfieUrl(updated.selfieKey), skippedCount);
   }
 
   /** Story 06-04, step 1 of the presigned-URL flow — mints a fresh R2 object

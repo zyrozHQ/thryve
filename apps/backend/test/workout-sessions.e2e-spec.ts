@@ -72,6 +72,11 @@ interface TodayWorkoutExerciseData {
   isDone: boolean;
 }
 
+interface SkipAwareExercise extends TodayWorkoutExerciseData {
+  status: 'open' | 'done' | 'skipped';
+  skipReason: string | null;
+}
+
 interface TodayWorkoutSessionData {
   day: string;
   isRestDay: boolean;
@@ -399,6 +404,127 @@ describe('WorkoutSessions (e2e)', () => {
     });
   });
 
+  // Story 20-01 — skip an exercise with a required reason.
+  describe('PUT/DELETE /api/workout-sessions/today/exercises/:exerciseId/skip', () => {
+    const skipPath = (id: Types.ObjectId) => `/api/workout-sessions/today/exercises/${id.toString()}/skip`;
+    const donePath = (id: Types.ObjectId) => `/api/workout-sessions/today/exercises/${id.toString()}`;
+
+    beforeEach(async () => {
+      await connection.collection('planner').insertOne({
+        day: todayDayOfWeek(),
+        entries: [
+          { _id: new Types.ObjectId(), exerciseId: squatId, sets: 5, reps: 5, weight: 100, addedAt: new Date() },
+          { _id: new Types.ObjectId(), exerciseId: benchPressId, sets: 3, reps: 10, weight: null, addedAt: new Date() },
+        ],
+      });
+    });
+
+    it('reports every exercise as open with no reason before anything happens', async () => {
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions/today').expect(200);
+      expect(res.body.data.exercises.map((e: SkipAwareExercise) => [e.status, e.skipReason])).toEqual([
+        ['open', null],
+        ['open', null],
+      ]);
+    });
+
+    it('skips an exercise with a trimmed reason, reflected on the next GET', async () => {
+      const put = await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: '  knee sore  ' }).expect(200);
+      expect(put.body.data).toMatchObject({ exerciseId: squatId.toString(), status: 'skipped', skipReason: 'knee sore', isDone: false });
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions/today').expect(200);
+      const squat = res.body.data.exercises.find((e: SkipAwareExercise) => e.exerciseId === squatId.toString());
+      expect(squat).toMatchObject({ status: 'skipped', skipReason: 'knee sore', isDone: false });
+    });
+
+    it('re-skipping replaces the reason (edit reason)', async () => {
+      await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'knee sore' }).expect(200);
+      const res = await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'no time' }).expect(200);
+      expect(res.body.data.skipReason).toBe('no time');
+
+      const doc = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
+      expect(doc?.skipped).toHaveLength(1);
+    });
+
+    it('stores the exercise name with the skip', async () => {
+      await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'knee sore' }).expect(200);
+      const doc = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
+      expect(doc?.skipped[0]).toMatchObject({ exerciseId: squatId.toString(), name: 'Squat / Max Effort', reason: 'knee sore' });
+    });
+
+    it('skipping a done exercise un-marks it done', async () => {
+      await request(app.getHttpServer()).patch(donePath(squatId)).send({ isDone: true }).expect(200);
+      await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'felt a twinge' }).expect(200);
+
+      const res = await request(app.getHttpServer()).get('/api/workout-sessions/today').expect(200);
+      const squat = res.body.data.exercises.find((e: SkipAwareExercise) => e.exerciseId === squatId.toString());
+      expect(squat).toMatchObject({ isDone: false, status: 'skipped' });
+    });
+
+    it('marking a skipped exercise done clears the skip', async () => {
+      await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'knee sore' }).expect(200);
+      const patch = await request(app.getHttpServer()).patch(donePath(squatId)).send({ isDone: true }).expect(200);
+      expect(patch.body.data).toMatchObject({ isDone: true, status: 'done', skipReason: null });
+
+      const doc = await connection.collection('workout_sessions').findOne({ date: todayDateString() });
+      expect(doc?.skipped).toEqual([]);
+    });
+
+    it('DELETE undoes a skip, back to open', async () => {
+      await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'knee sore' }).expect(200);
+      const del = await request(app.getHttpServer()).delete(skipPath(squatId)).expect(200);
+      expect(del.body.data).toMatchObject({ status: 'open', skipReason: null, isDone: false });
+    });
+
+    it('DELETE on an exercise that was never skipped is a no-op', async () => {
+      const del = await request(app.getHttpServer()).delete(skipPath(benchPressId)).expect(200);
+      expect(del.body.data.status).toBe('open');
+    });
+
+    it.each([[{}], [{ reason: '' }], [{ reason: '   ' }], [{ reason: 42 }], [{ reason: 'x'.repeat(201) }]])(
+      'returns 400 RFC 9457 Problem Details for an invalid reason (%j)',
+      (body) => {
+        return request(app.getHttpServer())
+          .put(skipPath(squatId))
+          .send(body)
+          .expect(400)
+          .expect('Content-Type', /application\/problem\+json/);
+      },
+    );
+
+    it("returns 404 RFC 9457 Problem Details for an exercise not in today's plan", () => {
+      return request(app.getHttpServer())
+        .put(skipPath(new Types.ObjectId()))
+        .send({ reason: 'knee sore' })
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/);
+    });
+
+    it('allows completing once every exercise is done or skipped, returning skippedCount', async () => {
+      await request(app.getHttpServer()).patch(donePath(squatId)).send({ isDone: true }).expect(200);
+      await request(app.getHttpServer()).post('/api/workout-sessions/today/complete').expect(409);
+
+      await request(app.getHttpServer()).put(skipPath(benchPressId)).send({ reason: 'no time' }).expect(200);
+      const res = await request(app.getHttpServer()).post('/api/workout-sessions/today/complete').expect(201);
+      expect(res.body.data).toMatchObject({ exerciseCount: 2, skippedCount: 1 });
+    });
+
+    it('allows completing a day where everything was skipped', async () => {
+      await request(app.getHttpServer()).put(skipPath(squatId)).send({ reason: 'sick' }).expect(200);
+      await request(app.getHttpServer()).put(skipPath(benchPressId)).send({ reason: 'sick' }).expect(200);
+      const res = await request(app.getHttpServer()).post('/api/workout-sessions/today/complete').expect(201);
+      expect(res.body.data).toMatchObject({ exerciseCount: 2, skippedCount: 2 });
+    });
+
+    it('re-blocks completion (409) after undoing a skip', async () => {
+      await request(app.getHttpServer()).patch(donePath(squatId)).send({ isDone: true }).expect(200);
+      await request(app.getHttpServer()).put(skipPath(benchPressId)).send({ reason: 'no time' }).expect(200);
+      await request(app.getHttpServer()).post('/api/workout-sessions/today/complete').expect(201);
+
+      await request(app.getHttpServer()).delete(skipPath(benchPressId)).expect(200);
+      await request(app.getHttpServer()).post('/api/workout-sessions/today/complete').expect(409);
+    });
+  });
+
   // Story 06-04 — presigned-URL flow: POST .../upload-url mints a key + a
   // URL the client PUTs directly to R2 (out of scope for this backend's own
   // e2e suite — see FakeObjectStorageService's doc comment), then POST
@@ -524,12 +650,18 @@ describe('WorkoutSessions (e2e)', () => {
   });
 
   // Shared by 07-01 and 07-02's `describe` blocks below.
-  async function seedCompletedSession(daysAgo: number, doneExerciseIds: string[], selfieKey: string | null = null): Promise<Types.ObjectId> {
+  async function seedCompletedSession(
+    daysAgo: number,
+    doneExerciseIds: string[],
+    selfieKey: string | null = null,
+    skipped?: { exerciseId: string; name: string; reason: string; skippedAt: Date }[],
+  ): Promise<Types.ObjectId> {
     const result = await connection.collection('workout_sessions').insertOne({
       date: dateNDaysAgo(daysAgo),
       doneExerciseIds,
       completedAt: new Date(),
       selfieKey,
+      ...(skipped ? { skipped } : {}),
     });
     return result.insertedId;
   }
@@ -663,6 +795,27 @@ describe('WorkoutSessions (e2e)', () => {
         exerciseCount: 2,
         selfieUrl: null,
       });
+    });
+
+    // Story 20-01, Criterion 5 — the diary lists skips with their reasons;
+    // a session from before skipping existed reads as none skipped.
+    it('lists skipped exercises with their reasons, and skippedCount', async () => {
+      const id = await seedCompletedSession(1, [squatId.toString()], null, [
+        { exerciseId: benchPressId.toString(), name: 'Bench Press', reason: 'shoulder ache', skippedAt: new Date() },
+      ]);
+
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/${id.toString()}`).expect(200);
+      expect(res.body.data).toMatchObject({
+        exerciseCount: 1,
+        skippedCount: 1,
+        skipped: [{ exerciseId: benchPressId.toString(), name: 'Bench Press', reason: 'shoulder ache' }],
+      });
+    });
+
+    it('reports no skips for a session stored before skipping existed', async () => {
+      const id = await seedCompletedSession(1, [squatId.toString()]);
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/${id.toString()}`).expect(200);
+      expect(res.body.data).toMatchObject({ skippedCount: 0, skipped: [] });
     });
 
     // Criterion 2
@@ -831,6 +984,24 @@ describe('WorkoutSessions (e2e)', () => {
         [benchPressId.toString(), false],
       ]);
       expect(body.data.selfieUrl).toBe(signedUrlFor('selfies/past'));
+    });
+
+    // Story 20-01, Criterion 4 — a past day shows each exercise's skip.
+    it("returns a past day's skipped exercise with its reason", async () => {
+      await planDay(pastDaysAgo);
+      await connection.collection('workout_sessions').insertOne({
+        date: dateNDaysAgo(pastDaysAgo),
+        doneExerciseIds: [squatId.toString()],
+        skipped: [{ exerciseId: benchPressId.toString(), name: 'Bench Press', reason: 'gym closed early', skippedAt: new Date() }],
+        completedAt: new Date(),
+        selfieKey: null,
+      });
+
+      const res = await request(app.getHttpServer()).get(`/api/workout-sessions/day/${dateNDaysAgo(pastDaysAgo)}`).expect(200);
+      expect(res.body.data.exercises.map((e: SkipAwareExercise) => [e.status, e.skipReason])).toEqual([
+        ['done', null],
+        ['skipped', 'gym closed early'],
+      ]);
     });
 
     // Criterion 5: nothing has happened on a future day yet.

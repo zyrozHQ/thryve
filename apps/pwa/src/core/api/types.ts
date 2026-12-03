@@ -118,9 +118,14 @@ export interface TodayWorkoutExercise {
   reps: number;
   weight?: number | null;
   isDone: boolean;
+  /** Story 20-01 — `open`, `done` or `skipped`; older backends omit it. */
+  status?: WorkoutExerciseStatus;
+  skipReason?: string | null;
   kind?: 'sets' | 'timed';
   summary?: string;
 }
+
+export type WorkoutExerciseStatus = 'open' | 'done' | 'skipped';
 
 export interface TodayWorkoutSession {
   day: DayOfWeek;
@@ -132,6 +137,7 @@ export interface TodayWorkoutSession {
 
 export interface WorkoutCompletionSummary {
   exerciseCount: number;
+  skippedCount?: number;
   selfieUrl?: string | null;
 }
 
@@ -146,6 +152,9 @@ export interface WorkoutSessionSummary {
 
 export interface WorkoutSessionDetail extends WorkoutSessionSummary {
   selfieUrl?: string | null;
+  /** Story 20-01 — that day's skipped exercises with their reasons. */
+  skippedCount?: number;
+  skipped?: { exerciseId: string; name: string; reason: string }[];
 }
 
 export interface WorkoutDaySummary {
