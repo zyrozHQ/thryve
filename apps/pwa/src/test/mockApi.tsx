@@ -35,11 +35,14 @@ export function mockApi(handlers: Record<string, Handler | { status?: number; da
   return calls;
 }
 
-export function renderWithProviders(ui: ReactElement, { path = '/', route = '/' }: { path?: string; route?: string } = {}) {
+export function renderWithProviders(
+  ui: ReactElement,
+  { path = '/', route = '/', state }: { path?: string; route?: string; state?: unknown } = {},
+) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[route]}>
+      <MemoryRouter initialEntries={[{ pathname: route, state }]}>
         <Routes>
           <Route path={path} element={ui} />
           <Route path="*" element={<div>elsewhere</div>} />

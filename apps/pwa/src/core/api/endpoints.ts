@@ -92,6 +92,9 @@ export const workoutApi = {
   day: (date: string) => api<TodayWorkoutSession>('GET', `/workout-sessions/day/${date}`),
   setDone: (exerciseId: string, isDone: boolean) =>
     api<TodayWorkoutExercise>('PATCH', `/workout-sessions/today/exercises/${exerciseId}`, { body: { isDone } }),
+  skip: (exerciseId: string, reason: string) =>
+    api<TodayWorkoutExercise>('PUT', `/workout-sessions/today/exercises/${exerciseId}/skip`, { body: { reason } }),
+  unskip: (exerciseId: string) => api<TodayWorkoutExercise>('DELETE', `/workout-sessions/today/exercises/${exerciseId}/skip`),
   complete: () => api<WorkoutCompletionSummary>('POST', '/workout-sessions/today/complete'),
   weekSummary: (from: string, to: string) => api<WorkoutDaySummary[]>('GET', '/workout-sessions/week-summary', { query: { from, to } }),
   ledger: (q: { search?: string; from?: string | null; page: number; limit: number }) =>

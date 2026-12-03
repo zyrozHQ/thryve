@@ -21,12 +21,34 @@ export class WorkoutSessionsRepository {
    */
   async setExerciseDone(date: string, exerciseId: string, isDone: boolean): Promise<void> {
     if (isDone) {
+      // Story 20-01 — done and skipped are exclusive, so marking done clears a skip.
       await this.model
-        .findOneAndUpdate({ date }, { $addToSet: { doneExerciseIds: exerciseId }, $setOnInsert: { date } }, { upsert: true })
+        .findOneAndUpdate(
+          { date },
+          { $addToSet: { doneExerciseIds: exerciseId }, $pull: { skipped: { exerciseId } }, $setOnInsert: { date } },
+          { upsert: true },
+        )
         .exec();
     } else {
       await this.model.updateOne({ date }, { $pull: { doneExerciseIds: exerciseId } }).exec();
     }
+  }
+
+  /**
+   * Story 20-01 — skips `exerciseId` on `date` with `reason`, replacing an
+   * earlier skip of the same exercise (edit reason) and un-marking it done.
+   * Three small writes rather than one: `$pull` and `$push` can't touch the
+   * same array in a single update, and this is a single-user app.
+   */
+  async skipExercise(date: string, exerciseId: string, name: string, reason: string): Promise<void> {
+    await this.model.updateOne({ date }, { $setOnInsert: { date } }, { upsert: true }).exec();
+    await this.model.updateOne({ date }, { $pull: { doneExerciseIds: exerciseId, skipped: { exerciseId } } }).exec();
+    await this.model.updateOne({ date }, { $push: { skipped: { exerciseId, name, reason, skippedAt: new Date() } } }).exec();
+  }
+
+  /** Story 20-01 — undo a skip; a no-op when it wasn't skipped. */
+  async unskipExercise(date: string, exerciseId: string): Promise<void> {
+    await this.model.updateOne({ date }, { $pull: { skipped: { exerciseId } } }).exec();
   }
 
   /**

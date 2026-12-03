@@ -15,7 +15,7 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 
 ## Progress
 
-**Epics: 14 / 20 complete** · **Stories: 54 / 75 complete**
+**Epics: 15 / 21 complete** · **Stories: 55 / 76 complete**
 
 | Epic | Stories complete |
 |---|---|
@@ -39,6 +39,7 @@ The single authoritative tracker for Thryve Habbit's implementation — supersed
 | [17 — One-time Plans](epics/epic-17-one-time-plans.md) | 5 / 5 ✅ |
 | [18 — Diet Plan & Food Logging](epics/epic-18-diet-plan-food-logging.md) | 0 / 6 |
 | [19 — Plan from the Admin: Habits, Goal & Cardio](epics/epic-19-plan-from-admin.md) | 0 / 6 |
+| [20 — Skip an Exercise](epics/epic-20-skip-exercise.md) | 1 / 1 ✅ |
 
 ## Execution Order
 
@@ -159,6 +160,9 @@ Backend-first within each epic where a story has both backend and iOS tasks (per
 - [ ] [19-04 — Cardio Entries in the Plan](stories/story-19-04-cardio-entries.md) — **built 2026-11-25 ([log](../workflow/19-04-cardio-entries.md)); iOS device run and live check pending**
 - [ ] [19-05 — Coach Skill Writes Habits, Goal & Cardio](stories/story-19-05-coach-skill-habits-goal-cardio.md) — **built 2026-11-26 ([log](../workflow/19-05-coach-skill-habits-goal-cardio.md)); Local smoke passed; loading the 11-week plan and the 16 Dec phase change pending**
 - [ ] [19-06 — Steps Tick from Apple Health](stories/story-19-06-steps-from-apple-health.md) — optional — **built 2026-11-25 ([log](../workflow/19-06-steps-from-apple-health.md)); iOS device run and live check pending**
+
+### Epic 20 — Skip an Exercise *(added 2026-12-03, complete)* · no Jira issue yet
+- [x] [20-01 — Skip an Exercise with a Reason](stories/story-20-01-skip-exercise-with-reason.md) — PWA + backend; required reason, complete when done-or-skipped, reasons on past days / diary / coach skill — **owner live-checked locally 2026-12-03 ([log](../workflow/20-01-skip-exercise-with-reason.md)); released to production**
 
 ## Deferred / Lower Priority (not in the epic sequence above)
 

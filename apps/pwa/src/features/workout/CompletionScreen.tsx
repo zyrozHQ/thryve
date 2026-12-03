@@ -14,6 +14,9 @@ export function CompletionScreen() {
       <div className="card-container stack center" style={{ width: '100%', gap: 2 }}>
         <span className="stat-value primary-text">{summary.exerciseCount}</span>
         <span className="label-caps muted">EXERCISES COMPLETED</span>
+        {summary.skippedCount ? (
+          <span className="body-md muted">{summary.exerciseCount - summary.skippedCount} done · {summary.skippedCount} skipped</span>
+        ) : null}
       </div>
       {summary.selfieUrl ? <img src={summary.selfieUrl} alt="Workout selfie" style={{ maxHeight: 320, borderRadius: 'var(--radius-lg)', objectFit: 'contain' }} /> : null}
       <span className="spacer" />

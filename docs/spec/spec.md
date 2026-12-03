@@ -64,6 +64,7 @@ Not every screen in `idea.md` has a section here — only flows that went throug
 | [19-04](#19-04--cardio-entries-in-the-plan) | Cardio Entries in the Plan | Timed plan entries (minutes, speed, incline, zone, intervals) in weekly and dated plans; written from the admin, shown and marked done on the iPhone. |
 | [19-05](#19-05--coach-skill-writes-habits-goal--cardio) | Coach Skill Writes Habits, Goal & Cardio | Sync-script commands for habits, goal and timed entries; one confirmed update per phase change. |
 | [19-06](#19-06--steps-tick-from-apple-health) | Steps Tick from Apple Health | *(optional)* A habit linked to Apple Health steps with a target ticks itself on the phone once reached. |
+| [20-01](#20-01--skip-an-exercise-with-a-reason) | Skip an Exercise with a Reason | Each of today's exercises is either done or skipped; skipping needs a reason (1–200 chars). Complete Workout unlocks when nothing is left open. Reasons show on past days, in the Workout Diary and to the coach skill. PWA + backend only |
 
 ---
 
@@ -1833,3 +1834,36 @@ See [Story 19-06](../plan/stories/story-19-06-steps-from-apple-health.md).
 
 ### Out of scope / open questions
 Other Health metrics.
+
+## 20-01 — Skip an Exercise with a Reason
+
+> Added 2026-12-03 (Epic 20). Designed with the owner in chat; PWA + backend only for now.
+
+### Overview
+Each exercise in today's workout ends in one of two states: **done** or **skipped**. Skipping needs a short reason ("knee sore", "ran out of time"), so later the owner and the coach skill can see why a day's exercise was missed.
+
+### Entry points
+PWA › Workout › Today's workouts: each exercise row has **MARK AS DONE** and **SKIP**.
+
+### Preconditions
+The exercise is in today's plan. Only today can be changed (same rule as done, §06).
+
+### Flow
+1. Tap **SKIP** → a sheet opens with the exercise name and a **Reason** text area (required, 1–200 characters after trimming) and **Skip exercise** / **Cancel**.
+2. Save → the row shows a **SKIPPED** pill and the reason under the name. Done and skipped are exclusive: skipping a done exercise un-marks it, marking a skipped one done clears the skip.
+3. Tap the **SKIPPED** pill → **Undo skip** (back to open) or **Edit reason**.
+4. **COMPLETE WORKOUT** unlocks once every exercise is done **or** skipped (even all skipped). The completion summary shows "N done · M skipped".
+
+### UI states
+Open: MARK AS DONE + SKIP. Done: DONE pill (tap to un-mark). Skipped: SKIPPED pill (muted, skip icon) + reason. Past days (read-only): DONE / SKIPPED + reason / NOT DONE. Workout Diary session detail lists skipped exercises with their reasons.
+
+### Edge cases
+- Empty or whitespace-only reason → Skip exercise stays disabled; the API returns 400.
+- An exercise removed from today's plan after being skipped no longer shows; its skip stays stored with the exercise name it had.
+- The iPhone app (no Skip yet) still shows a skipped exercise as not done; completion from the iPhone still needs everything done there, but the backend accepts done-or-skipped.
+
+### Acceptance criteria
+See [Story 20-01](../plan/stories/story-20-01-skip-exercise-with-reason.md).
+
+### Out of scope / open questions
+Skipping a whole day at once; skip on the iPhone app (a later build); skip reasons in the admin app.

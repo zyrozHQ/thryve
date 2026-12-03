@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { AppHeader, Spinner } from '@/components/ui';
 import { workoutApi } from '@/core/api/endpoints';
 
-/** One completed workout from the diary: name, category, time, count, selfie. */
+/** One completed workout from the diary: name, category, time, count, skipped exercises (20-01), selfie. */
 export function SessionDetailScreen() {
   const { id = '' } = useParams();
   const detail = useQuery({ queryKey: ['session', id], queryFn: () => workoutApi.session(id) });
@@ -26,6 +26,17 @@ export function SessionDetailScreen() {
             <span className="stat-value primary-text">{d.exerciseCount}</span>
             <span className="label-caps muted">EXERCISES</span>
           </div>
+          {d.skipped && d.skipped.length > 0 ? (
+            <div className="stack gap-sm">
+              <span className="section-label">SKIPPED</span>
+              {d.skipped.map((skip) => (
+                <div key={skip.exerciseId} className="card-container stack gap-xs">
+                  <span className="body-lg">{skip.name}</span>
+                  <span className="body-md muted" style={{ fontStyle: 'italic' }}>{skip.reason}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
           {d.selfieUrl ? <img src={d.selfieUrl} alt="Workout selfie" style={{ maxHeight: 320, borderRadius: 'var(--radius-lg)', objectFit: 'contain', alignSelf: 'center' }} /> : null}
         </div>
       )}

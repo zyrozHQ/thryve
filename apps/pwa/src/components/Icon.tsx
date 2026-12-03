@@ -48,6 +48,7 @@ const PATHS = {
   undo: 'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   key: 'M14.5 10a4.5 4.5 0 1 0-4 4.47L10.5 15H13v2.5h2.5V20H20v-3.5l-5.6-5.6c.07-.29.1-.59.1-.9z',
   share: 'M12 3v12M7 8l5-5 5 5M5 13v7h14v-7',
+  skip: 'M5 5l10 7-10 7zM19 5v14',
 } as const;
 
 export type IconName = keyof typeof PATHS;
