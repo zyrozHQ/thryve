@@ -19,7 +19,7 @@
   - `show-dates START END`
   - `apply-dates --plan {date: [...]}` (one `PUT` per date, `--dry-run`, keeps a weight the date already shows)
   - `reset-dates`
-- `SKILL.md`: the coach now writes **dated one-time plans and never the weekly plan**. `week` asks for the week's office and trip days and plans all 7 dates; `today` writes today's date.
+- `SKILL.md`: the coach now writes **dated one-time plans and never the weekly plan**. `week` asks for the week's busy and trip days and plans all 7 dates; `today` writes today's date.
 - The memory note about the skill's planner sync is updated to match.
 
 ## Affected files

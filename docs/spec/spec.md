@@ -1267,7 +1267,7 @@ Replace one exercise in today's list with another, in the same position, keeping
 
 ## 17-01 — One-time Workout for a Date
 
-> Added 2026-11-18 (Epic 17). The owner's office days change week to week and training follows a rotation, so a fixed weekday plan no longer describes real weeks. Decisions were made in conversation, not a full interview — see `docs/workflow/17-01-one-time-workout-plans.md`.
+> Added 2026-11-18 (Epic 17). The owner's availability changes week to week and training follows a rotation, so a fixed weekday plan no longer describes real weeks. Decisions were made in conversation, not a full interview — see `docs/workflow/17-01-one-time-workout-plans.md`.
 
 ### Overview
 A **one-time plan** is the exercise list for one calendar date. When a date has one, it is that date's workout, **replacing** the weekday's plan for that date only. Dates without one keep using the weekly Planner, which is unchanged. An empty one-time plan is an explicit rest day.
@@ -1429,7 +1429,7 @@ Admin signed in to the chosen instance; the skill's usual instance question.
 ### Flow
 1. `GET /api/planner/dates?from=&to=` (≤ 93 days) → per date `{ date, day, isOneTime, exerciseCount }`.
 2. Admin Calendar: ~3 months of week rows; one-time dates marked; click → date editor (same as the weekly planner editor) with Reset and Move to….
-3. Skill: asks which days are office/trip days for the week, lays out the rotation, shows a dry-run diff per date, asks Production / Local / Not now, then `PUT`s each date.
+3. Skill: asks which days are busy/trip days for the week, lays out the rotation, shows a dry-run diff per date, asks Production / Local / Not now, then `PUT`s each date.
 
 ### UI states
 Admin: loading, error, empty range.
@@ -1595,7 +1595,7 @@ Log today's meals: **Ate as planned** (pick the option) or **Log what I ate** (a
 Diet tab on today → a meal's **Ate as planned** / **Log what I ate**; **Add extra** below the meals.
 
 ### Preconditions
-18-01 food table seeded. For free text: iOS 26+, Apple Intelligence on (the owner's iPhone 15 Pro Max qualifies); otherwise the manual search fallback.
+18-01 food table seeded. For free text: iOS 26+, Apple Intelligence on (on a supported iPhone); otherwise the manual search fallback.
 
 ### Flow
 1. **Ate as planned:** choose the option → saved; the meal shows done with that option's numbers.
@@ -1791,7 +1791,7 @@ Asking Claude; `show-habits`, `apply-habits`, `show-goal`, `apply-goal`, timed e
 19-01, 19-03, 19-04.
 
 ### Flow
-Read → draft → dry-run diff → Production / Local / Not now → write. Phase changes (16 Dec, 13 Jan, 3 Feb) as one update.
+Read → draft → dry-run diff → Production / Local / Not now → write. Phase changes as one update.
 
 ### UI states
 None (chat).

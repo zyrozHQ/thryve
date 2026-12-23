@@ -41,17 +41,17 @@ final class GoalTests: XCTestCase {
         return Calendar.current.date(from: c)!
     }()
 
-    private func goal(onTrack: Bool?, behind: Double?, daysLeft: Int = 79) -> WeightGoal {
+    private func goal(onTrack: Bool?, behind: Double?, daysLeft: Int = 72) -> WeightGoal {
         WeightGoal(
             startDate: "2026-11-18",
-            startWeightKg: 110,
-            targetDate: "2027-02-12",
-            targetWeightKg: 98,
+            startWeightKg: 80,
+            targetDate: "2027-02-05",
+            targetWeightKg: 70,
             weighInDay: .wed,
-            checkpoints: [GoalCheckpoint(date: "2026-11-25", targetKg: 109), GoalCheckpoint(date: "2026-12-02", targetKg: 108)],
+            checkpoints: [GoalCheckpoint(date: "2026-11-25", targetKg: 79), GoalCheckpoint(date: "2026-12-02", targetKg: 78)],
             progress: GoalProgress(
-                latestWeighIn: onTrack == nil ? nil : WeighIn(date: "2026-11-25", weightKg: 109.6),
-                checkpoint: onTrack == nil ? nil : GoalCheckpoint(date: "2026-11-25", targetKg: 109),
+                latestWeighIn: onTrack == nil ? nil : WeighIn(date: "2026-11-25", weightKg: 79.6),
+                checkpoint: onTrack == nil ? nil : GoalCheckpoint(date: "2026-11-25", targetKg: 79),
                 onTrack: onTrack,
                 behindKg: behind,
                 daysLeft: daysLeft
@@ -75,7 +75,7 @@ final class GoalTests: XCTestCase {
         let viewModel = trend(goals)
         await viewModel.load()
         XCTAssertEqual(viewModel.goalStatus, "0.6 kg behind")
-        XCTAssertEqual(viewModel.goalDaysText, "79 days to 98 kg")
+        XCTAssertEqual(viewModel.goalDaysText, "72 days to 70 kg")
     }
 
     @MainActor
@@ -103,10 +103,10 @@ final class GoalTests: XCTestCase {
         let viewModel = trend(goals)
         await viewModel.load()
 
-        // Week range is 19–25 Nov; the goal starts 18 Nov at 110 and the 25 Nov checkpoint is 109.
+        // Week range is 19–25 Nov; the goal starts 18 Nov at 80 and the 25 Nov checkpoint is 79.
         XCTAssertEqual(viewModel.targetPoints.count, 7)
-        XCTAssertEqual(viewModel.targetPoints.first?.weightKg ?? 0, 110 - 1.0 / 7, accuracy: 0.01)
-        XCTAssertEqual(viewModel.targetPoints.last?.weightKg ?? 0, 109, accuracy: 0.01)
+        XCTAssertEqual(viewModel.targetPoints.first?.weightKg ?? 0, 80 - 1.0 / 7, accuracy: 0.01)
+        XCTAssertEqual(viewModel.targetPoints.last?.weightKg ?? 0, 79, accuracy: 0.01)
     }
 
     @MainActor
@@ -160,14 +160,14 @@ final class GoalTests: XCTestCase {
         let logs = FakeWeightLogs()
         let viewModel = WeightLogViewModel(weightLogRepository: logs, now: { self.fixedNow })
         await viewModel.onAppear()
-        viewModel.weightInput = "109.4"
-        viewModel.waistInput = "104,5"
+        viewModel.weightInput = "79.4"
+        viewModel.waistInput = "88,5"
 
         await viewModel.save()
 
-        XCTAssertEqual(logs.saved.first?.weightKg, 109.4)
-        XCTAssertEqual(logs.saved.first?.waistCm, 104.5)
-        XCTAssertEqual(viewModel.todayEntry?.waistCm, 104.5)
+        XCTAssertEqual(logs.saved.first?.weightKg, 79.4)
+        XCTAssertEqual(logs.saved.first?.waistCm, 88.5)
+        XCTAssertEqual(viewModel.todayEntry?.waistCm, 88.5)
     }
 
     @MainActor
@@ -175,7 +175,7 @@ final class GoalTests: XCTestCase {
         let logs = FakeWeightLogs()
         let viewModel = WeightLogViewModel(weightLogRepository: logs, now: { self.fixedNow })
         await viewModel.onAppear()
-        viewModel.weightInput = "109"
+        viewModel.weightInput = "79"
         viewModel.waistInput = "12"
         await viewModel.save()
         XCTAssertTrue(logs.saved.isEmpty)

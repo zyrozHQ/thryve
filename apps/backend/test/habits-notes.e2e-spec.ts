@@ -76,7 +76,7 @@ describe('Habits — notes and groups (e2e)', () => {
   });
 
   it('edits the note and group, and an empty note clears it', async () => {
-    const created = data(await create(habit({ name: 'Vitamin D', icon: 'pill', note: 'with lunch', group: 'supplements' })).expect(201));
+    const created = data(await create(habit({ name: 'Multivitamin', icon: 'pill', note: 'with lunch', group: 'supplements' })).expect(201));
     let updated = data(await server().patch(`/api/habits/${created.id}`).send({ note: 'with lunch, the meal with fat', group: 'supplements' }).expect(200));
     expect(updated.note).toBe('with lunch, the meal with fat');
 

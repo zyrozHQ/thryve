@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists/PropertyList-1.0.dtd">
 <!-- Ad Hoc export for Firebase App Distribution (scripts/distribute-firebase.sh).
      "release-testing" is Xcode 15+'s name for Ad Hoc: installable on devices
-     registered to the team. Team 22G49VWYYZ (Pulse Auto Dealer App Inc.) —
+     registered to the team. Team 22G49VWYYZ (the paid team) —
      the Release-Prod team in project.yml. Automatic signing +
      -allowProvisioningUpdates creates/renews the Ad Hoc profile as needed. -->
 <plist version="1.0">

@@ -22,7 +22,7 @@ Extends the coach skill (`.claude/skills/recommend-exercise/`, whose sync script
 - [ ] **Criterion 1:** The skill can show the current diet setup: default plan, weekday and date plans in a range, food rules, and the Unknown foods list.
 - [ ] **Criterion 2:** The skill can write the default plan, a weekday plan, date plans (e.g. Christmas, Pongal 14–15 Jan 2027, the weekly treat meal) and the food rules, each with a dry-run diff first and the instance question.
 - [ ] **Criterion 3:** The skill can add foods or aliases for unknown names, with the source of its values stated (INDB code, USDA FDC id, or "estimated — check"), marked `needsReview` when estimated.
-- [ ] **Criterion 4:** Loading the owner's 11-week plan (the six meals with vegetarian and non-vegetarian options, planned kcal/protein, prep notes, food rules) works end to end and shows correctly on the Diet tab.
+- [ ] **Criterion 4:** Loading the owner's plan (its meals with their options, planned kcal/protein, prep notes, food rules) works end to end and shows correctly on the Diet tab.
 
 Story is only "Done" when every criterion above is true **on the live app** — not just tests passing in isolation.
 
@@ -38,7 +38,7 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 ### **Tasks**
 
 - [x] **Skill Task:** diet commands in the sync script; SKILL.md instructions (when to use, confirm and instance rules, how to state food sources).
-- [x] **Testing Task:** script tests against a local backend (dry-run output, writes, food add); one end-to-end load of the 11-week plan on Local.
+- [x] **Testing Task:** script tests against a local backend (dry-run output, writes, food add); one end-to-end load of the owner's plan on Local.
 
 ---
 

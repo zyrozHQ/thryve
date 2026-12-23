@@ -80,7 +80,7 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: com.dtskill.thryve.habbit.prod
           APP_DISPLAY_NAME: Thryve
           # The production build is signed and distributed (Firebase App
-          # Distribution, Ad Hoc) under the Pulse Auto Dealer App Inc. team —
+          # Distribution, Ad Hoc) under the paid team —
           # user's decision, 2026-09-29: the personal team PLV3CNX63U isn't
           # permitted to create Ad Hoc profiles. Debug-Dev/Debug-CLI stay on
           # PLV3CNX63U, where their bundle ids are registered.
