@@ -6,10 +6,10 @@
 
 ### Overview & Context
 
-Added 2026-11-25, alongside [Epic 18](./epic-18-diet-plan-food-logging.md), from the owner's 11-week fat-loss plan. The plan needs things Thryve can't hold yet: habits with targets ("Water — 3.5 L", "Vit D — with lunch"), a goal with a deadline (110 kg on 25 Nov → 98–100 kg by 12 Feb, checked every Wednesday), and cardio sessions (30 min Zone 2 at 5–5.5 km/h, 5–8% incline; 6 × 1 min intervals). Habits can only be created on the iPhone, and plan entries are sets × reps × weight only.
+Added 2026-11-25, alongside [Epic 18](./epic-18-diet-plan-food-logging.md), from the owner's plan. The plan needs things Thryve can't hold yet: habits with targets ("Water — 3.5 L", "Vitamin — with lunch"), a goal with a deadline (a start and target weight, checked weekly), and cardio sessions (steady sessions with speed and incline; intervals). Habits can only be created on the iPhone, and plan entries are sets × reps × weight only.
 
 The owner's decisions (2026-11-25):
-- **Claude and the admin app plan; the iPhone tracks.** New setup screens go into the admin app and the coach skill, not the iPhone. The iPhone's existing editing (planner, date editor, habit form) stays, for changes away from the laptop (office days, family trips).
+- **Claude and the admin app plan; the iPhone tracks.** New setup screens go into the admin app and the coach skill, not the iPhone. The iPhone's existing editing (planner, date editor, habit form) stays, for changes away from the laptop (busy days, trips).
 - **Done or not done.** Habits stay check-offs; the target is written on the habit as a note. Weight (and later waist) are the only numbers entered.
 - Claude writes through the same API the admin uses, after confirmation and an instance choice (Production / Local), like `/recommend-exercise` today.
 
@@ -46,7 +46,7 @@ Spec: [`docs/spec/spec.md#19-01`](../../spec/spec.md#19-01--habit-notes--groups)
 ### Definition of Done
 
 - [ ] Every story above (19-06 if taken on) is complete and its functionality is working on the live app.
-- [ ] The 11-week plan's habits, goal, weekly checkpoints and cardio sessions are set up from the laptop and tracked on the iPhone.
+- [ ] The owner's plan's habits, goal, weekly checkpoints and cardio sessions are set up from the laptop and tracked on the iPhone.
 
 ---
 

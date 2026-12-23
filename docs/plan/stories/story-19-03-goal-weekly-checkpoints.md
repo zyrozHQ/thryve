@@ -5,7 +5,7 @@
 **Added:** 2026-11-25  
 **Jira:** none yet
 
-**As the** owner of Thryve, **I want** a weight goal with a deadline and a target for each weekly weigh-in, **so that** I can see every Wednesday whether I'm on track for 12 Feb.
+**As the** owner of Thryve, **I want** a weight goal with a deadline and a target for each weekly weigh-in, **so that** I can see every week whether I'm on track for my deadline.
 
 ---
 
@@ -33,7 +33,7 @@ Story is only "Done" when every criterion above is true **on the live app** — 
 
 * **Schema:** `goals` (dates, weights, `weighInDay`, `checkpoints[]`, `active`); `waistCm?` on the existing weight log (one per day).
 * **API:** `GET /api/goal`, `PUT /api/admin/goal`; weight log accepts `waistCm`.
-* **Timeliness:** the first checkpoint of the owner's plan is Wednesday 2 Dec 2026; pull this story ahead if that date matters.
+* **Timeliness:** pull this story ahead if the owner's first checkpoint date matters.
 
 ---
 

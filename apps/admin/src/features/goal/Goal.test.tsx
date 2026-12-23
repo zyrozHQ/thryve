@@ -6,20 +6,20 @@ import { renderApp } from '@/test/renderApp';
 
 const goal: FakeGoal = {
   startDate: '2026-11-25',
-  startWeightKg: 110,
-  targetDate: '2027-02-12',
-  targetWeightKg: 98,
+  startWeightKg: 80,
+  targetDate: '2027-02-05',
+  targetWeightKg: 70,
   weighInDay: 'wed',
   checkpoints: [
-    { date: '2026-12-02', targetKg: 108.9 },
-    { date: '2026-12-09', targetKg: 107.9 },
+    { date: '2026-12-02', targetKg: 79 },
+    { date: '2026-12-09', targetKg: 78.1 },
   ],
   progress: {
-    latestWeighIn: { date: '2026-12-02', weightKg: 109.4 },
-    checkpoint: { date: '2026-12-02', targetKg: 108.9 },
+    latestWeighIn: { date: '2026-12-02', weightKg: 79.5 },
+    checkpoint: { date: '2026-12-02', targetKg: 79 },
     onTrack: false,
     behindKg: 0.5,
-    daysLeft: 72,
+    daysLeft: 65,
   },
 };
 
@@ -42,16 +42,16 @@ describe('Goal in the admin (Story 19-03)', () => {
     expect(await screen.findByText('No goal yet.')).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Start date'), '2026-11-25');
-    await userEvent.type(screen.getByLabelText('Start weight (kg)'), '110');
-    await userEvent.type(screen.getByLabelText('Target date'), '2027-02-12');
-    await userEvent.type(screen.getByLabelText('Target weight (kg)'), '98');
+    await userEvent.type(screen.getByLabelText('Start weight (kg)'), '80');
+    await userEvent.type(screen.getByLabelText('Target date'), '2027-02-05');
+    await userEvent.type(screen.getByLabelText('Target weight (kg)'), '70');
     await userEvent.selectOptions(screen.getByLabelText('Weigh-in day'), 'wed');
     await userEvent.click(screen.getByRole('button', { name: 'Save goal' }));
 
     await waitFor(() => expect(api.puts).toHaveLength(1));
     expect(api.puts[0]).toEqual({
       path: '/api/admin/goal',
-      body: { startDate: '2026-11-25', startWeightKg: 110, targetDate: '2027-02-12', targetWeightKg: 98, weighInDay: 'wed' },
+      body: { startDate: '2026-11-25', startWeightKg: 80, targetDate: '2027-02-05', targetWeightKg: 70, weighInDay: 'wed' },
     });
   });
 
@@ -59,36 +59,36 @@ describe('Goal in the admin (Story 19-03)', () => {
     const api = fakeApi({
       goal: structuredClone(goal),
       weightLogs: [
-        { date: '2026-12-02', weightKg: 109.4, waistCm: 104 },
-        { date: '2026-12-01', weightKg: 109.6 },
+        { date: '2026-12-02', weightKg: 79.5, waistCm: 88 },
+        { date: '2026-12-01', weightKg: 79.6 },
       ],
     });
     await openGoal();
 
     expect(await screen.findByText('0.5 kg behind')).toBeInTheDocument();
-    expect(screen.getByText('72 days left')).toBeInTheDocument();
+    expect(screen.getByText('65 days left')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Goal chart' })).toBeInTheDocument();
 
     const table = screen.getByRole('table', { name: 'Checkpoints' });
     const row = within(table).getByRole('row', { name: /2026-12-02/ });
-    expect(within(row).getByText('109.4')).toBeInTheDocument();
-    expect(within(row).getByText('104')).toBeInTheDocument();
+    expect(within(row).getByText('79.5')).toBeInTheDocument();
+    expect(within(row).getByText('88')).toBeInTheDocument();
 
     const target = screen.getByLabelText('Target for 2026-12-09');
     await userEvent.clear(target);
-    await userEvent.type(target, '108.2');
+    await userEvent.type(target, '78.2');
     await userEvent.click(screen.getByRole('button', { name: 'Save checkpoints' }));
 
     await waitFor(() => expect(api.puts).toHaveLength(1));
     expect(api.puts[0].body).toEqual({
       startDate: '2026-11-25',
-      startWeightKg: 110,
-      targetDate: '2027-02-12',
-      targetWeightKg: 98,
+      startWeightKg: 80,
+      targetDate: '2027-02-05',
+      targetWeightKg: 70,
       weighInDay: 'wed',
       checkpoints: [
-        { date: '2026-12-02', targetKg: 108.9 },
-        { date: '2026-12-09', targetKg: 108.2 },
+        { date: '2026-12-02', targetKg: 79 },
+        { date: '2026-12-09', targetKg: 78.2 },
       ],
     });
   });

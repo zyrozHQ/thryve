@@ -132,7 +132,7 @@ export function goalStatus(goal: WeightGoal | null): string | null {
   return `${Number.isInteger(behind) ? behind : behind.toFixed(1)} kg behind`;
 }
 
-/** "79 days to 98 kg" / "Target date reached · 98 kg" */
+/** "72 days to 70 kg" / "Target date reached · 70 kg" */
 export function goalDaysText(goal: WeightGoal | null): string | null {
   if (!goal) return null;
   const target = Number.isInteger(goal.targetWeightKg) ? String(goal.targetWeightKg) : goal.targetWeightKg.toFixed(1);

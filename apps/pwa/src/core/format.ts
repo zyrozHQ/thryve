@@ -3,7 +3,7 @@ export function trimNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 }
 
-/** At most one decimal: 108.94 → "108.9", 110 → "110". */
+/** At most one decimal: 78.94 → "78.9", 80 → "80". */
 export function oneDecimal(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);

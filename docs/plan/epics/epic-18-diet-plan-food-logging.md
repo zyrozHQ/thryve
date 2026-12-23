@@ -6,7 +6,7 @@
 
 ### Overview & Context
 
-Added 2026-11-25, from the owner's 11-week fat-loss plan (25 Nov 2026 – 12 Feb 2027: about 2,000 kcal and 120–130 g protein a day, a fixed meal pattern with vegetarian and non-vegetarian options, food rules from a lab report). Thryve had no nutrition features.
+Added 2026-11-25, from the owner's diet plan (daily kcal and protein targets, a fixed meal pattern with several options per meal, food rules). Thryve had no nutrition features.
 
 The owner's decisions (2026-11-25):
 - **Planning happens outside the phone.** The diet plan, foods and food rules are written by Claude (the coach skill) and the admin app; the iPhone is the tracker.
@@ -48,7 +48,7 @@ Spec: [`docs/spec/spec.md#18-01`](../../spec/spec.md#18-01--food-table--meal-mac
 ### Definition of Done
 
 - [ ] Every story above is complete and its functionality is working on the live app (per each story's own Acceptance Criteria).
-- [ ] The owner's 11-week plan (meals, options, food rules) is loaded and followed from the Diet tab for at least one full day, with that day's logged totals shown against the plan.
+- [ ] The owner's plan (meals, options, food rules) is loaded and followed from the Diet tab for at least one full day, with that day's logged totals shown against the plan.
 
 ---
 

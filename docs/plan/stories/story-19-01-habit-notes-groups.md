@@ -5,7 +5,7 @@
 **Added:** 2026-11-25  
 **Jira:** none yet
 
-**As the** owner of Thryve, **I want** each habit to carry a short target or note and belong to a group, **so that** "Water — 3.5 L" or "Vit D — with lunch" is clear at a glance and my supplements, daily habits and health tasks are grouped.
+**As the** owner of Thryve, **I want** each habit to carry a short target or note and belong to a group, **so that** "Water — 3.5 L" or "Vitamin — with lunch" is clear at a glance and my supplements, daily habits and health tasks are grouped.
 
 ---
 

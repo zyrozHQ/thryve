@@ -50,7 +50,7 @@ final class WeightTrendViewModel {
         return "\(Self.formatKg(progress.behindKg ?? 0)) kg behind"
     }
 
-    /// "79 days to 98 kg".
+    /// "72 days to 70 kg".
     var goalDaysText: String? {
         guard let goal else { return nil }
         let target = Self.formatKg(goal.targetWeightKg)

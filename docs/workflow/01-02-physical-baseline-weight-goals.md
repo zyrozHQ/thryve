@@ -51,7 +51,7 @@ Onboarding is now coordinated by a new `OnboardingFlowView`: Physical Baseline (
 - Built `PhysicalBaselineViewModel` with canonical-metric storage (unit toggle never rounds the stored value) and `PhysicalBaselineView` porting the reference layout (weight cards with stepper+slider+tick-ruler, delta badge, height/body-fat compact cards, unit toggle pill, chrome header/progress bar, Skip/Continue footer)
 - Added `OnboardingFlowView` step coordinator; rewired `AppRootView`'s `.onboarding` case; updated `OnboardingPlaceholderView`'s doc comment to reflect its narrowed Health Sync-only role
 - `apps/ios/ThryveTests/PhysicalBaselineViewModelTests.swift`: 8 new tests (cut/bulk/maintenance boundary cases, unit-toggle round-trip precision, displayed-vs-canonical conversion, save success/failure against a fake repository)
-- Hit a device-locked stall running `xcodebuild test` (silent hang, no CPU activity) — diagnosed via the xcresult log (`Error ... "Unlock ramachandran's iPhone to Continue"`); resolved once the user unlocked the phone
+- Hit a device-locked stall running `xcodebuild test` (silent hang, no CPU activity) — diagnosed via the xcresult log (`Error ... "Unlock <device name> to Continue"`); resolved once the user unlocked the phone
 - Full on-device suite: `xcodebuild test` (no `-only-testing` filter) → 14/14 (3 `AppRootViewModelTests` + 8 new `PhysicalBaselineViewModelTests` + 3 `TabBarSmokeTests`)
 - Live device verification: uninstalled the app first (`xcrun devicectl device uninstall app`) to clear the `hasCompletedOnboarding` `UserDefaults` flag left over from Story 01-01's routing test, reinstalled/relaunched fresh — user confirmed the Physical Baseline screen matches `docs/ui/onboarding-1.html`
 

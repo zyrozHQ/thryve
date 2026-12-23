@@ -1,12 +1,12 @@
 # Epic: One-time Plans
 
-**Epic Goal:** Plan a workout or a habit for a **specific date**, on top of the weekly schedule, so real weeks (ad-hoc office days, family trips, a training rotation) can be planned ahead without touching the recurring plan. Anything that turns out to be routine can be made recurring.
+**Epic Goal:** Plan a workout or a habit for a **specific date**, on top of the weekly schedule, so real weeks (irregular schedules, trips, a training rotation) can be planned ahead without touching the recurring plan. Anything that turns out to be routine can be made recurring.
 
 ---
 
 ### Overview & Context
 
-Added 2026-11-18. Today the Planner holds one exercise list per **weekday** that repeats every week, and habits repeat daily or on specific weekdays. The owner's real schedule doesn't fit that: office days change week to week, there is a 3-day family trip every two weeks, and training follows a rotation (Upper A → Lower A → Upper B → Lower B) rather than fixed weekdays. See `docs/workflow/17-01-one-time-workout-plans.md` for the discussion that led here.
+Added 2026-11-18. Today the Planner holds one exercise list per **weekday** that repeats every week, and habits repeat daily or on specific weekdays. The owner's real schedule doesn't fit that: availability changes week to week, and training follows a rotation (Upper A → Lower A → Upper B → Lower B) rather than fixed weekdays. See `docs/workflow/17-01-one-time-workout-plans.md` for the discussion that led here.
 
 The user's decisions (2026-11-18):
 - Keep the recurring layer exactly as it is; add a **one-time** layer keyed by **calendar date**.
@@ -14,7 +14,7 @@ The user's decisions (2026-11-18):
 - **Habits:** a one-time habit is due on **one date**, shown **in addition to** the recurring habits, with **no streak** (done or missed for that date).
 - **Make it recurring:** a one-time workout can be copied into a weekday's plan; a one-time habit can be turned into a daily / specific-days habit.
 - Planning ahead is done mostly by `/recommend-exercise` (writes dated plans through the API) and the admin app; the iPhone can create and edit them too.
-- Planning is expected 1–2 weeks ahead; moving a date's plan to another date must be easy because office days change.
+- Planning is expected 1–2 weeks ahead; moving a date's plan to another date must be easy because schedules change.
 
 **Relationship to Epic 15 (Flexible Today's Workout):** 15-01's "today's own copy of the list" **is** a one-time plan for today. Epic 15's add/delete/edit/swap stories are rebuilt on top of 17-01's dated plans instead of a separate `customExercises` field on the workout session — see 17-02.
 

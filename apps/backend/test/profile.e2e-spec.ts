@@ -202,15 +202,15 @@ describe('Profile (e2e)', () => {
 
     // Criterion 2/4
     it('updates the name, leaving physical-baseline fields untouched', async () => {
-      const res = await request(app.getHttpServer()).patch('/api/profile').send({ name: 'Ram' }).expect(200);
+      const res = await request(app.getHttpServer()).patch('/api/profile').send({ name: 'Alex' }).expect(200);
       const body: ApiSuccess<ProfileData> = res.body;
 
-      expect(body.data.name).toBe('Ram');
+      expect(body.data.name).toBe('Alex');
       expect(body.data.currentWeightKg).toBe(validBody.currentWeightKg);
 
       // Criterion 4: reflected immediately on a fresh read too.
       const getRes = await request(app.getHttpServer()).get('/api/profile').expect(200);
-      expect((getRes.body as ApiSuccess<ProfileData>).data.name).toBe('Ram');
+      expect((getRes.body as ApiSuccess<ProfileData>).data.name).toBe('Alex');
     });
 
     // Criterion 3: a physical-baseline value is editable through this same

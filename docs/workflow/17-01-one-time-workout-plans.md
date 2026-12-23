@@ -3,7 +3,7 @@
 > **Status:** done — live-verified 2026-11-18 by the owner on the iPhone against the local backend (dev database, via the dev tunnel). Not yet deployed to production.
 
 ## What was done
-**Why:** the owner stopped training regularly (last session 12 Oct). Office days now change week to week, there's a 3-day family trip every two weeks, and training follows a rotation (Upper A → Lower A → Upper B → Lower B) rather than fixed weekdays. A plan that repeats by weekday can't describe those weeks. Decision (2026-11-18): keep the weekly layer as is and add a **one-time** layer keyed by calendar date (Epic 17).
+**Why:** the owner's availability changes week to week, and training follows a rotation (Upper A → Lower A → Upper B → Lower B) rather than fixed weekdays. A plan that repeats by weekday can't describe those weeks. Decision (2026-11-18): keep the weekly layer as is and add a **one-time** layer keyed by calendar date (Epic 17).
 
 **Model**
 - New `dated_plans` collection: at most one document per date (`date` "YYYY-MM-DD", unique) holding the same entries as a weekly Planner day.

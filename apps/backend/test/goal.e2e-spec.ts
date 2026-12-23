@@ -75,9 +75,9 @@ describe('Goal & weekly checkpoints (e2e)', () => {
 
   const plan = {
     startDate: '2026-11-25',
-    startWeightKg: 110,
-    targetDate: '2027-02-12',
-    targetWeightKg: 98,
+    startWeightKg: 80,
+    targetDate: '2027-02-05',
+    targetWeightKg: 70,
     weighInDay: 'wed',
   };
 
@@ -87,7 +87,7 @@ describe('Goal & weekly checkpoints (e2e)', () => {
 
   it('fills weekly checkpoints in a straight line on the weigh-in day, ending on the target date', async () => {
     const goal = ((await putGoal(plan).expect(200)).body as { data: Goal }).data;
-    // Wednesdays 2 Dec … 10 Feb (11), then the target date 12 Feb.
+    // Wednesdays 2 Dec … 3 Feb (10), then the target date 5 Feb.
     expect(goal.checkpoints.map((c) => c.date)).toEqual([
       '2026-12-02',
       '2026-12-09',
@@ -99,56 +99,55 @@ describe('Goal & weekly checkpoints (e2e)', () => {
       '2027-01-20',
       '2027-01-27',
       '2027-02-03',
-      '2027-02-10',
-      '2027-02-12',
+      '2027-02-05',
     ]);
-    // 79 days for 12 kg: 2 Dec is 7 days in → 110 − 12 × 7/79 = 108.9
-    expect(goal.checkpoints[0].targetKg).toBe(108.9);
-    expect(goal.checkpoints[goal.checkpoints.length - 1].targetKg).toBe(98);
+    // 72 days for 10 kg: 2 Dec is 7 days in → 80 − 10 × 7/72 = 79
+    expect(goal.checkpoints[0].targetKg).toBe(79);
+    expect(goal.checkpoints[goal.checkpoints.length - 1].targetKg).toBe(70);
   });
 
   it('keeps checkpoints given explicitly (edited in the admin)', async () => {
-    const goal = ((await putGoal({ ...plan, checkpoints: [{ date: '2026-12-02', targetKg: 108.5 }, { date: '2027-02-12', targetKg: 99 }] }).expect(200)).body as { data: Goal }).data;
+    const goal = ((await putGoal({ ...plan, checkpoints: [{ date: '2026-12-02', targetKg: 78.5 }, { date: '2027-02-05', targetKg: 71 }] }).expect(200)).body as { data: Goal }).data;
     expect(goal.checkpoints).toEqual([
-      { date: '2026-12-02', targetKg: 108.5 },
-      { date: '2027-02-12', targetKg: 99 },
+      { date: '2026-12-02', targetKg: 78.5 },
+      { date: '2027-02-05', targetKg: 71 },
     ]);
   });
 
   it('sets the profile goal weight', async () => {
     await putGoal(plan).expect(200);
     const profile = await connection.collection('profiles').findOne({});
-    expect(profile?.goalWeightKg).toBe(98);
+    expect(profile?.goalWeightKg).toBe(70);
   });
 
   it('status: the latest weigh-in against its own week’s checkpoint', async () => {
     await putGoal({
       startDate: ymd(-14),
-      startWeightKg: 110,
+      startWeightKg: 80,
       targetDate: ymd(60),
-      targetWeightKg: 98,
+      targetWeightKg: 70,
       weighInDay: 'wed',
       checkpoints: [
-        { date: ymd(-7), targetKg: 109 },
-        { date: ymd(-1), targetKg: 108 },
-        { date: ymd(6), targetKg: 107 },
+        { date: ymd(-7), targetKg: 79 },
+        { date: ymd(-1), targetKg: 78 },
+        { date: ymd(6), targetKg: 77 },
       ],
     }).expect(200);
 
     await connection.collection('weight_logs').insertMany([
-      { date: ymd(-8), weightKg: 109.5 },
-      { date: ymd(0), weightKg: 108.6 },
+      { date: ymd(-8), weightKg: 79.5 },
+      { date: ymd(0), weightKg: 78.6 },
     ]);
     let goal = await getGoal();
     expect(goal?.progress).toMatchObject({
-      latestWeighIn: { date: ymd(0), weightKg: 108.6 },
-      checkpoint: { date: ymd(-1), targetKg: 108 },
+      latestWeighIn: { date: ymd(0), weightKg: 78.6 },
+      checkpoint: { date: ymd(-1), targetKg: 78 },
       onTrack: false,
       behindKg: 0.6,
       daysLeft: 60,
     });
 
-    await connection.collection('weight_logs').updateOne({ date: ymd(0) }, { $set: { weightKg: 107.9 } });
+    await connection.collection('weight_logs').updateOne({ date: ymd(0) }, { $set: { weightKg: 77.9 } });
     goal = await getGoal();
     expect(goal?.progress).toMatchObject({ onTrack: true, behindKg: 0 });
   });
@@ -162,9 +161,9 @@ describe('Goal & weekly checkpoints (e2e)', () => {
     let goal = await getGoal();
     expect(goal?.progress).toMatchObject({ latestWeighIn: null, onTrack: null, behindKg: null });
 
-    await connection.collection('weight_logs').insertOne({ date: ymd(0), weightKg: 109.8 });
+    await connection.collection('weight_logs').insertOne({ date: ymd(0), weightKg: 79.8 });
     goal = await getGoal();
-    expect(goal?.progress).toMatchObject({ checkpoint: { date: ymd(-2), targetKg: 110 }, onTrack: true });
+    expect(goal?.progress).toMatchObject({ checkpoint: { date: ymd(-2), targetKg: 80 }, onTrack: true });
   });
 
   it('validates dates and weights', async () => {
@@ -175,10 +174,10 @@ describe('Goal & weekly checkpoints (e2e)', () => {
   });
 
   it('logs waist with today’s weight; weight alone keeps an earlier waist', async () => {
-    let res = await server().put('/api/weight-logs/today').send({ weightKg: 109, waistCm: 104.5 }).expect(200);
-    expect((res.body as { data: { waistCm: number } }).data.waistCm).toBe(104.5);
-    res = await server().put('/api/weight-logs/today').send({ weightKg: 108.8 }).expect(200);
-    expect((res.body as { data: { weightKg: number; waistCm: number } }).data).toMatchObject({ weightKg: 108.8, waistCm: 104.5 });
-    await server().put('/api/weight-logs/today').send({ weightKg: 108, waistCm: 20 }).expect(400);
+    let res = await server().put('/api/weight-logs/today').send({ weightKg: 79, waistCm: 88.5 }).expect(200);
+    expect((res.body as { data: { waistCm: number } }).data.waistCm).toBe(88.5);
+    res = await server().put('/api/weight-logs/today').send({ weightKg: 78.8 }).expect(200);
+    expect((res.body as { data: { weightKg: number; waistCm: number } }).data).toMatchObject({ weightKg: 78.8, waistCm: 88.5 });
+    await server().put('/api/weight-logs/today').send({ weightKg: 78, waistCm: 20 }).expect(400);
   });
 });

@@ -45,12 +45,12 @@ final class ProfileCardViewModelTests: XCTestCase {
 
     func testOnAppearLoadsTheProfile() async {
         let repository = FakeProfileRepository()
-        repository.profileToReturn = Profile(id: "1", currentWeightKg: 78, goalWeightKg: 72, heightCm: 178, bodyFatPercent: 18, name: "Ram", avatarUrl: nil)
+        repository.profileToReturn = Profile(id: "1", currentWeightKg: 78, goalWeightKg: 72, heightCm: 178, bodyFatPercent: 18, name: "Alex", avatarUrl: nil)
         let viewModel = ProfileCardViewModel(profileRepository: repository)
 
         await viewModel.onAppear()
 
-        XCTAssertEqual(viewModel.profile?.name, "Ram")
+        XCTAssertEqual(viewModel.profile?.name, "Alex")
         XCTAssertNil(viewModel.errorMessage)
     }
 
@@ -81,13 +81,13 @@ final class ProfileCardViewModelTests: XCTestCase {
     // A blank edit shouldn't overwrite a real name with nothing.
     func testUpdateNameIgnoresABlankValue() async {
         let repository = FakeProfileRepository()
-        repository.profileToReturn = Profile(id: "1", currentWeightKg: 78, goalWeightKg: 72, heightCm: 178, bodyFatPercent: 18, name: "Ram", avatarUrl: nil)
+        repository.profileToReturn = Profile(id: "1", currentWeightKg: 78, goalWeightKg: 72, heightCm: 178, bodyFatPercent: 18, name: "Alex", avatarUrl: nil)
         let viewModel = ProfileCardViewModel(profileRepository: repository)
         await viewModel.onAppear()
 
         await viewModel.updateName("   ")
 
-        XCTAssertEqual(viewModel.profile?.name, "Ram")
+        XCTAssertEqual(viewModel.profile?.name, "Alex")
         XCTAssertTrue(repository.updateRequests.isEmpty)
     }
 

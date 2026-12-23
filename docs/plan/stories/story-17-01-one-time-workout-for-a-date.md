@@ -5,7 +5,7 @@
 **Added:** 2026-11-18  
 **Jira:** [THRYV-233](https://zyrozhq.atlassian.net/browse/THRYV-233)
 
-**As the** owner of Thryve, **I want** to save a workout for a specific date that replaces that weekday's plan for that date only, **so that** I can plan real weeks (office days, trips, a training rotation) ahead without changing my weekly plan.
+**As the** owner of Thryve, **I want** to save a workout for a specific date that replaces that weekday's plan for that date only, **so that** I can plan real weeks (busy days, trips, a training rotation) ahead without changing my weekly plan.
 
 ---
 

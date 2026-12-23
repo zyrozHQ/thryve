@@ -37,16 +37,16 @@ final class HabitNotesGroupsTests: XCTestCase {
     func testGroupsInFixedOrderHidingEmptyOnesAndPuttingOneTimeLast() {
         let habits = [
             habit("1", "Sun", group: .health),
-            habit("2", "Vit D", group: .supplements, note: "with lunch"),
+            habit("2", "Multivitamin", group: .supplements, note: "with lunch"),
             habit("3", "Water", group: nil, note: "3.5 L"),
-            habit("4", "Doctor visit", group: .health, repeat: .once),
-            habit("5", "Magnesium", group: .supplements),
+            habit("4", "Buy gym shoes", group: .health, repeat: .once),
+            habit("5", "Zinc", group: .supplements),
         ]
 
         let groups = HabitGrouping.groups(habits)
 
         XCTAssertEqual(groups.map(\.title), ["DAILY", "SUPPLEMENTS", "HEALTH", "ONE TIME"])
-        XCTAssertEqual(groups.map { $0.habits.map(\.name) }, [["Water"], ["Vit D", "Magnesium"], ["Sun"], ["Doctor visit"]])
+        XCTAssertEqual(groups.map { $0.habits.map(\.name) }, [["Water"], ["Multivitamin", "Zinc"], ["Sun"], ["Buy gym shoes"]])
     }
 
     func testAHabitWithoutAGroupReadsAsDaily() throws {
@@ -65,13 +65,13 @@ final class HabitNotesGroupsTests: XCTestCase {
 
     @MainActor
     func testTheFormSendsTheNoteAndGroup() async {
-        let repository = FakeHabitRepository(habit: habit("1", "Vit D", group: .supplements))
+        let repository = FakeHabitRepository(habit: habit("1", "Multivitamin", group: .supplements))
         let viewModel = HabitFormViewModel(
             habitRepository: repository,
             reminderScheduler: FakeHabitReminderScheduler(),
             notificationPermissionRepository: FakeNotificationPermissions()
         )
-        viewModel.name = "Vit D"
+        viewModel.name = "Multivitamin"
         viewModel.note = " with lunch "
         viewModel.group = .supplements
 
@@ -83,7 +83,7 @@ final class HabitNotesGroupsTests: XCTestCase {
 
     @MainActor
     func testEditingPrefillsTheNoteAndGroupAndAnEmptyNoteClearsIt() async {
-        let existing = habit("1", "Vit D", group: .supplements, note: "with lunch")
+        let existing = habit("1", "Multivitamin", group: .supplements, note: "with lunch")
         let repository = FakeHabitRepository(habit: existing)
         let viewModel = HabitFormViewModel(
             habitRepository: repository,

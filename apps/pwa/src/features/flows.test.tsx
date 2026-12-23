@@ -57,7 +57,7 @@ describe('Workout dashboard', () => {
       'GET /goal': { data: null },
       'GET /workout-sessions/week-summary': { data: [] },
       'GET /workout-sessions/today': { data: { day: 'thu', isRestDay: false, exercises: [] } },
-      'GET /habits/due': () => ({ data: [habit({ isDone: done }), habit({ id: 'h2', name: 'Vitamin D3', group: 'supplements', note: null })] }),
+      'GET /habits/due': () => ({ data: [habit({ isDone: done }), habit({ id: 'h2', name: 'Multivitamin', group: 'supplements', note: null })] }),
       [`POST /habits/h1/completions/${today}`]: () => {
         done = true;
         return { status: 201, data: {} };

@@ -89,36 +89,36 @@ describe('planner', () => {
 describe('weight', () => {
   const goal: WeightGoal = {
     startDate: '2026-11-25',
-    startWeightKg: 110,
-    targetDate: '2027-02-12',
-    targetWeightKg: 98,
+    startWeightKg: 80,
+    targetDate: '2027-02-05',
+    targetWeightKg: 70,
     weighInDay: 'wed',
     checkpoints: [
-      { date: '2026-12-02', targetKg: 108.9 },
-      { date: '2027-02-12', targetKg: 98 },
+      { date: '2026-12-02', targetKg: 79 },
+      { date: '2027-02-05', targetKg: 70 },
     ],
-    progress: { latestWeighIn: { date: '2026-12-02', weightKg: 109.5 }, checkpoint: { date: '2026-12-02', targetKg: 108.9 }, onTrack: false, behindKg: 0.6, daysLeft: 79 },
+    progress: { latestWeighIn: { date: '2026-12-02', weightKg: 79.6 }, checkpoint: { date: '2026-12-02', targetKg: 79 }, onTrack: false, behindKg: 0.6, daysLeft: 72 },
   };
 
   it('interpolates the goal line over the visible days it covers', () => {
     const line = goalTargetLine(goal, new Date(2026, 10, 24), new Date(2026, 10, 28));
     expect(line.map((p) => p.date)).toEqual(['2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28']);
-    expect(line[0].weightKg).toBe(110);
-    expect(line[1].weightKg).toBeCloseTo(110 - 1.1 / 7, 5);
+    expect(line[0].weightKg).toBe(80);
+    expect(line[1].weightKg).toBeCloseTo(80 - 1 / 7, 5);
   });
 
   it('writes the status and days left', () => {
     expect(goalStatus(goal)).toBe('0.6 kg behind');
     expect(goalStatus({ ...goal, progress: { ...goal.progress, onTrack: true } })).toBe('On track');
     expect(goalStatus({ ...goal, progress: { ...goal.progress, onTrack: null } })).toBeNull();
-    expect(goalDaysText(goal)).toBe('79 days to 98 kg');
-    expect(goalDaysText({ ...goal, progress: { ...goal.progress, daysLeft: 0 } })).toBe('Target date reached · 98 kg');
+    expect(goalDaysText(goal)).toBe('72 days to 70 kg');
+    expect(goalDaysText({ ...goal, progress: { ...goal.progress, daysLeft: 0 } })).toBe('Target date reached · 70 kg');
   });
 
   it('formats numbers like the iPhone', () => {
     expect(trimNumber(60)).toBe('60');
     expect(trimNumber(62.5)).toBe('62.5');
-    expect(oneDecimal(108.94)).toBe('108.9');
+    expect(oneDecimal(78.94)).toBe('78.9');
     expect(formatChange(-0.62)).toBe('−0.6 kg');
     expect(formatChange(0.01)).toBe('± 0 kg');
     expect(deltaText(78.5, 74, true)).toBe('-4.5 KG (CUT PROTOCOL)');

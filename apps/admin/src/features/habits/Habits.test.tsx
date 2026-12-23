@@ -20,8 +20,8 @@ const habit = (overrides: Partial<FakeHabit>): FakeHabit => ({
 
 const habits = () => [
   habit({}),
-  habit({ id: 'h2', name: 'Vitamin D', icon: 'pill', note: 'with lunch', group: 'supplements', timeOfDay: '13:30', remindersEnabled: true }),
-  habit({ id: 'h3', name: 'Doctor visit', icon: 'book', repeat: 'once', date: '2026-11-28', note: null, group: 'health', streak: 0 }),
+  habit({ id: 'h2', name: 'Multivitamin', icon: 'pill', note: 'with lunch', group: 'supplements', timeOfDay: '13:30', remindersEnabled: true }),
+  habit({ id: 'h3', name: 'Buy gym shoes', icon: 'book', repeat: 'once', date: '2026-11-28', note: null, group: 'health', streak: 0 }),
   habit({ id: 'h4', name: 'Long walk', icon: 'flame', repeat: 'specificDays', selectedDays: ['sat', 'sun'], note: null, group: 'health' }),
 ];
 
@@ -51,7 +51,7 @@ describe('Habits in the admin (Story 19-02)', () => {
     await openHabits();
 
     const supplements = await screen.findByRole('region', { name: 'Supplements' });
-    expect(within(supplements).getByText('Vitamin D')).toBeInTheDocument();
+    expect(within(supplements).getByText('Multivitamin')).toBeInTheDocument();
     expect(within(supplements).getByText('with lunch')).toBeInTheDocument();
     expect(within(supplements).getByText(/Daily · 13:30 · reminder 10 min before/)).toBeInTheDocument();
 
@@ -101,27 +101,27 @@ describe('Habits in the admin (Story 19-02)', () => {
     const api = fakeApi({ habits: [] });
     await openHabits();
     await userEvent.click(screen.getByRole('button', { name: 'New habit' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Lab retest');
+    await userEvent.type(screen.getByLabelText('Name'), 'Renew gym pass');
     await userEvent.selectOptions(screen.getByLabelText('Repeat'), 'once');
-    await userEvent.type(screen.getByLabelText('Date'), '2027-03-05');
+    await userEvent.type(screen.getByLabelText('Date'), '2027-01-15');
     await userEvent.click(screen.getByRole('button', { name: 'Save habit' }));
 
-    await waitFor(() => expect(api.posts.find((p) => p.path === '/api/habits')?.body).toMatchObject({ repeat: 'once', date: '2027-03-05' }));
+    await waitFor(() => expect(api.posts.find((p) => p.path === '/api/habits')?.body).toMatchObject({ repeat: 'once', date: '2027-01-15' }));
     expect(api.posts.find((p) => p.path === '/api/habits')?.body).not.toHaveProperty('selectedDays');
   });
 
   it('edits a habit’s note', async () => {
     const api = fakeApi({ habits: habits() });
     await openHabits();
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit Vitamin D' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Multivitamin' }));
     const note = screen.getByLabelText('Note');
     expect(note).toHaveValue('with lunch');
     await userEvent.clear(note);
-    await userEvent.type(note, 'with lunch, the meal with fat');
+    await userEvent.type(note, 'with lunch, after eating');
     await userEvent.click(screen.getByRole('button', { name: 'Save habit' }));
 
     await waitFor(() => expect(api.patches).toHaveLength(1));
-    expect(api.patches[0]).toMatchObject({ id: 'h2', body: { name: 'Vitamin D', note: 'with lunch, the meal with fat', group: 'supplements', timeOfDay: '13:30', remindersEnabled: true } });
+    expect(api.patches[0]).toMatchObject({ id: 'h2', body: { name: 'Multivitamin', note: 'with lunch, after eating', group: 'supplements', timeOfDay: '13:30', remindersEnabled: true } });
   });
 
   it('deletes a habit only after confirming', async () => {
