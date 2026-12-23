@@ -1,6 +1,16 @@
 # Thryve Habbit
 
-One checklist for staying fit: today's workout, diet and habits in one place, planned each week with an AI coach.
+**One checklist for staying fit: today's workout, diet and habits in one place, planned each week with an AI coach.**
+
+<p align="center">
+  <a href="brag/brag.mp4"><img src="brag/preview.gif" width="800" alt="Launch video preview: four separate fitness apps collapse into Thryve, where a workout, meals and habits are ticked off and an AI agent plans the next week"></a>
+</p>
+<p align="center">
+  <a href="brag/brag.mp4"><b>▶ Watch the full video with sound</b></a> (41 seconds)<br>
+  <sub>The plans and numbers shown are samples. Music: Sascha Ende, ende.app (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</sub>
+</p>
+
+[Why](#why-i-built-this) · [How it works](#how-it-works) · [Status](#status) · [Run it locally](#run-it-locally) · [Tech stack](#tech-stack) · [Documentation](#documentation)
 
 ## Why I built this
 
@@ -19,41 +29,24 @@ So I built the one app I wanted.
 
 The AI coach isn't part of the app. To set up your own, follow the [coach template](docs/coach-template/README.md).
 
-There are five tabs: **Workout**, **Habits**, **Diet**, **Library** (exercises with video demos) and **Progress**.
+### In the app
 
-## Is it working?
-
-To some extent, yes. I'm more consistent than I was before, mostly because a plan that isn't working can be changed the following week.
-
-## Who it's for
-
-Mainly me. Each copy serves one person, with no accounts or login. I'd like to open source it so that anyone with the same problem can run their own copy.
-
-For every screen and flow in detail, see [`docs/spec/idea.md`](docs/spec/idea.md) and the formal specs in [`docs/spec/spec.md`](docs/spec/spec.md).
-
-## Tech stack
-
-| Part | Built with |
+| Tab | What it's for |
 |---|---|
-| Web app (`apps/pwa`) | React, Vite. Installs to a phone's Home Screen, with Web Push reminders |
-| iPhone app (`apps/ios`) | Swift, SwiftUI, Apple Health, on-device reminders |
-| Admin app (`apps/admin`) | React, Vite. Runs on your computer only, for managing exercises, foods, plans, habits and goals |
-| Backend (`apps/backend`) | Node.js, NestJS, TypeScript, Mongoose, MongoDB |
-| API | REST, with [RFC 9457 errors](docs/standards/api.md) |
-| Access | No accounts. One shared API key for the apps and a separate one for the admin app |
-| Photos | Cloudflare R2 (optional) |
-| Exercise videos | Streamed from their existing MP4 links |
-| Repo | One monorepo using Nx and pnpm. The iPhone app is built with Xcode instead |
-| Hosting | Render, MongoDB Atlas, Vercel and Firebase App Distribution. See [Production](docs/production.md) |
+| **Workout** | Today's exercises, with sets, reps and weight |
+| **Habits** | Daily habits and their streaks |
+| **Diet** | Today's meals, with calories and macros |
+| **Library** | Exercises with video demos |
+| **Progress** | Workout diary, weekly planner, weight log and settings |
 
-The apps need a connection to the backend. An Android app is planned but not started. The reasons behind these choices are in [`docs/spec/idea.md`](docs/spec/idea.md).
+For every screen and flow in detail, see [`docs/spec/idea.md`](docs/spec/idea.md).
 
-```text
-apps/       pwa, ios, admin and backend
-packages/   code shared between them
-dataset/    exercise data
-docs/       specs, plans, standards and the coach template
-```
+## Status
+
+- **Live and in use.** The current release is **1.2.0**. See the [changelog](CHANGELOG.md) for releases and [`docs/plan/todo.md`](docs/plan/todo.md) for progress and what's next.
+- **Is it working?** To some extent, yes. I'm more consistent than I was before, mostly because a plan that isn't working can be changed the following week.
+- **Who it's for.** Mainly me. Each copy serves one person, with no accounts or login.
+- **Open source.** I'd like to share it so that anyone with the same problem can run their own copy. The repo is private for now: it first needs exercise data that's free to share, a licence, and a git history without personal details.
 
 ## Run it locally
 
@@ -131,15 +124,20 @@ pnpm nx serve pwa
 
 Open http://localhost:4400, enter your `API_KEY`, and follow the setup screens.
 
-If something else is using port 3000, set `PORT=3001` in `apps/backend/.env`, restart the backend, and start the web app with:
+**7. Set up your coach**
+
+Follow the [coach template](docs/coach-template/README.md) to have an AI agent plan your first week.
+
+<details>
+<summary>Port 3000 is already in use</summary>
+
+Set `PORT=3001` in `apps/backend/.env`, restart the backend, and start the web app with:
 
 ```bash
 THRYVE_API=http://localhost:3001 pnpm nx serve pwa
 ```
 
-**7. Set up your coach**
-
-Follow the [coach template](docs/coach-template/README.md) to have an AI agent plan your first week.
+</details>
 
 ### Go further
 
@@ -147,11 +145,32 @@ Follow the [coach template](docs/coach-template/README.md) to have an AI agent p
 - [Run the tests](docs/development.md#tests)
 - [Host it](docs/production.md)
 
-## Status
+## Tech stack
 
-Thryve is live and in use, and the current release is **1.2.0**. See the [changelog](CHANGELOG.md) for releases and [`docs/plan/todo.md`](docs/plan/todo.md) for progress and what's next.
+| Part | Built with |
+|---|---|
+| Web app (`apps/pwa`) | React, Vite. Installs to a phone's Home Screen, with Web Push reminders |
+| iPhone app (`apps/ios`) | Swift, SwiftUI, Apple Health, on-device reminders |
+| Admin app (`apps/admin`) | React, Vite. Runs on your computer only, for managing exercises, foods, plans, habits and goals |
+| Backend (`apps/backend`) | Node.js, NestJS, TypeScript, Mongoose, MongoDB |
+| API | REST, with [RFC 9457 errors](docs/standards/api.md) |
+| Access | No accounts. One shared API key for the apps and a separate one for the admin app |
+| Photos | Cloudflare R2 (optional) |
+| Exercise videos | Streamed from their existing MP4 links |
+| Repo | One monorepo using Nx and pnpm. The iPhone app is built with Xcode instead |
+| Hosting | Render, MongoDB Atlas, Vercel and Firebase App Distribution. See [Production](docs/production.md) |
 
-The repo is private for now. Before it can be open source, it needs exercise data that's free to share, a licence, and a git history without personal details.
+The apps need a connection to the backend. An Android app is planned but not started. The reasons behind these choices are in [`docs/spec/idea.md`](docs/spec/idea.md).
+
+### Project structure
+
+```text
+apps/       pwa, ios, admin and backend
+packages/   code shared between them
+dataset/    exercise data
+docs/       specs, plans, standards and the coach template
+brag/       the launch video and its source
+```
 
 ## Documentation
 
