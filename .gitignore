@@ -100,3 +100,7 @@ dataset/catalog.json
 # Indian Nutrient Databank download (Epic 18) — no stated licence, keep private
 dataset/Anuvaad_INDB_2024.11.xlsx
 dataset/diet/foods.json
+
+# AI coach (docs/coach-template) — personal profile and plan, never commit
+.claude/skills/*/profile.md
+.claude/skills/*/plan.md
